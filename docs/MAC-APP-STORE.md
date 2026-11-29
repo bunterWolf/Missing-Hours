@@ -1,6 +1,6 @@
 # Mac App Store
 
-Stand: **Analyse, noch nichts gebaut** (2026-11-29). Missing Hours soll auf dem Mac zwei Wege bekommen:
+Stand: **Analyse und Probe-Build auf GitHub Actions** (2026-11-29), noch kein Test auf einem echten Mac. Missing Hours soll auf dem Mac zwei Wege bekommen:
 den Mac App Store (gefunden werden, Bewertungen) und eine signierte, von Apple geprüfte Version zum
 Download ohne Gatekeeper-Warnung. Beide brauchen ein Apple-Entwicklerkonto (99 $ im Jahr). Dieses Dokument
 klärt zuerst die größte Hürde: die **App Sandbox**, die Apple im Mac App Store vorschreibt.
@@ -14,11 +14,13 @@ klärt zuerst die größte Hürde: die **App Sandbox**, die Apple im Mac App Sto
 - **Der Preis ist die Berechtigung „Bildschirmaufnahme“.** Ohne sie liefert macOS keine Fenstertitel anderer
   Programme. Für eine App, die mit Datenschutz wirbt, klingt das abschreckend, und macOS 15 fragt bei
   manchen Apps jeden Monat erneut nach. Ob das bei uns passiert, ist ungeklärt (siehe unten).
-- **Die heutige Mac-Version hat schon ohne Store ein Problem:** Sie verlangt Bedienungshilfen *und*
-  Bildschirmaufnahme und erfasst ohne beide gar nichts, ohne das dem Nutzer zu erklären (siehe
-  „Befund: aktive-Fenster-Abfrage heute“).
-- **Ungetestet ist alles, was nur ein echter Mac zeigt.** Ein Probe-Build in der Sandbox klärt die offenen
-  Punkte, bevor Geld oder viel Arbeit hineingeht.
+- **Der Probe-Build läuft in der Sandbox** (GitHub-Mac, macOS 26.7): Programmname, Bundle-ID, Pfad,
+  Fenstertitel, Icon, Inaktivität und Autostart kommen an. Die Berechtigungs-Dialoge konnte er dort nicht
+  testen, weil der GitHub-Mac die Freigaben schon erteilt hat (siehe „Ergebnisse Probe-Build“).
+- **Die heutige Mac-Version erfasst vermutlich gar keine Fenster.** `active-win` lässt sich auf dem Mac nicht
+  laden (siehe „Befund: active-win lädt auf dem Mac nicht“). Das betrifft die ZIP-Version auf GitHub, nicht
+  Windows. Dazu kommt: Sie verlangt Bedienungshilfen *und* Bildschirmaufnahme und erklärt das nicht.
+- **Offen ist, was nur ein echter Mac zeigt:** die Dialoge, die monatliche Nachfrage, ältere macOS-Versionen.
 
 ## Was die App vom System braucht
 
@@ -59,6 +61,45 @@ Achtung: Mit `screenRecordingPermission: false` setzt `active-win` den Titel imm
 verwirft Ergebnisse ohne Titel (`!windowInfo.title`). Eine „nur Programmnamen“-Variante ohne Bildschirmaufnahme
 würde also heute nichts erfassen. Sie wäre eine Änderung an der Erfassung und braucht vorher Tests und eine
 Regel im Engineering Design Dokument (siehe CLAUDE.md, Datenkorrektheit).
+
+## Befund: active-win lädt auf dem Mac nicht
+
+`active-win` 9.0.0 lädt in `index.js` immer auch seinen Windows-Teil (`lib/windows.js`). Der sucht ein
+natives Modul (`lib/binding/napi-6-darwin-unknown-<arch>/node-active-win.node`). Auf dem Mac wird dieses
+Modul beim Installieren gebaut, aber `binding.gyp` hat nur für Windows Quelldateien. Heraus kommt eine leere
+Datei, und das Laden scheitert mit „Module did not self-register“. Damit scheitert der ganze Import.
+
+- Nachgestellt im Probe-Build, mit und ohne Sandbox (erster CI-Lauf, 2026-11-29).
+- Das veröffentlichte `Missing-Hours-1.2.0-mac-arm64.zip` enthält genau diese leere Datei (keine
+  Registrierungsfunktion darin).
+- Missing Hours fängt den Fehler in `ActiveWindowWatcher` ab und liefert `null`. Die Mac-Version erfasst
+  dann vermutlich nur Inaktivität, aber keine Programme. **Nicht mit der echten App auf einem Mac geprüft.**
+- Umweg im Probe-Build: den Mac-Teil `lib/macos.js` direkt per Dateipfad laden. Danach liefen alle
+  Abfragen, auch in der Sandbox.
+
+## Ergebnisse Probe-Build (GitHub Actions)
+
+Probe: `spikes/mac-sandbox-probe/` auf dem Branch `spike/mac-sandbox` (nie nach `main`), Workflow
+`.github/workflows/mac-sandbox-probe.yml`, Lauf 46261169727. Zwei Varianten, Ad-hoc-signiert:
+`sandbox` (Electron für den Mac App Store, App Sandbox an) und `normal` (wie die Download-Version).
+Getestet auf `macos-latest` (macOS 26.7.2, arm64) mit dem Rechner im Vordergrund.
+
+| Prüfung | Sandbox | Normal |
+| --- | --- | --- |
+| App startet, Sandbox aktiv | ja, Container `~/Library/Containers/app.missinghours.probe` | ja, kein Container |
+| Electron für den Mac App Store mit erfundener Team-ID und Ad-hoc-Signatur | startet | – |
+| Hilfsprogramm von `active-win` (Kindprozess) | läuft (geerbte Sandbox) | läuft |
+| Programmname, Bundle-ID, Pfad | ja | ja |
+| Fenstertitel (mit Bildschirmaufnahme) | ja | ja |
+| Fenstertitel mit `screenRecordingPermission: false` | leer, wie erwartet | leer |
+| Icon über `app.getFileIcon` | ja, 32 × 32 | ja |
+| `getSystemIdleTime()` | ja | ja |
+| Autostart über `app.setLoginItemSettings` | ein und aus, Status `enabled` / `not-registered` | ebenso |
+| Netzwerk (Google Fonts) | **scheitert** (`ERR_NAME_NOT_RESOLVED`), braucht `network.client` | geht |
+
+Grenzen: Der GitHub-Mac meldet Bildschirmaufnahme und Bedienungshilfen schon als erteilt. Dialoge, ein
+Ablehnen und die monatliche Nachfrage sind darum ungetestet. Ebenso Intel-Macs, macOS 12–15 und eine echte
+Signatur mit Apple-Konto.
 
 ## Die Berechtigung „Bildschirmaufnahme“
 
@@ -109,16 +150,15 @@ klare Begründung in den Prüfnotizen und eine App, die ohne die Freigabe nicht 
   endet bei macOS 11. Bleiben: Freunde mit Mac oder ein gemieteter Cloud-Mac.
 - Die README nennt noch „macOS 10.15 und neuer“. Das stimmt seit dem Electron-Update nicht mehr.
 
-## Nächster Schritt: Probe-Build
+## Nächster Schritt: Test auf echten Macs
 
-Ein Wegwerf-Build, der die offenen Punkte auf einem echten Mac klärt, **noch ohne Entwicklerkonto**
-(für einen Sandbox-Test reicht voraussichtlich eine lokale Ad-hoc-Signatur; das prüft der Probe-Build mit):
+Die ZIP-Dateien des Probe-Builds liegen als Artefakt `mac-sandbox-probe` am Workflow-Lauf (Download nur mit
+GitHub-Anmeldung, also weitergeben). Die Anleitung für Tester steht in `spikes/mac-sandbox-probe/README.md`.
+Offen und nur dort prüfbar:
 
-1. Mac-App-Store-Variante von Electron (`mas`) mit Sandbox-Freigaben bauen, in GitHub Actions.
-2. Auf einem Mac mit macOS 12+ starten und prüfen:
-   - Kommen Programmname, Pfad und Icon in der Sandbox an?
-   - Kommt `getSystemIdleTime()` an?
-   - Erscheint die Frage nach der Bildschirmaufnahme, und kommen danach Titel?
-   - Fragt macOS 15+ monatlich nach (nur über Wochen prüfbar), und mit welcher Prüfmethode?
-   - Läuft das Hilfsprogramm von `active-win` in der Sandbox?
-3. Ergebnis hier eintragen und dann entscheiden, ob der Store-Weg sich lohnt.
+- Erscheint die Frage nach der Bildschirmaufnahme, und kommen danach Titel? Was passiert beim Ablehnen?
+- Was macht der heutige Aufruf ohne Optionen ohne Bedienungshilfen (erwartet: Abbruch, leere Zeitleiste)?
+- Fragt macOS 15+ monatlich nach (nur über Wochen prüfbar)?
+- Intel-Mac (`x64`) und macOS 12–15.
+
+Danach eintragen und entscheiden, ob der Store-Weg sich lohnt.
