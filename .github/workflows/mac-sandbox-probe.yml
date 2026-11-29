@@ -1,0 +1,73 @@
+name: Mac sandbox probe (spike)
+
+# Throwaway: builds spikes/mac-sandbox-probe in a sandboxed (Mac App Store) and a normal variant,
+# runs both once on the runner and uploads the zips, reports and a screenshot. Runs only on the
+# spike branch, never on tags or main. See docs/MAC-APP-STORE.md.
+on:
+  push:
+    branches:
+      - 'spike/mac-sandbox'
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: spikes/mac-sandbox-probe
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install
+        run: npm install --no-audit --no-fund
+
+      - name: Inspect active-win helper
+        run: |
+          file node_modules/active-win/main
+          lipo -archs node_modules/active-win/main || true
+
+      - name: Build
+        run: |
+          for variant in sandbox normal; do
+            for arch in arm64 x64; do
+              node build.mjs "$variant" "$arch"
+            done
+          done
+
+      - name: Run probes on the runner (arm64)
+        shell: bash
+        run: |
+          mkdir -p out/reports
+          for variant in sandbox normal; do
+            exe="out/$variant/MH Sandbox Probe-mas-arm64/MH Sandbox Probe.app/Contents/MacOS/MH Sandbox Probe"
+            [ "$variant" = normal ] && exe="out/$variant/MH Sandbox Probe-darwin-arm64/MH Sandbox Probe.app/Contents/MacOS/MH Sandbox Probe"
+            echo "::group::$variant"
+            "$exe" --ci > "out/reports/$variant.log" 2>&1 &
+            pid=$!
+            for i in $(seq 1 90); do kill -0 $pid 2>/dev/null || break; sleep 1; done
+            if kill -0 $pid 2>/dev/null; then echo "still running after 90 s, killing"; kill $pid; fi
+            wait $pid; echo "exit code $?"
+            cat "out/reports/$variant.log"
+            echo "::endgroup::"
+          done
+          screencapture -x out/reports/screen.png || true
+          ls -la ~/Library/Containers | grep -i probe || true
+
+      - name: Crash reports
+        if: always()
+        shell: bash
+        run: ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i probe && cp ~/Library/Logs/DiagnosticReports/*Probe* out/reports/ || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-sandbox-probe
+          path: |
+            spikes/mac-sandbox-probe/out/*.zip
+            spikes/mac-sandbox-probe/out/reports/

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>MH Sandbox Probe</title>
+<style>
+  body { font: 13px -apple-system, system-ui, sans-serif; margin: 16px; color: #222; background: #fff; }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  p { margin: 4px 0 10px; color: #555; }
+  button { margin: 0 6px 8px 0; padding: 6px 10px; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 12px; }
+  td, th { border-bottom: 1px solid #eee; padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { width: 34%; color: #555; font-weight: 500; }
+  .ok { color: #137333; } .bad { color: #b3261e; }
+  img { width: 32px; height: 32px; vertical-align: middle; }
+  #copied { color: #137333; }
+</style>
+</head>
+<body>
+<h1>Missing Hours – Sandbox-Test</h1>
+<p>Lass das Fenster ein paar Minuten offen und wechsle zwischen Programmen. Dann „Bericht kopieren“ und den
+Text zurückschicken. Der Bericht enthält keine Fenstertitel, nur ob einer ankam.</p>
+<button id="screen">1. Bildschirmaufnahme anfragen</button>
+<button id="login">2. Autostart testen</button>
+<button id="current">3. Heutigen Aufruf testen</button>
+<button id="copy">Bericht kopieren</button> <span id="copied"></span>
+<table id="env"></table>
+<h2 style="font-size:14px">Letzte Abfrage</h2>
+<table id="last"></table>
+<h2 style="font-size:14px">Weitere Prüfungen</h2>
+<table id="checks"></table>
+<script>
+const { ipcRenderer } = require('electron');
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const row = (k, v, good) => `<tr><th>${esc(k)}</th><td class="${good === undefined ? '' : good ? 'ok' : 'bad'}">${v}</td></tr>`;
+const win = (r) => !r ? '–' : r.ok
+  ? (r.result === null ? 'kein Fenster' : `${esc(r.app)} · Titel: ${r.hasTitle ? '„' + esc(r.title) + '“' : '(leer)'} · ${r.ms} ms`)
+  : 'Fehler: ' + esc(r.error);
+
+ipcRenderer.on('state', (_e, s) => {
+  document.getElementById('env').innerHTML = Object.entries(s.env).map(([k, v]) => row(k, esc(v))).join('')
+    + row('Variante', esc(s.variant));
+  const last = s.samples[s.samples.length - 1];
+  if (last) {
+    const icon = s.checks.icons && s.checks.icons[last.withScreenRecording.path || last.withoutScreenRecording.path];
+    document.getElementById('last').innerHTML =
+      row('Mit Bildschirmaufnahme', win(last.withScreenRecording), last.withScreenRecording.ok && last.withScreenRecording.hasTitle)
+      + row('Ohne Bildschirmaufnahme', win(last.withoutScreenRecording), last.withoutScreenRecording.ok)
+      + row('Freigabe Bildschirmaufnahme', esc(last.screenAccess), last.screenAccess === 'granted')
+      + row('Inaktiv seit', `${last.idle.seconds} s (${esc(last.idle.state)})`, true)
+      + row('Programm-Icon', icon ? (icon.ok ? `<img src="${icon.dataUrl}"> ${icon.size.width}×${icon.size.height}, Farbe ${icon.avgColor}` : 'Fehler: ' + esc(icon.error || 'leer')) : '–', icon && icon.ok)
+      + row('Abfragen bisher', s.samples.length);
+  }
+  const c = s.checks;
+  document.getElementById('checks').innerHTML =
+    row('Netzwerk (Google Fonts)', esc(JSON.stringify(c.network || '–')), c.network && c.network.ok)
+    + row('Autostart', esc(JSON.stringify(c.loginItem || 'noch nicht getestet')))
+    + row('Heutiger Aufruf (ohne Optionen)', c.currentAppCall ? win(c.currentAppCall) : 'noch nicht getestet', c.currentAppCall && c.currentAppCall.ok)
+    + row('Anfrage Bildschirmaufnahme', esc(JSON.stringify(c.screenRequest || 'noch nicht angefragt')));
+});
+
+document.getElementById('screen').onclick = () => ipcRenderer.invoke('request-screen');
+document.getElementById('login').onclick = () => ipcRenderer.invoke('test-login-item');
+document.getElementById('current').onclick = () => ipcRenderer.invoke('test-current-call');
+document.getElementById('copy').onclick = async () => {
+  await ipcRenderer.invoke('copy-report');
+  document.getElementById('copied').textContent = 'kopiert';
+};
+</script>
+</body>
+</html>

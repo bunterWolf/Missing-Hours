@@ -1,0 +1,18 @@
+{
+  "name": "mh-sandbox-probe",
+  "productName": "MH Sandbox Probe",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Throwaway probe: checks what Missing Hours needs from macOS inside the App Sandbox. Not part of the app.",
+  "main": "main.js",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "active-win": "9.0.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.4.1"
+  }
+}
