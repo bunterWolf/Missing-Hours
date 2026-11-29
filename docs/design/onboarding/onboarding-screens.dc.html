@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>A2 · Entschlackt: Intro und Freigabe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root{--bg-canvas:#f8f7f5;--bg-surface:#ffffff;--bg-muted:#f1f1f1;--bg-pressed:#e4e4e4;--border-subtle:#e8e7e5;--border-strong:#d1d1d1;--ink:#0d0d0d;--ink-muted:#6b6b6b;--primary:#0d0d0d;--on-primary:#ffffff;--signal-live:#ff5757;--cat-blue-bg:#d7ebfe;--cat-blue-ink:#0e5082;--cat-green-bg:#ddeeda;--cat-green-ink:#2a5a24;--cat-neutral-bg:#ecebe9;--cat-neutral-ink:#404040;--guide:#1a66d9;--guide-bg:#e8f0fd;--shadow-window:0 0 0 1px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.10)}
+body{margin:0;font-family:"Inter",system-ui,-apple-system,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.win{width:437px;height:549px;background:var(--bg-canvas);border-radius:12px;box-shadow:var(--shadow-window);overflow:hidden;display:flex;flex-direction:column;flex-shrink:0}
+.tb{height:36px;flex-shrink:0;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--bg-surface);border-bottom:1px solid var(--border-subtle)}
+.tl{width:12px;height:12px;border-radius:50%;background:var(--border-strong)}
+.tt{flex:1;text-align:center;font-size:12px;line-height:16px;color:var(--ink-muted);margin-right:52px}
+.bp,.bs,.bg{font-family:inherit;font-size:13px;line-height:18px;font-weight:500;height:36px;padding:0 16px;border-radius:999px;border:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.bp{background:var(--primary);color:var(--on-primary)}.bs{background:var(--bg-muted);color:var(--ink)}.bg{background:transparent;color:var(--ink)}
+.sb{font-family:inherit;font-size:12px;line-height:16px;font-weight:500;height:28px;padding:0 12px;border-radius:999px;border:0;background:var(--primary);color:var(--on-primary);cursor:pointer;flex-shrink:0}
+.sbs{font-family:inherit;font-size:12px;line-height:16px;font-weight:500;height:28px;padding:0 12px;border-radius:999px;border:0;background:var(--bg-muted);color:var(--ink);cursor:pointer;flex-shrink:0}
+.bp:focus-visible,.bs:focus-visible,.bg:focus-visible,.sb:focus-visible,.sbs:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.done{width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--on-primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cur{width:20px;height:20px;border-radius:50%;box-sizing:border-box;border:2px solid var(--ink);flex-shrink:0;font-size:11px;line-height:16px;font-weight:600;text-align:center}
+.todo{width:20px;height:20px;border-radius:50%;box-sizing:border-box;border:1px solid var(--border-strong);flex-shrink:0;font-size:11px;line-height:18px;text-align:center;color:var(--ink-muted)}
+.lbl{font-size:13px;line-height:18px;font-weight:600}
+.cap{font-size:12px;line-height:16px;color:var(--ink-muted)}
+.h1{margin:0;font-size:17px;line-height:22px;font-weight:600}
+.p{margin:0;font-size:14px;line-height:20px;color:var(--ink-muted)}
+.stp{display:flex;gap:6px}.stp span{flex:1;height:4px;border-radius:2px;background:var(--border-strong)}.stp span.on{background:var(--ink)}
+.sys{background:#fff;border-radius:10px;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.08);overflow:hidden;display:flex;flex-direction:column}
+.sys-tb{height:26px;flex-shrink:0;display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:1px solid var(--border-subtle);background:var(--bg-canvas)}
+.sys-tb i{width:9px;height:9px;border-radius:50%;background:var(--border-strong);display:block}
+.sys-tb b{flex:1;text-align:center;font-size:11px;line-height:14px;font-weight:500;color:var(--ink-muted);margin-right:30px}
+.sys-bd{flex:1;display:flex;min-height:0}
+.sys-sd{width:112px;flex-shrink:0;background:var(--bg-canvas);border-right:1px solid var(--border-subtle);padding:8px 6px;display:flex;flex-direction:column;gap:2px;box-sizing:border-box}
+.sys-si{font-size:11px;line-height:14px;padding:5px 8px;border-radius:5px;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sys-si.sel{background:var(--bg-pressed);color:var(--ink);font-weight:600}
+.sys-ct{flex:1;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.sys-h{font-size:12px;line-height:16px;font-weight:600}
+.sys-d{font-size:10px;line-height:14px;color:var(--ink-muted)}
+.sys-list{border:1px solid var(--border-subtle);border-radius:8px;display:flex;flex-direction:column;padding:2px}
+.sys-row{display:flex;align-items:center;gap:8px;padding:6px 8px;font-size:11px;line-height:14px;border-radius:6px}
+.sys-ic{width:16px;height:16px;border-radius:4px;background:var(--border-strong);flex-shrink:0}
+.tgl{width:26px;height:15px;border-radius:999px;background:var(--border-strong);position:relative;flex-shrink:0;display:block}
+.tgl::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff}
+.tgl.on{background:var(--guide)}.tgl.on::after{left:13px}
+.hot{box-shadow:0 0 0 2px var(--guide);background:var(--guide-bg)}
+.num{width:20px;height:20px;border-radius:50%;background:var(--guide);color:#fff;font-size:11px;line-height:20px;font-weight:600;text-align:center;flex-shrink:0}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:16px;font-weight:600;color:var(--guide)}
+.dlg{box-sizing:border-box;background:#fff;border-radius:12px;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 28px rgba(0,0,0,.16);padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.dlg-b{box-sizing:border-box;white-space:nowrap;font-family:inherit;font-size:11px;line-height:14px;font-weight:500;height:24px;padding:0 10px;border-radius:6px;border:0;background:var(--bg-muted);color:var(--ink);width:100%}
+.dlg-b.hot{background:var(--guide);color:#fff;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--guide)}
+.lock{display:inline-block;height:10px;width:140px;border-radius:3px;background:repeating-linear-gradient(135deg,var(--cat-neutral-bg) 0 4px,var(--bg-pressed) 4px 8px)}
+
+.w2{width:380px;height:478px;background:var(--bg-surface);border-radius:12px;box-shadow:var(--shadow-window);overflow:hidden;display:flex;flex-direction:column;flex-shrink:0}
+.w2 .bar{height:36px;flex-shrink:0;display:flex;align-items:center;gap:8px;padding:0 12px}
+.w2 .bd{flex:1;padding:0 32px;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.w2 .ft2{padding:0 32px 26px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
+.t{margin:0;font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.01em}
+.s{margin:0;font-size:14px;line-height:21px;color:var(--ink-muted)}
+.dots{display:flex;gap:6px}.dots span{width:6px;height:6px;border-radius:50%;background:var(--border-strong)}.dots span.on{background:var(--ink)}
+.help{margin:0;font-size:12px;line-height:18px;color:var(--ink-muted)}
+.help a{color:var(--ink-muted);text-decoration:underline;text-underline-offset:2px;cursor:pointer}.help a:hover{color:var(--ink)}
+.ill{background:var(--bg-canvas);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;position:relative}
+.trow{display:flex;align-items:center;gap:10px;height:30px;padding:0 10px;border-radius:7px;font-size:12px;line-height:16px;font-weight:500}
+.tgl.lg{width:34px;height:20px}.tgl.lg::after{width:16px;height:16px}
+.tgl.anim{animation:tglbg 3.4s infinite}.tgl.anim::after{animation:tglknob 3.4s infinite}
+@keyframes tglbg{0%,38%{background:var(--border-strong)}46%,88%{background:var(--guide)}100%{background:var(--border-strong)}}
+@keyframes tglknob{0%,38%{left:2px}46%,88%{left:16px}100%{left:2px}}
+.cursor{position:absolute;width:18px;height:18px;animation:cur 3.4s infinite;pointer-events:none}
+@keyframes cur{0%{transform:translate(26px,22px);opacity:0}12%{opacity:1}32%{transform:translate(0,0)}38%{transform:translate(0,0) scale(.85)}44%,82%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(26px,22px);opacity:0}}
+.pulse{animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(26,102,217,.45)}60%{box-shadow:0 0 0 7px rgba(26,102,217,0)}}
+@media (prefers-reduced-motion:reduce){.tgl.anim,.tgl.anim::after,.cursor,.pulse{animation:none}.tgl.anim{background:var(--guide)}.tgl.anim::after{left:16px}}
+
+.ec{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;font-size:13px;line-height:18px;font-weight:500;box-sizing:border-box;min-width:0}
+.ec .ic{width:16px;height:16px;border-radius:4px;flex-shrink:0}
+.ec .tt2{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ec .du{font-weight:600;font-variant-numeric:tabular-nums}
+.axr{display:flex;gap:8px;align-items:flex-start}.axr .ax2{width:34px;flex-shrink:0;font-size:11px;line-height:16px;color:var(--ink-muted);padding-top:9px;font-variant-numeric:tabular-nums}
+.mark{position:relative;outline:1.5px solid var(--ink);outline-offset:3px;border-radius:3px}
+.mark i{position:absolute;bottom:calc(100% + 8px);left:-3px;font-style:normal;font-size:11px;line-height:14px;font-weight:500;color:var(--ink-muted);white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 3188px; height: 800px; box-sizing: border-box; padding: 48px; background: var(--bg-muted); display: flex; gap: 120px; align-items: flex-start;">
+  <div style="display: flex; flex-direction: column; gap: 24px;">
+    <div style="display: flex; flex-direction: column; gap: 4px; height: 40px;"><span style="font-size: 15px; line-height: 20px; font-weight: 600;">Intro · Windows und macOS</span><span class="cap">Drei Slides: was die App tut, was sie erfasst, wo es bleibt. Text immer über dem Bild.</span></div>
+    <div style="display: flex; gap: 48px; align-items: flex-start;">
+
+  <div style="width: 380px; display: flex; flex-direction: column; gap: 20px;">
+    <div class="w2">
+      <div class="bar"><span class="tl"></span><span class="tl"></span><span class="tl"></span></div>
+      <div class="bd">
+        <div style="display: flex; flex-direction: column; gap: 8px;"><img src="/_blob/6fd4a01dffd60e5996d50d759b8624dc" alt="" style="width: 44px; height: 44px; border-radius: 10px; margin-bottom: 8px;"><h1 class="t">Schön, dass du Missing Hours ausprobierst</h1><p class="s">Die App merkt sich von selbst, woran du arbeitest. Am Abend siehst du, wo deine Stunden geblieben sind.</p></div>
+        <div role="img" aria-label="Ausschnitt der Missing-Hours-Timeline" style="border-radius: 12px; background: var(--bg-canvas); padding: 12px 12px 12px 4px; display: flex; flex-direction: column; gap: 4px;">
+          <div style="display: flex; gap: 8px; align-items: flex-start;"><span style="width: 46px; flex-shrink: 0; display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-top: 8px; font-size: 11px; line-height: 16px; color: var(--ink-muted); font-variant-numeric: tabular-nums;">09:00<span style="width: 3px; height: 3px; border-radius: 50%; background: var(--ink-disabled, #a6a6a6);"></span></span><div class="ec" style="flex: 1; height: 64px; align-items: flex-start; background: var(--cat-blue-bg); color: var(--cat-blue-ink);"><span class="ic" style="background: var(--cat-blue-ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h5l3 3v9H4z"></path><path d="M6.5 8.5h3.5M6.5 11h3.5"></path></svg></span><span class="tt2">Angebot Miller &amp; Co.docx</span><span class="du">1h 0m</span></div></div>
+          <div style="display: flex; gap: 8px; align-items: flex-start;"><span style="width: 46px; flex-shrink: 0; display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-top: 8px; font-size: 11px; line-height: 16px; color: var(--ink-muted); font-variant-numeric: tabular-nums;">10:00<span style="width: 3px; height: 3px; border-radius: 50%; background: var(--ink-disabled, #a6a6a6);"></span></span><div class="ec" style="flex: 1; height: 36px; background: var(--cat-green-bg); color: var(--cat-green-ink);"><span class="ic" style="background: var(--cat-green-ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10" rx="1"></rect><path d="M2.5 7h11M2.5 10h11M6.5 3v10"></path></svg></span><span class="tt2">Stunden Q4.xlsx</span><span class="du">30m</span></div></div>
+        </div>
+      </div>
+      <div class="ft2"><div class="dots" aria-label="Seite 1 von 3"><span class="on"></span><span></span><span></span></div><button class="bp">Weiter</button></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px;"><span class="lbl">O1 · Was die App tut</span><span class="cap">Das Bild ist ein Ausschnitt der Timeline wie in Figma: Zeitachse 24 h mit Punkt, Karten 4 px auseinander, App-Icon über dem Titel. Icons hier neutral, echte App-Icons kommen in der Implementierung.</span></div>
+  </div>
+
+  <div style="width: 380px; display: flex; flex-direction: column; gap: 20px;">
+    <div class="w2">
+      <div class="bar"><span class="tl"></span><span class="tl"></span><span class="tl"></span></div>
+      <div class="bd">
+        <div style="display: flex; flex-direction: column; gap: 8px;"><h1 class="t">Was erfasst wird – und was nie</h1><p class="s">Die App, die gerade vorn ist, und ihr Fenstertitel. Meist ist das der Name des Dokuments, der Betreff einer Mail oder die Webseite.</p></div>
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <div role="img" aria-label="Ein Fenster, dessen Titel „Angebot Miller &amp; Co.docx – Word“ markiert ist" style="background: var(--bg-surface); border-radius: 10px; box-shadow: var(--shadow-window); overflow: hidden;">
+            <div style="height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid var(--border-subtle);">
+              <span style="width: 14px; height: 14px; border-radius: 3px; background: var(--cat-blue-ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h5l3 3v9H4z"></path></svg></span>
+              <span style="flex: 1; min-width: 0; font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><mark style="background: var(--cat-blue-bg); color: var(--cat-blue-ink); font-weight: 600; padding: 2px 5px; border-radius: 4px;">Angebot Miller &amp; Co.docx – Word</mark></span>
+              <span aria-hidden="true" style="display: flex; gap: 6px;"><i style="width: 8px; height: 8px; border-radius: 2px; border: 1.2px solid var(--border-strong); display: block;"></i><i style="width: 8px; height: 8px; border-radius: 2px; border: 1.2px solid var(--border-strong); display: block;"></i><i style="width: 8px; height: 8px; border-radius: 2px; border: 1.2px solid var(--border-strong); display: block;"></i></span>
+            </div>
+            <div aria-hidden="true" style="padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 8px;">
+              <span style="display: block; height: 7px; width: 92%; border-radius: 4px; background: var(--bg-muted);"></span>
+              <span style="display: block; height: 7px; width: 78%; border-radius: 4px; background: var(--bg-muted);"></span>
+              <span style="display: block; height: 7px; width: 85%; border-radius: 4px; background: var(--bg-muted);"></span>
+            </div>
+          </div>
+          <span class="cap">Nie: Tastatur, Screenshots, Inhalte deiner Dateien.</span>
+        </div>
+      </div>
+      <div class="ft2"><div class="dots" aria-label="Seite 2 von 3"><span></span><span class="on"></span><span></span></div><button class="bp">Weiter</button></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px;"><span class="lbl">O2 · Wie wenig erfasst wird</span><span class="cap">Wie auf der Landing Page: ein Fenster, nur sein Titel ist markiert. Der Inhalt bleibt grau.</span></div>
+  </div>
+
+  <div style="width: 380px; display: flex; flex-direction: column; gap: 20px;">
+    <div class="w2">
+      <div class="bar"><span class="tl"></span><span class="tl"></span><span class="tl"></span></div>
+      <div class="bd">
+        <div style="display: flex; flex-direction: column; gap: 8px;"><h1 class="t">Bleibt auf diesem Rechner</h1><p class="s">Nichts geht ins Netz, kein Konto. Einträge löschen sich nach 30 Tagen von selbst.</p></div>
+        <div role="img" aria-label="Laptop mit Schloss" style="display: flex; padding: 4px 0;">
+          <svg width="88" height="68" viewBox="0 0 72 56" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="6" width="52" height="34" rx="4"></rect><path d="M4 48h64"></path><rect x="29" y="21" width="14" height="11" rx="2"></rect><path d="M32 21v-3a4 4 0 0 1 8 0v3"></path></svg>
+        </div>
+      </div>
+      <div class="ft2" style="padding-bottom: 20px;"><div class="dots" aria-label="Seite 3 von 3"><span></span><span></span><span class="on"></span></div><button class="bp">Weiter</button></div><p class="help" style="text-align: center; padding: 0 32px 16px; font-size: 11px; line-height: 16px;">Missing Hours ist Open Source · <a href="#">GitHub</a></p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px;"><span class="lbl">O3 · Wo es bleibt</span><span class="cap">Open Source als kleine Fußnote ganz unten. Knopf: macOS „Weiter“ zu M1, Windows „Tracking starten“ und direkt zur Timeline.</span></div>
+  </div>
+    </div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 24px;">
+    <div style="display: flex; flex-direction: column; gap: 4px; height: 40px;"><span style="font-size: 15px; line-height: 20px; font-weight: 600;">Freigabe · nur macOS</span><span class="cap">Kein „Später“, kein Vorher/Nachher: nur, wofür die Freigabe gebraucht wird.</span></div>
+    <div style="display: flex; gap: 48px; align-items: flex-start;">
+
+  <div style="width: 380px; display: flex; flex-direction: column; gap: 20px;">
+    <div class="w2">
+      <div class="bar"><span class="tl"></span><span class="tl"></span><span class="tl"></span></div>
+      <div class="bd" style="gap: 20px;">
+        <img src="/_blob/6fd4a01dffd60e5996d50d759b8624dc" alt="" style="width: 44px; height: 44px; border-radius: 10px;">
+        <div style="display: flex; flex-direction: column; gap: 8px;"><h1 class="t">Wir brauchen noch deine Freigabe</h1><p class="s">Damit Missing Hours die Fenstertitel lesen darf, braucht es in macOS die Freigabe „Bildschirmaufnahme“. Aufgenommen wird dabei nichts.</p></div>
+      </div>
+      <div class="ft2"><span></span><button class="bp">Freigabe öffnen</button></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px;"><span class="lbl">M1 · Wofür die Freigabe</span><span class="cap">Nur Icon, Titel, ein Satz. Der Knopf löst den Systemdialog aus und öffnet die Seite.</span></div>
+  </div>
+
+  <div style="width: 380px; display: flex; flex-direction: column; gap: 20px;">
+    <div class="w2">
+      <div class="bar"><span class="tl"></span><span class="tl"></span><span class="tl"></span></div>
+      <div class="bd">
+        <div style="display: flex; flex-direction: column; gap: 8px;"><h1 class="t">Missing Hours einschalten</h1><p class="s">Die Systemeinstellungen sind schon offen. Schalter umlegen, dann will macOS dein Passwort oder Touch ID.</p></div>
+        <div class="ill" role="img" aria-label="Skizze der macOS-Liste: Schalter bei Missing Hours wird eingeschaltet" style="padding: 14px;">
+          <span class="cap" style="padding: 0 10px 2px;">Bildschirm- &amp; Systemaudioaufnahme</span>
+          <div style="background: var(--bg-surface); border-radius: 10px; padding: 4px; display: flex; flex-direction: column;">
+            <div class="trow" style="font-weight: 400;"><span class="sys-ic" style="width: 18px; height: 18px;"></span><span style="flex: 1; font-size: 13px;">Zoom</span><span class="tgl lg on"></span></div>
+            <div class="trow" style="position: relative; height: 36px;"><img src="/_blob/6fd4a01dffd60e5996d50d759b8624dc" alt="" style="width: 18px; height: 18px; border-radius: 4px;"><span style="flex: 1; font-size: 13px; font-weight: 600;">Missing Hours</span><span class="tgl lg anim"></span><svg class="cursor" viewBox="0 0 18 18" aria-hidden="true" style="right: 2px; top: 14px;"><path d="M3 2l11 7-5 1.2L6.8 15z" fill="#0d0d0d" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"></path></svg></div>
+            <div class="trow" style="font-weight: 400;"><span class="sys-ic" style="width: 18px; height: 18px;"></span><span style="flex: 1; font-size: 13px;">Slack</span><span class="tgl lg"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="ft2"><p class="help">Klappt nicht? <a href="#">Seite erneut öffnen</a> oder <a href="#">App zur Liste hinzufügen</a></p></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px;"><span class="lbl">M2 · Zielzustand zeigen</span><span class="cap">Der Schalter legt sich in der Skizze in einer Schleife selbst um. Die App erkennt den Schalter still und springt zu M3.</span></div>
+  </div>
+
+  <div style="width: 380px; display: flex; flex-direction: column; gap: 20px;">
+    <div class="w2">
+      <div class="bar"><span class="tl"></span><span class="tl"></span><span class="tl"></span></div>
+      <div class="bd">
+        <div style="display: flex; flex-direction: column; gap: 8px;"><h1 class="t">Kurz neu starten</h1><p class="s">macOS zeigt jetzt dieses Fenster. Ein Klick auf „Beenden &amp; erneut öffnen“, dann geht’s los.</p></div>
+        <div class="ill" role="img" aria-label="Skizze des macOS-Dialogs mit markiertem Knopf Beenden und erneut öffnen" style="align-items: center; padding: 18px 16px;">
+          <div class="dlg" style="width: 236px; padding: 16px; gap: 10px;">
+            <img src="/_blob/6fd4a01dffd60e5996d50d759b8624dc" alt="" style="width: 34px; height: 34px; border-radius: 8px;">
+            <span style="font-size: 11px; line-height: 14px; font-weight: 600;">„Missing Hours“ kann erst nach dem Beenden auf den Bildschirm zugreifen.</span>
+            <div style="display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: 4px;">
+              <span class="dlg-b pulse" style="display: flex; align-items: center; justify-content: center; background: var(--guide); color: #fff;">Beenden &amp; erneut öffnen</span>
+              <span class="dlg-b" style="display: flex; align-items: center; justify-content: center;">Später</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ft2"><p class="help">Kein Fenster gesehen? <a href="#">Selbst neu starten</a></p></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px;"><span class="lbl">M3 · Neustart</span><span class="cap">Der macOS-Knopf pulsiert. Nach dem Neustart öffnet direkt die Timeline, das Onboarding ist vorbei.</span></div>
+  </div>
+    </div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 24px;">
+    <div style="display: flex; flex-direction: column; gap: 4px; height: 40px;"><span style="font-size: 15px; line-height: 20px; font-weight: 600;">Erneute Freigabe · nur macOS</span><span class="cap">Wenn macOS die Freigabe zurückgenommen hat. Danach weiter mit M2 und M3, ohne Intro.</span></div>
+    <div style="display: flex; gap: 48px; align-items: flex-start;">
+  <div style="width: 380px; display: flex; flex-direction: column; gap: 20px;">
+    <div class="w2">
+      <div class="bar"><span class="tl"></span><span class="tl"></span><span class="tl"></span></div>
+      <div class="bd" style="gap: 20px;">
+        <img src="/_blob/6fd4a01dffd60e5996d50d759b8624dc" alt="" style="width: 44px; height: 44px; border-radius: 10px;">
+        <div style="display: flex; flex-direction: column; gap: 8px;"><h1 class="t">Wir brauchen erneut deine Freigabe</h1><p class="s">macOS fragt regelmäßig nach, ob Missing Hours die Fenstertitel weiter lesen darf. Bis du die Freigabe erneuerst, wird nichts aufgezeichnet.</p></div>
+        <p class="cap" style="margin: 0;">Deine bisherigen Einträge bleiben erhalten.</p>
+      </div>
+      <div class="ft2"><span></span><button class="bp">Freigabe erneuern</button></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px;"><span class="lbl">M1b · Freigabe abgelaufen</span><span class="cap">Gleicher Aufbau wie M1, nur anderer Text. Erkennung: Die App hat schon einmal aufgezeichnet (Onboarding erledigt), aber beim Start oder bei der laufenden Prüfung fehlt die Freigabe. Dann öffnet sich das Fenster mit diesem Screen. Der Knopf führt zu M2 und M3, wie beim ersten Mal.</span></div>
+  </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":3188,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
