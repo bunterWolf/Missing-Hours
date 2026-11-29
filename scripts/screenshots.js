@@ -127,6 +127,20 @@ async function checkLanguage(language, report) {
       await page.emulateMedia({ colorScheme: theme });
       await shoot(page, language, 'settings-store', theme, report);
     }
+
+    // Settings as in the Mac App Store build: no update rows, autostart as a normal switch.
+    await app.evaluate(({ ipcMain }) => {
+      ipcMain.removeHandler('get-settings');
+      ipcMain.handle('get-settings', () => ({ allowPrerelease: false, isWindowsStore: false, isMacAppStore: true }));
+    });
+    await page.click('.wm-settings-toolbar .wm-button');
+    await page.waitForSelector('.wm-timeline-event');
+    await page.click('.wm-titlebar-button-settings');
+    await page.waitForSelector('.wm-setting-row');
+    for (const theme of THEMES) {
+      await page.emulateMedia({ colorScheme: theme });
+      await shoot(page, language, 'settings-mac-store', theme, report);
+    }
   } finally {
     await close();
   }

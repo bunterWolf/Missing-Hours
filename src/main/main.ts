@@ -17,14 +17,14 @@ import ActivityStore from '../store/ActivityStore';
 import HeartbeatManager from '../store/HeartbeatManager';
 import { SettingsManager, ThemeMode, THEME_MODES } from '../store/SettingsManager';
 import { deriveIconColor, ExeIcon, readExeIcon } from './appIcon';
+import { buildVariant } from './variant';
+import { AutoLauncher, createAutoLauncher } from './autoLaunch';
 import { LEGACY_USER_DATA_DIR_NAME, migrateLegacyUserData } from '../store/UserDataMigration';
 
-// Auto-Launcher-Instanz
-let autoLauncher: AutoLaunch;
-
-// Microsoft Store build (MSIX): the Store delivers updates, and autostart is the package's
-// startup task (see resources/appx-extensions.xml), managed in Windows' startup apps settings.
-const isWindowsStore = process.windowsStore === true;
+// Build variant: Microsoft Store (MSIX) and Mac App Store builds get updates from their Store; autostart is
+// the MSIX startup task (see resources/appx-extensions.xml) or, on macOS, the login items.
+const variant = buildVariant(process);
+let autoLauncher: AutoLauncher | null = null;
 
 // Initialize @electron/remote
 remoteMain.initialize();
@@ -34,44 +34,6 @@ remoteMain.initialize();
 let mainWindow: BrowserWindow | null = null;
 let activityStore: ActivityStore | null = null;
 let heartbeatManager: HeartbeatManager | null = null;
-
-// Initialisiere AutoLaunch und gleiche es mit den gespeicherten Einstellungen ab
-async function initAutoLaunch(): Promise<void> {
-  try {
-    // Earlier versions registered the autostart entry as 'Chronflow'; after the rename it points to an exe
-    // that no longer exists. Remove it; the entry below takes its place if autostart is switched on.
-    try {
-      const legacyAutoLauncher = new AutoLaunch({ name: 'Chronflow', path: app.getPath('exe') });
-      if (await legacyAutoLauncher.isEnabled()) await legacyAutoLauncher.disable();
-    } catch (error) {
-      console.error('Could not remove the old Chronflow autostart entry:', error);
-    }
-
-    autoLauncher = new AutoLaunch({
-      name: 'Missing Hours',
-      path: app.getPath('exe'),
-    });
-
-    // Synchronisiere mit den gespeicherten Einstellungen
-    if (activityStore) {
-      const settingsManager = activityStore.getSettingsManager();
-      const shouldAutoLaunch = settingsManager.getAutoLaunchEnabled();
-      
-      const isEnabled = await autoLauncher.isEnabled();
-      
-      // Nur ändern, wenn nötig
-      if (shouldAutoLaunch && !isEnabled) {
-        await autoLauncher.enable();
-        console.log('Auto-Start aktiviert');
-      } else if (!shouldAutoLaunch && isEnabled) {
-        await autoLauncher.disable();
-        console.log('Auto-Start deaktiviert');
-      }
-    }
-  } catch (error) {
-    console.error('Fehler bei der Initialisierung von AutoLaunch:', error);
-  }
-}
 
 // ---- App icon resolution (real OS icons for timeline events) ----
 // color is null if the icon has no brand color; the renderer then uses the default event color.
@@ -276,8 +238,18 @@ async function initializeTracking(): Promise<void> { // Add return type Promise<
       await heartbeatManager.init();
       console.log("HeartbeatManager initialized.");
 
-      // Not in the Store package: there the package's startup task applies
-      if (!isWindowsStore) await initAutoLaunch();
+      // Bring the system's autostart entry in line with the saved setting (the Microsoft Store package does nothing)
+      autoLauncher = createAutoLauncher(variant, {
+        setLoginItemSettings: (settings) => app.setLoginItemSettings(settings),
+        getLoginItemSettings: () => app.getLoginItemSettings(),
+        AutoLaunch,
+        exePath: app.getPath('exe'),
+      });
+      try {
+        await autoLauncher.sync(activityStore.getSettingsManager().getAutoLaunchEnabled());
+      } catch (error) {
+        console.error('Fehler bei der Initialisierung von AutoLaunch:', error);
+      }
 
       // Start tracking (only if not using mock data)
       if (!useMockData && activityStore && heartbeatManager) {
@@ -415,7 +387,8 @@ function registerIpcHandlers(): void { // Add return type void
     const settingsManager = activityStore.getSettingsManager();
     return {
       allowPrerelease: settingsManager.getAllowPrerelease(),
-      isWindowsStore
+      isWindowsStore: variant.isWindowsStore,
+      isMacAppStore: variant.isMacAppStore
     };
   });
   
@@ -483,11 +456,7 @@ function registerIpcHandlers(): void { // Add return type void
       settingsManager.setAutoLaunchEnabled(enabled);
       
       // AutoLaunch aktualisieren
-      if (enabled) {
-        await autoLauncher.enable();
-      } else {
-        await autoLauncher.disable();
-      }
+      await autoLauncher.setEnabled(enabled);
       
       return { success: true };
     } catch (error) {
@@ -570,7 +539,7 @@ app.whenReady().then(async () => {
   createWindow();
   await initializeTracking();
   registerIpcHandlers();
-  if (!isWindowsStore) initAutoUpdater(); // the Store updates its own packages
+  if (variant.usesOwnUpdater) initAutoUpdater(); // the Stores update their own packages
 
   app.on('activate', () => { // Use arrow function
     // On macOS it's common to re-create a window in the app when the
