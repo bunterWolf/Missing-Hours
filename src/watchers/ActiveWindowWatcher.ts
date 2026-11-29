@@ -1,20 +1,55 @@
-import type { Result as ActiveWinResult } from 'active-win';
+import path from 'path';
+import { pathToFileURL } from 'url';
 import { HeartbeatData } from '../store/ActivityStore';
+
+/** Result of the last window query, so callers can tell "no window" from "no permission". */
+export type ActiveWindowQueryStatus = 'ok' | 'noWindow' | 'screenRecordingMissing' | 'error';
+
+interface ActiveWinModule {
+  activeWindow: (options?: object) => Promise<unknown>;
+}
+
+export interface ActiveWindowWatcherOptions {
+  platform?: NodeJS.Platform;
+  loadModule?: (specifier: string) => Promise<ActiveWinModule>;
+}
+
+interface ActiveWinResult {
+  owner?: { name: string; path?: string };
+  title?: string;
+}
 
 // active-win v9+ is ESM-only. This file is compiled to CommonJS, so we cannot
 // statically `import` it (a compiled `require()` cannot load an ESM-only
 // package). The `new Function` wrapper produces a genuine dynamic `import()`
-// that TypeScript will not down-level to `require()`. The resulting module
-// promise is cached by Node, so repeated calls are cheap.
-const importActiveWin = new Function(
-  'return import("active-win")'
-) as () => Promise<typeof import('active-win')>;
-let activeWinModule: Promise<typeof import('active-win')> | null = null;
-function loadActiveWin(): Promise<typeof import('active-win')> {
-  if (!activeWinModule) {
-    activeWinModule = importActiveWin();
-  }
-  return activeWinModule;
+// that TypeScript will not down-level to `require()`.
+const dynamicImport = new Function('s', 'return import(s)') as (
+  specifier: string
+) => Promise<ActiveWinModule>;
+
+// dist/watchers/ (dev) or app.asar/dist/watchers/ (packaged) -> node_modules/active-win
+const ACTIVE_WIN_DIR = path.join(__dirname, '..', '..', 'node_modules', 'active-win');
+
+/**
+ * What to import. On the Mac the package entry cannot load: it always imports its Windows part,
+ * whose native addon is empty there ("Module did not self-register"). So the macOS part is
+ * loaded directly (docs/MAC-APP-STORE.md, "Befund: active-win lädt auf dem Mac nicht").
+ */
+export function activeWinSpecifier(platform: NodeJS.Platform, packageDir: string): string {
+  if (platform !== 'darwin') return 'active-win';
+  return pathToFileURL(path.join(packageDir, 'lib', 'macos.js')).href;
+}
+
+/**
+ * Without the screen recording permission the macOS helper prints a message to stdout and exits
+ * with code 1, so node's execFile rejects with an error whose `stdout` holds that message.
+ */
+export function isScreenRecordingMissing(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const { stdout, stderr, message } = error as Record<string, unknown>;
+  return [stdout, stderr, message].some(
+    (part) => typeof part === 'string' && /screen recording permission/i.test(part)
+  );
 }
 
 interface AppWindowState {
@@ -28,10 +63,14 @@ interface AppWindowState {
  */
 export default class ActiveWindowWatcher {
   private lastActiveWindow: AppWindowState | null = null;
+  private lastStatus: ActiveWindowQueryStatus = 'noWindow';
+  private activeWinModule: Promise<ActiveWinModule> | null = null;
+  private readonly platform: NodeJS.Platform;
+  private readonly loadModule: (specifier: string) => Promise<ActiveWinModule>;
 
-  constructor() {
-    // Initialization logic (if any) besides setting default null
-    // this.lastActiveWindow is already initialized above
+  constructor(options: ActiveWindowWatcherOptions = {}) {
+    this.platform = options.platform ?? process.platform;
+    this.loadModule = options.loadModule ?? dynamicImport;
   }
 
   /**
@@ -44,6 +83,23 @@ export default class ActiveWindowWatcher {
     return Promise.resolve();
   }
 
+  /** Status of the most recent getHeartbeatData() query. */
+  getLastStatus(): ActiveWindowQueryStatus {
+    return this.lastStatus;
+  }
+
+  // Cached like a normal module import, but a failed import is dropped so the next call retries.
+  private loadActiveWin(): Promise<ActiveWinModule> {
+    if (!this.activeWinModule) {
+      const pending = this.loadModule(activeWinSpecifier(this.platform, ACTIVE_WIN_DIR));
+      pending.catch(() => {
+        if (this.activeWinModule === pending) this.activeWinModule = null;
+      });
+      this.activeWinModule = pending;
+    }
+    return this.activeWinModule;
+  }
+
   /**
    * Get the current active window information.
    * Caches the result in `lastActiveWindow`.
@@ -51,15 +107,18 @@ export default class ActiveWindowWatcher {
    */
   private async getActiveWindow(): Promise<AppWindowState | null> {
     try {
-      // Type the result from activeWin (v9 renamed the export to activeWindow)
-      const { activeWindow } = await loadActiveWin();
-      const windowInfo: ActiveWinResult | undefined = await activeWindow();
+      const { activeWindow } = await this.loadActiveWin();
+      // accessibilityPermission false: no Accessibility prompt (only needed for browser URLs, which
+      // we do not use). The title still arrives when screen recording is allowed on the Mac.
+      const windowInfo = (await activeWindow({ accessibilityPermission: false })) as
+        | ActiveWinResult
+        | undefined;
 
       // Check if activeWin returned a result
       if (!windowInfo || !windowInfo.owner || !windowInfo.title) {
-        // Consider what to return/cache on failure. Null seems reasonable.
         // If we return the last known good state, it might be misleading.
         this.lastActiveWindow = null;
+        this.lastStatus = 'noWindow';
         return null;
       }
 
@@ -69,13 +128,18 @@ export default class ActiveWindowWatcher {
         title: windowInfo.title,
         path: windowInfo.owner.path, // executable path → used to resolve the real OS icon
       };
+      this.lastStatus = 'ok';
 
       return this.lastActiveWindow;
     } catch (error) {
-      console.error('Error getting active window:', error);
-      // On error, maybe return the last known state or null?
-      // Returning null seems safer to avoid stale data propagation.
-      this.lastActiveWindow = null; // Clear cache on error
+      if (isScreenRecordingMissing(error)) {
+        this.lastStatus = 'screenRecordingMissing';
+      } else {
+        console.error('Error getting active window:', error);
+        this.lastStatus = 'error';
+      }
+      // Returning null avoids stale data propagation.
+      this.lastActiveWindow = null;
       return null;
     }
   }
@@ -100,4 +164,4 @@ export default class ActiveWindowWatcher {
     // Reset the cached window state
     this.lastActiveWindow = null;
   }
-} 
+}

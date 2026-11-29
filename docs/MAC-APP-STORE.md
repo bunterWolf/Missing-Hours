@@ -76,6 +76,25 @@ Datei, und das Laden scheitert mit „Module did not self-register“. Damit sch
   dann vermutlich nur Inaktivität, aber keine Programme. **Nicht mit der echten App auf einem Mac geprüft.**
 - Umweg im Probe-Build: den Mac-Teil `lib/macos.js` direkt per Dateipfad laden. Danach liefen alle
   Abfragen, auch in der Sandbox.
+- **Behoben auf `feat/mac-app-store`:** `ActiveWindowWatcher` lädt auf `darwin` direkt `lib/macos.js`
+  (File-URL, Pfad relativ zu `dist/watchers/`, gilt auch in `app.asar`), ruft `activeWindow` mit
+  `{ accessibilityPermission: false }` auf und meldet fehlende Bildschirmaufnahme als eigenen Zustand
+  (`getLastStatus()` = `screenRecordingMissing`). Ein fehlgeschlagener Import wird nicht dauerhaft gemerkt.
+  Noch nicht auf einem echten Mac geprüft (Task 8: echter Build).
+- **Ergebnis der Swift-Prüfung** (`Sources/ActiveWinCLI/main.swift` und `Utilities.swift`, Tag `v9.0.0`):
+  - Ohne Bildschirmaufnahme gibt das Hilfsprogramm per `print` (also auf **stdout**, nicht stderr) den Text
+    „active-win requires the screen recording permission in “System Settings › Privacy & Security › Screen
+    Recording”.“ aus und beendet sich mit `exit(1)`. In Node verwirft `execFile` dann mit einem Fehler
+    (`code` 1, Text in `error.stdout`; `error.message` enthält ihn nicht). Erkannt wird an
+    „screen recording permission“ in `stdout`/`stderr`/`message`.
+  - Die Prüfung `hasScreenRecordingPermission()` **legt nur einen `CGDisplayStream` an** (1×1 Pixel,
+    `CGDisplayStream(...) != nil`) und ruft **nie `start()`** auf. Es werden keine Bilder aufgenommen,
+    der Stream wird sofort wieder freigegeben. Fehlt die Freigabe, liefert der Konstruktor `nil`.
+  - Mit `--no-accessibility-permission` entfällt die Bedienungshilfen-Abfrage (`AXIsProcessTrustedWithOptions`
+    mit Prompt) ganz. Die Bildschirmaufnahme-Prüfung läuft bei jedem Aufruf.
+  - `asarUnpack`: Nicht nötig. electron-builders `smartUnpack` (`unpackDetector.js`) erkennt das
+    erweiterungslose Mach-O `node_modules/active-win/main` als Binärdatei und packt das ganze Modul aus.
+    Task 8 bestätigt das im echten Build.
 
 ## Ergebnisse Probe-Build (GitHub Actions)
 
