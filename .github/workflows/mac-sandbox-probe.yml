@@ -45,8 +45,7 @@ jobs:
         run: |
           mkdir -p out/reports
           for variant in sandbox normal; do
-            exe="out/$variant/MH Sandbox Probe-mas-arm64/MH Sandbox Probe.app/Contents/MacOS/MH Sandbox Probe"
-            [ "$variant" = normal ] && exe="out/$variant/MH Sandbox Probe-darwin-arm64/MH Sandbox Probe.app/Contents/MacOS/MH Sandbox Probe"
+            exe="$(cat "out/$variant-arm64.exe")"
             echo "::group::$variant"
             "$exe" --ci > "out/reports/$variant.log" 2>&1 &
             pid=$!

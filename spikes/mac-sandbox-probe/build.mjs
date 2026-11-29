@@ -14,11 +14,15 @@ if (!['sandbox', 'normal'].includes(variant)) throw new Error(`unknown variant $
 const here = path.dirname(fileURLToPath(import.meta.url));
 const TEAM_ID = 'MHPROBE000'; // must match entitlements/parent.plist (application-groups)
 
+// Separate names and bundle IDs, so macOS keeps separate permissions for both variants
+const NAME = variant === 'sandbox' ? 'MH Probe Sandbox' : 'MH Probe Normal';
+const BUNDLE_ID = variant === 'sandbox' ? 'app.missinghours.probe' : 'app.missinghours.probe.normal';
+
 const [outDir] = await packager({
   dir: here,
-  name: 'MH Sandbox Probe',
-  executableName: 'MH Sandbox Probe',
-  appBundleId: 'app.missinghours.probe',
+  name: NAME,
+  executableName: NAME,
+  appBundleId: BUNDLE_ID,
   platform: variant === 'sandbox' ? 'mas' : 'darwin',
   arch,
   out: path.join(here, 'out', variant),
@@ -28,7 +32,7 @@ const [outDir] = await packager({
   ignore: [/^\/out($|\/)/, /^\/entitlements($|\/)/, /^\/build\.mjs$/, /^\/README\.md$/],
   extendInfo: variant === 'sandbox' ? { ElectronTeamID: TEAM_ID } : {},
 });
-const appPath = path.join(outDir, 'MH Sandbox Probe.app');
+const appPath = path.join(outDir, `${NAME}.app`);
 console.log('packaged', appPath);
 
 const MACHO = new Set(['feedface', 'feedfacf', 'cefaedfe', 'cffaedfe', 'cafebabe', 'bebafeca']);
@@ -63,7 +67,7 @@ function sign(target, entitlements) {
 
 const child = variant === 'sandbox' ? 'child.plist' : null;
 const { files, bundles } = walk(path.join(appPath, 'Contents'));
-const mainExe = path.join(appPath, 'Contents', 'MacOS', 'MH Sandbox Probe');
+const mainExe = path.join(appPath, 'Contents', 'MacOS', NAME);
 // inside out: loose binaries, then nested bundles (deepest first), then the app itself
 for (const f of files) if (f !== mainExe) sign(f, child);
 bundles.sort((a, b) => b.split(path.sep).length - a.split(path.sep).length);
@@ -73,7 +77,8 @@ sign(appPath, variant === 'sandbox' ? 'parent.plist' : null);
 execFileSync('codesign', ['--verify', '--deep', '--strict', '--verbose=2', appPath], { stdio: 'inherit' });
 execFileSync('codesign', ['-d', '--entitlements', '-', appPath], { stdio: 'inherit' });
 
-const zip = path.join(here, 'out', `MH-Sandbox-Probe-${variant}-${arch}.zip`);
+const zip = path.join(here, 'out', `MH-Probe-${variant}-${arch}.zip`);
 execFileSync('ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', appPath, zip], { stdio: 'inherit' });
 console.log('zip', zip);
 console.log('app', appPath);
+fs.writeFileSync(path.join(here, 'out', `${variant}-${arch}.exe`), mainExe);

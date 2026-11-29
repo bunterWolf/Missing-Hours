@@ -21,8 +21,22 @@ const state = {
   samples: [],
 };
 
+// active-win's index.js also imports its Windows part, which loads a native addon. On macOS that
+// addon is built empty and fails with "Module did not self-register", so the whole import fails
+// (first CI run, 2026-11-29). The probe records that and then loads the macOS part directly.
 let activeWinModule = null;
-const loadActiveWin = () => (activeWinModule ??= import('active-win'));
+async function importActiveWin() {
+  try {
+    const m = await import('active-win');
+    state.checks.activeWinImport = { packageEntry: 'ok' };
+    return m;
+  } catch (error) {
+    const macosPart = path.join(__dirname, 'node_modules', 'active-win', 'lib', 'macos.js');
+    state.checks.activeWinImport = { packageEntry: errorText(error), fallback: 'lib/macos.js' };
+    return import(require('url').pathToFileURL(macosPart).href);
+  }
+}
+const loadActiveWin = () => (activeWinModule ??= importActiveWin());
 
 function withTimeout(promise, ms) {
   return Promise.race([
