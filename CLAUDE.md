@@ -40,6 +40,7 @@ one before making related changes, and **keep it in sync** when behavior changes
 | Stable release process | `docs/RELEASE-PROZESS.md` |
 | Beta release process | `docs/BETA-RELEASE-PROZESS.md` |
 | Microsoft Store package (MSIX), Partner Center steps (incl. updating Store listings via import), Store-specific behavior | `docs/MICROSOFT-STORE.md` |
+| Mac App Store and signed Mac download: sandbox analysis, permissions, App Review rules, open tests | `docs/MAC-APP-STORE.md` |
 | Privacy policy (linked from the Store listing; keep in sync with what is recorded) | `PRIVACY.md` |
 | Marketing: positioning, target groups, messaging, what may and may not be claimed (basis for website, Store texts, README) | `docs/MARKETING-STRATEGIE.md` |
 | Coding pattern preferences (original) | `.cursor/rules/coding-pattern-preferences.mdc` |
