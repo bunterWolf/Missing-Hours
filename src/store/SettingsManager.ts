@@ -14,6 +14,8 @@ export interface AppSettings {
   allowPrerelease: boolean;
   autoLaunchEnabled: boolean; // Neue Eigenschaft für Auto-Start
   themeMode: ThemeMode;
+  onboardingIntroDone: boolean; // O1-O3 einmal ganz durchgeklickt
+  onboardingCompleted: boolean; // Onboarding fertig (Windows: nach O3, Mac: Freigabe war da)
 }
 
 /**
@@ -22,6 +24,8 @@ export interface AppSettings {
 export class SettingsManager {
   private settingsFilePath: string;
   private settings: AppSettings;
+  private settingsFileExisted = false;
+  private onboardingFieldsLoaded = false;
 
   constructor() {
     // Settings-Datei im userData-Verzeichnis speichern
@@ -32,7 +36,9 @@ export class SettingsManager {
       activityStoreDirPath: null,
       allowPrerelease: false,
       autoLaunchEnabled: false, // Standard: Auto-Start deaktiviert
-      themeMode: 'system'
+      themeMode: 'system',
+      onboardingIntroDone: false,
+      onboardingCompleted: false
     };
 
     // Lade Einstellungen aus der Datei, wenn sie existiert
@@ -45,6 +51,7 @@ export class SettingsManager {
   private loadSettings(): void {
     try {
       if (fs.existsSync(this.settingsFilePath)) {
+        this.settingsFileExisted = true;
         const fileContent = fs.readFileSync(this.settingsFilePath, 'utf8');
         const parsedSettings = JSON.parse(fileContent);
         
@@ -70,6 +77,18 @@ export class SettingsManager {
           // themeMode ('system' | 'light' | 'dark')
           if (THEME_MODES.includes(parsedSettings.themeMode)) {
             this.settings.themeMode = parsedSettings.themeMode;
+          }
+
+          // Onboarding (beide boolean)
+          if (typeof parsedSettings.onboardingIntroDone === 'boolean' &&
+              typeof parsedSettings.onboardingCompleted === 'boolean') {
+            this.onboardingFieldsLoaded = true;
+          }
+          if (typeof parsedSettings.onboardingIntroDone === 'boolean') {
+            this.settings.onboardingIntroDone = parsedSettings.onboardingIntroDone;
+          }
+          if (typeof parsedSettings.onboardingCompleted === 'boolean') {
+            this.settings.onboardingCompleted = parsedSettings.onboardingCompleted;
           }
         }
         
@@ -155,4 +174,32 @@ export class SettingsManager {
     this.settings.themeMode = mode;
     this.saveSettings();
   }
-} 
+
+  getOnboardingIntroDone(): boolean {
+    return this.settings.onboardingIntroDone;
+  }
+
+  setOnboardingIntroDone(value: boolean): void {
+    this.settings.onboardingIntroDone = value;
+    this.saveSettings();
+  }
+
+  getOnboardingCompleted(): boolean {
+    return this.settings.onboardingCompleted;
+  }
+
+  setOnboardingCompleted(value: boolean): void {
+    this.settings.onboardingCompleted = value;
+    this.saveSettings();
+  }
+
+  /** Existierte settings.json beim Laden? (bestehender Nutzer) */
+  hadSettingsFile(): boolean {
+    return this.settingsFileExisted;
+  }
+
+  /** Standen beide Onboarding-Felder als boolean in der Datei? (dann nicht erneut migrieren) */
+  hasOnboardingFields(): boolean {
+    return this.onboardingFieldsLoaded;
+  }
+}
