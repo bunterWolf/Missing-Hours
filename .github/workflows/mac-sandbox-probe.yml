@@ -44,6 +44,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p out/reports
+          open -a Calculator && sleep 3 || true
           for variant in sandbox normal; do
             exe="$(cat "out/$variant-arm64.exe")"
             echo "::group::$variant"
