@@ -217,7 +217,7 @@ src/components/
                      eventColors.js, useAppIcon, useCurrentActivity, useColorScheme
   footer/            Footer, DaySummary
   settings/          SettingsView, SettingRow
-  onboarding/        Onboarding, IntroSteps, PermissionSteps (first-start screens, see 5.x onboarding)
+  onboarding/        Onboarding, IntroSteps, PermissionSteps (first-start screens)
   ui/                Button, Toggle, Icon, TrackingDot
 ```
 

@@ -123,7 +123,7 @@ export default function Onboarding({ state, update, finish }) {
           key="m2"
           macosListName={state.macosListName}
           settingsOpened={settingsOpened}
-          isGranted={async () => (await invoke('screen-permission-status')) === 'granted'}
+          getStatus={() => invoke('screen-permission-status')}
           onEnabled={() => go('m3')}
           onReopen={openSettings}
           onAdd={requestPermission}

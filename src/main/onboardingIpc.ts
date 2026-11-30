@@ -23,6 +23,7 @@ export interface OnboardingSettings {
 }
 
 export interface OnboardingStartSettings extends OnboardingSettings {
+  setOnboardingFlags(flags: OnboardingFlags): void; // one write for both flags
   hadSettingsFile(): boolean;
   hasOnboardingFields(): boolean;
 }
@@ -64,15 +65,11 @@ export interface OnboardingController {
   done(): void;
 }
 
-function persistFlags(settings: OnboardingSettings, flags: OnboardingFlags): void {
-  settings.setOnboardingIntroDone(flags.introDone);
-  settings.setOnboardingCompleted(flags.completed);
-}
-
 /**
  * At start, before anything else can save settings.json: takes over existing users, then decides the
- * screen. Both flags are written right away, also for a new user, so a later start does not take the
- * now existing settings.json for an existing user. `hadActivityData` must be read before an
+ * screen. The flags are written once, and only if they changed or the file did not hold them yet (also
+ * for a new user), so a later start does not take the now existing settings.json for an existing user.
+ * An unchanged start writes nothing. `hadActivityData` must be read before an
  * ActivityStore exists.
  */
 export function applyOnboardingAtStartup(input: {
@@ -89,10 +86,10 @@ export function applyOnboardingAtStartup(input: {
     hasOnboardingFields: settings.hasOnboardingFields(),
     flags: { introDone: settings.getOnboardingIntroDone(), completed: settings.getOnboardingCompleted() },
   });
-  persistFlags(settings, migrated);
   const start = resolveStart({ platform, flags: migrated, screenAccess });
-  if (start.flags.introDone !== migrated.introDone || start.flags.completed !== migrated.completed) {
-    persistFlags(settings, start.flags);
+  const saved = { introDone: settings.getOnboardingIntroDone(), completed: settings.getOnboardingCompleted() };
+  if (!settings.hasOnboardingFields() || start.flags.introDone !== saved.introDone || start.flags.completed !== saved.completed) {
+    settings.setOnboardingFlags(start.flags);
   }
   return start;
 }

@@ -18,8 +18,7 @@ function makeDeps(enabledByName: Record<string, boolean> = {}) {
     return instance;
   });
   const setLoginItemSettings = jest.fn();
-  const getLoginItemSettings = jest.fn(() => ({ openAtLogin: false }));
-  return { deps: { setLoginItemSettings, getLoginItemSettings, AutoLaunch: AutoLaunch as any, exePath: 'C:/app.exe' }, instances, AutoLaunch, setLoginItemSettings };
+  return { deps: { setLoginItemSettings, AutoLaunch: AutoLaunch as any, exePath: 'C:/app.exe' }, instances, AutoLaunch, setLoginItemSettings };
 }
 
 describe('createAutoLauncher', () => {

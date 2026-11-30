@@ -193,6 +193,13 @@ export class SettingsManager {
     this.saveSettings();
   }
 
+  /** Beide Onboarding-Flags mit einem Schreibvorgang setzen (Start: sonst zwei Schreibvorgänge je Start). */
+  setOnboardingFlags(flags: { introDone: boolean; completed: boolean }): void {
+    this.settings.onboardingIntroDone = flags.introDone;
+    this.settings.onboardingCompleted = flags.completed;
+    this.saveSettings();
+  }
+
   /** Existierte settings.json beim Laden? (bestehender Nutzer) */
   hadSettingsFile(): boolean {
     return this.settingsFileExisted;

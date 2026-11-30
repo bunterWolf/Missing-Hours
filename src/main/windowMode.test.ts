@@ -19,6 +19,9 @@ function fakeWindow(fullScreen: boolean) {
     setMaximumSize: jest.fn(),
     setContentSize: jest.fn((w: number, h: number) => { win.contentSize = [w, h]; }),
     center: jest.fn(),
+    bounds: { x: 100, y: 80, width: 600, height: 700 },
+    getNormalBounds: () => ({ ...win.bounds }),
+    setBounds: jest.fn((bounds: { x: number; y: number; width: number; height: number }) => { win.bounds = bounds; }),
     leaveFullScreen: () => listeners.splice(0).forEach((listener) => listener()),
   };
   return win;
@@ -51,6 +54,24 @@ describe('setOnboardingWindowMode', () => {
     win.leaveFullScreen();
     expect(win.contentSize).toEqual([NORMAL_WINDOW.width, NORMAL_WINDOW.height]);
     expect(win.setResizable).toHaveBeenLastCalledWith(true);
+  });
+
+  test('off puts the window back where and how big it was before the onboarding', () => {
+    const win = fakeWindow(false);
+    setOnboardingWindowMode(asWindow(win), true);
+    win.bounds = { x: 500, y: 300, width: 380, height: 478 }; // the onboarding window, centered
+    setOnboardingWindowMode(asWindow(win), false);
+    expect(win.setBounds).toHaveBeenLastCalledWith({ x: 100, y: 80, width: 600, height: 700 });
+    // a second round starts from the bounds at that time again
+    win.setBounds.mockClear();
+    setOnboardingWindowMode(asWindow(win), false);
+    expect(win.setBounds).not.toHaveBeenCalled();
+  });
+
+  test('off without an onboarding before it only sets the normal size', () => {
+    const win = fakeWindow(false);
+    setOnboardingWindowMode(asWindow(win), false);
+    expect(win.setBounds).not.toHaveBeenCalled();
   });
 
   test('off restores the normal window', () => {

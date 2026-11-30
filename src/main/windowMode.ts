@@ -30,6 +30,8 @@ export function windowSizeOptions(onboarding: boolean) {
 // The mode last asked for per window, so a switch waiting for the end of full screen is dropped
 // when the mode was switched off in the meantime.
 const requestedMode = new WeakMap<BrowserWindow, boolean>();
+// Where the window was before the onboarding took it over (centered, fixed size), put back afterwards.
+const boundsBeforeOnboarding = new WeakMap<BrowserWindow, Electron.Rectangle>();
 
 /**
  * Onboarding: fixed size, not resizable, maximizable or full screen (Windows: no maximize, macOS: green button off).
@@ -55,6 +57,7 @@ export function setOnboardingWindowMode(win: BrowserWindow, on: boolean): void {
 function applyOnboardingSize(win: BrowserWindow): void {
   const { width, height } = ONBOARDING_WINDOW;
   if (win.isMaximized()) win.unmaximize();
+  if (!boundsBeforeOnboarding.has(win)) boundsBeforeOnboarding.set(win, win.getNormalBounds());
   win.setResizable(false);
   win.setMaximizable(false);
   if (SWITCH_FULL_SCREEN) win.setFullScreenable(false);
@@ -72,4 +75,9 @@ function applyNormalSize(win: BrowserWindow): void {
   win.setMaximumSize(0, 0); // 0 = no maximum
   win.setMinimumSize(NORMAL_WINDOW.minWidth, NORMAL_WINDOW.minHeight);
   win.setContentSize(NORMAL_WINDOW.width, NORMAL_WINDOW.height);
+  const before = boundsBeforeOnboarding.get(win);
+  if (before) {
+    boundsBeforeOnboarding.delete(win);
+    win.setBounds(before);
+  }
 }

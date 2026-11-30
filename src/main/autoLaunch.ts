@@ -3,7 +3,6 @@ import { BuildVariant } from './variant';
 
 export interface AutoLauncherDeps {
   setLoginItemSettings: (settings: { openAtLogin: boolean }) => void;
-  getLoginItemSettings: () => { openAtLogin: boolean };
   AutoLaunch: new (options: { name: string; path: string }) => AutoLaunchClass;
   exePath: string;
 }

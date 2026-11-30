@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import OnboardingStep, { HelpLink, StepHeading } from './OnboardingStep';
 import { AppIcon, MacosDialogSketch, MacosListSketch } from './Illustrations';
+import { advancesOnPoll } from './permissionPoll';
 
 // While M2 is open, how often to ask whether the switch was turned on.
 const STATUS_POLL_MS = 2000;
@@ -24,9 +25,9 @@ export function PermissionRequest({ renew, onRequest }) {
 const LIST_NAME_KEYS = { screen: 'onboarding.m2.listScreen', screenAndSystemAudio: 'onboarding.m2.listScreenAndAudio' };
 
 // M2: turn on the switch in System Settings. Goes on by itself when macOS reports the permission
-// (isGranted) or when the window comes back to the front after System Settings was opened
+// (getStatus, changed to "granted" since M2 opened) or when the window comes back to the front after System Settings was opened
 // (settingsOpened.current).
-export function PermissionEnable({ macosListName, settingsOpened, isGranted, onEnabled, onReopen, onAdd }) {
+export function PermissionEnable({ macosListName, settingsOpened, getStatus, onEnabled, onReopen, onAdd }) {
   const { t } = useTranslation();
   const onEnabledRef = useRef(onEnabled);
   onEnabledRef.current = onEnabled;
@@ -38,8 +39,9 @@ export function PermissionEnable({ macosListName, settingsOpened, isGranted, onE
       done = true;
       onEnabledRef.current();
     };
+    const statusAtOpen = getStatus().catch(() => null);
     const poll = setInterval(async () => {
-      if (await isGranted()) advance();
+      if (advancesOnPoll(await statusAtOpen, await getStatus())) advance();
     }, STATUS_POLL_MS);
     // Only a return to the window counts, not the focus the window gets when it is shown.
     let away = settingsOpened.current && !document.hasFocus();

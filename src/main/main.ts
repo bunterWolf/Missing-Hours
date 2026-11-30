@@ -18,6 +18,7 @@ import HeartbeatManager from '../store/HeartbeatManager';
 import { SettingsManager, ThemeMode, THEME_MODES } from '../store/SettingsManager';
 import { deriveIconColor, ExeIcon, readExeIcon } from './appIcon';
 import { buildVariant } from './variant';
+import { hasRecordedDays } from '../store/ActivityFileProbe';
 import { AutoLauncher, createAutoLauncher } from './autoLaunch';
 import { LEGACY_USER_DATA_DIR_NAME, migrateLegacyUserData } from '../store/UserDataMigration';
 import { mayRecord, OnboardingScreen } from '../store/Onboarding';
@@ -40,7 +41,6 @@ let autoLauncher: AutoLauncher | null = null;
 const newAutoLauncher = (): AutoLauncher =>
   createAutoLauncher(variant, {
     setLoginItemSettings: (settings) => app.setLoginItemSettings(settings),
-    getLoginItemSettings: () => app.getLoginItemSettings(),
     AutoLaunch,
     exePath: app.getPath('exe'),
   });
@@ -349,6 +349,8 @@ async function initializeTracking(startScreen: OnboardingScreen | null, settings
       // Reset instances maybe?
       activityStore = null;
       heartbeatManager = null;
+      // The renderer falls back to the day view; the window must not stay at the fixed onboarding size.
+      if (startScreen !== null && mainWindow) setOnboardingWindowMode(mainWindow, false);
   }
 }
 
@@ -639,7 +641,7 @@ app.whenReady().then(async () => {
   if (onboardingPreview) {
     startScreen = onboardingPreview.screen;
   } else {
-    const hadActivityData = fs.existsSync(startupSettings.getActivityStoreFilePath());
+    const hadActivityData = hasRecordedDays(startupSettings.getActivityStoreFilePath());
     startScreen = applyOnboardingAtStartup({
       platform: process.platform,
       settings: startupSettings,

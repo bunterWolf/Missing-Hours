@@ -18,6 +18,7 @@ function fakeSettings(loaded: { file: boolean; fields: boolean; introDone?: bool
     getOnboardingCompleted: () => completed,
     setOnboardingIntroDone: jest.fn((value: boolean) => { introDone = value; }),
     setOnboardingCompleted: jest.fn((value: boolean) => { completed = value; }),
+    setOnboardingFlags: jest.fn((flags: { introDone: boolean; completed: boolean }) => { introDone = flags.introDone; completed = flags.completed; }),
     hadSettingsFile: () => loaded.file,
     hasOnboardingFields: () => loaded.fields,
   };
@@ -212,8 +213,8 @@ describe('applyOnboardingAtStartup', () => {
     const start = applyOnboardingAtStartup({ platform: 'win32', settings, hadActivityData: false, screenAccess: 'granted' });
     expect(start.screen).toBe('o1');
     // A new user's flags are written right away, so the next start does not take them for an existing user.
-    expect(settings.setOnboardingIntroDone).toHaveBeenCalledWith(false);
-    expect(settings.setOnboardingCompleted).toHaveBeenCalledWith(false);
+    expect(settings.setOnboardingFlags).toHaveBeenCalledTimes(1);
+    expect(settings.setOnboardingFlags).toHaveBeenCalledWith({ introDone: false, completed: false });
     expect(recordsAtLaunch('win32', start.flags, 'granted')).toBe(false);
   });
 
@@ -238,6 +239,22 @@ describe('applyOnboardingAtStartup', () => {
     expect(start).toEqual({ screen: null, flags: { introDone: true, completed: true } });
     expect(settings.getOnboardingCompleted()).toBe(true);
     expect(recordsAtLaunch('darwin', start.flags, 'granted')).toBe(true);
+  });
+
+  test('writes nothing when the saved flags are already the decided ones', () => {
+    const settings = fakeSettings({ file: true, fields: true, introDone: true, completed: true });
+    applyOnboardingAtStartup({ platform: 'win32', settings, hadActivityData: true, screenAccess: 'granted' });
+    expect(settings.setOnboardingFlags).not.toHaveBeenCalled();
+    const midway = fakeSettings({ file: true, fields: true, introDone: false, completed: false });
+    applyOnboardingAtStartup({ platform: 'win32', settings: midway, hadActivityData: false, screenAccess: 'granted' });
+    expect(midway.setOnboardingFlags).not.toHaveBeenCalled();
+  });
+
+  test('a changed decision is written once, with the final flags', () => {
+    const settings = fakeSettings({ file: true, fields: true, introDone: true, completed: false });
+    applyOnboardingAtStartup({ platform: 'darwin', settings, hadActivityData: false, screenAccess: 'granted' });
+    expect(settings.setOnboardingFlags).toHaveBeenCalledTimes(1);
+    expect(settings.setOnboardingFlags).toHaveBeenCalledWith({ introDone: true, completed: true });
   });
 
   test('a finished onboarding is not migrated again', () => {

@@ -1,6 +1,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { hasRecordedDays } from './ActivityFileProbe';
 
 const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-store-settings-'));
 
@@ -42,10 +43,10 @@ describe('ActivityStore with the startup SettingsManager', () => {
   test('an existing user still records when the settings write fails at start, and a later save writes the migrated values', () => {
     // Existing Windows user: activity data, no settings.json.
     const activityFile = new SettingsManager().getActivityStoreFilePath();
-    fs.writeFileSync(activityFile, JSON.stringify({ version: 1, startTime: 0, lastCleanup: 0, aggregationInterval: 15, days: {} }), 'utf8');
+    fs.writeFileSync(activityFile, JSON.stringify({ version: 1, startTime: 0, lastCleanup: 0, aggregationInterval: 15, days: { '2026-11-29': { heartbeats: [] } } }), 'utf8');
 
     const settings = new SettingsManager();
-    const hadActivityData = fs.existsSync(settings.getActivityStoreFilePath());
+    const hadActivityData = hasRecordedDays(settings.getActivityStoreFilePath());
     const realWrite = fs.writeFileSync;
     const write = jest.spyOn(fs, 'writeFileSync').mockImplementation(((file: fs.PathOrFileDescriptor, ...rest: any[]) => {
       if (file === settingsFile) throw new Error('EACCES: settings.json is not writable');
