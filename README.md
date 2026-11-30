@@ -27,6 +27,7 @@ don't touch it, and it doesn't touch them. Don't delete this branch during branc
 | `assets/fonts.css`, `assets/fonts/` | Inter, self-hosted (no Google Fonts) | No |
 | `assets/page.css` | Extra styles of the text pages | Yes |
 | `CNAME` | Custom domain for GitHub Pages | No |
+| `BingSiteAuth.xml` | Proves ownership to Bing Webmaster Tools (Google Search Console uses a DNS TXT record). Keep it | No |
 | `.nojekyll` | Serve files as they are (no Jekyll) | No |
 
 No build tools, no dependencies: the scripts need only Node 18+.
@@ -103,7 +104,8 @@ update `release.js`.
 
 The site has no analytics script. Numbers come from the outside:
 
-- **Google Search Console / Bing Webmaster Tools**: searches, impressions, clicks, countries, per language.
+- **Google Search Console** (domain property, verified by a TXT record at Namecheap) and **Bing Webmaster Tools**
+  (verified by `BingSiteAuth.xml`): searches, impressions, clicks, countries, per language. Don't remove either proof.
 - **GitHub downloads**: `gh api repos/bunterWolf/Missing-Hours/releases --jq '.[] | .tag_name + " " + ([.assets[] | select(.name | endswith(".exe") or endswith(".zip")) | .download_count] | add | tostring)'`
 - **Microsoft Store** (Partner Center > Acquisitions): the Store links on the site carry the campaign ID
   `cid=website-en` / `cid=website-de` (`meta.store` in the locale files), so installs that came from the site show up
