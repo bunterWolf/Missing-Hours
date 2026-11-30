@@ -1,0 +1,199 @@
+/* Claude Design: onboarding canvas (docs/design/onboarding/onboarding-screens.dc.html), not in Figma.
+   The macOS sketches of M2 (list with switch) and M3 (dialog). Sizes the app has no token for are
+   named here, with the canvas screen they come from. */
+.wm-illustration-panel {
+  --wm-illustration-panel-pad: 14px;          /* canvas M2 .ill */
+  --wm-illustration-panel-radius: 14px;       /* canvas .ill (M2, M3) */
+  --wm-illustration-list-radius: 10px;        /* canvas M2 list */
+  --wm-illustration-icon-radius: 4px;         /* canvas M2 icons */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-s);
+  padding: var(--wm-illustration-panel-pad);
+  border-radius: var(--wm-illustration-panel-radius);
+  background: var(--surface);
+}
+.wm-illustration-panel--center {
+  --wm-illustration-panel-pad-y: 18px;        /* canvas M3 */
+  align-items: center;
+  padding: var(--wm-illustration-panel-pad-y) var(--size-l);
+}
+
+/* ---- M2: the macOS list ---- */
+.wm-illustration-panel {
+  --wm-illustration-row-height: 30px;         /* canvas M2 .trow */
+  --wm-illustration-app-row-height: 36px;     /* canvas M2, row of Missing Hours */
+  --wm-illustration-row-gap: 10px;            /* canvas M2 .trow */
+  --wm-illustration-row-radius: 7px;          /* canvas M2 .trow */
+  --wm-illustration-row-icon: 18px;           /* canvas M2 */
+  --wm-illustration-switch-width: 34px;       /* canvas M2 .tgl.lg */
+  --wm-illustration-switch-height: 20px;      /* canvas M2 .tgl.lg */
+  --wm-illustration-knob: 16px;               /* canvas M2 .tgl.lg::after */
+  --wm-illustration-knob-inset: 2px;          /* canvas M2 .tgl::after */
+  --wm-illustration-knob-travel: 14px;        /* canvas M2: left 2px -> 16px */
+  --wm-illustration-loop: 3.4s;               /* canvas M2 switch and pointer loop */
+  --wm-illustration-cursor-size: 18px;        /* canvas M2 pointer */
+  --wm-illustration-cursor-stroke: 1.2px;     /* canvas M2 pointer outline, in viewBox units */
+  --wm-illustration-cursor-away: translate(26px, 22px); /* canvas M2 .cursor: where it comes from and leaves to */
+  --wm-illustration-cursor-press: scale(0.85); /* canvas M2 .cursor: pressing the switch */
+}
+.wm-illustration-list-title {
+  padding: 0 var(--wm-illustration-row-gap) 2px;
+  color: var(--ink-3);
+}
+.wm-illustration-list {
+  display: flex;
+  flex-direction: column;
+  padding: var(--size-xs);
+  border-radius: var(--wm-illustration-list-radius);
+  background: var(--surface-2);
+}
+.wm-illustration-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--wm-illustration-row-gap);
+  height: var(--wm-illustration-row-height);
+  padding: 0 var(--wm-illustration-row-gap);
+  border-radius: var(--wm-illustration-row-radius);
+  color: var(--ink);
+}
+.wm-illustration-row--app { height: var(--wm-illustration-app-row-height); }
+.wm-illustration-row-icon {
+  flex: none;
+  width: var(--wm-illustration-row-icon);
+  height: var(--wm-illustration-row-icon);
+  border-radius: var(--wm-illustration-icon-radius);
+  background: var(--line-strong);
+}
+.wm-illustration-row--app .wm-illustration-row-icon { background: none; }
+.wm-illustration-row-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.wm-illustration-row--app .wm-illustration-row-name { font-weight: 600; }
+
+.wm-illustration-switch {
+  position: relative;
+  flex: none;
+  width: var(--wm-illustration-switch-width);
+  height: var(--wm-illustration-switch-height);
+  border-radius: var(--wm-illustration-switch-height);
+  background: var(--line-strong);
+}
+.wm-illustration-switch::after {
+  content: "";
+  position: absolute;
+  top: var(--wm-illustration-knob-inset);
+  left: var(--wm-illustration-knob-inset);
+  width: var(--wm-illustration-knob);
+  height: var(--wm-illustration-knob);
+  border-radius: 50%;
+  background: var(--on-guide);
+}
+.wm-illustration-switch--on { background: var(--guide); }
+.wm-illustration-switch--on::after { transform: translateX(var(--wm-illustration-knob-travel)); }
+.wm-illustration-switch--animated { animation: wm-illustration-switch-track var(--wm-illustration-loop) infinite; }
+.wm-illustration-switch--animated::after { animation: wm-illustration-switch-knob var(--wm-illustration-loop) infinite; }
+@keyframes wm-illustration-switch-track {
+  0%, 38% { background: var(--line-strong); }
+  46%, 88% { background: var(--guide); }
+  100% { background: var(--line-strong); }
+}
+@keyframes wm-illustration-switch-knob {
+  0%, 38% { transform: none; }
+  46%, 88% { transform: translateX(var(--wm-illustration-knob-travel)); }
+  100% { transform: none; }
+}
+
+/* The pointer comes from the bottom right, presses the switch and leaves (canvas M2 .cursor). */
+.wm-illustration-cursor {
+  position: absolute;
+  right: 2px;
+  top: var(--wm-illustration-row-gap);
+  width: var(--wm-illustration-cursor-size);
+  height: var(--wm-illustration-cursor-size);
+  fill: var(--sketch-cursor);
+  stroke: var(--sketch-cursor-outline);
+  stroke-width: var(--wm-illustration-cursor-stroke);
+  stroke-linejoin: round;
+  pointer-events: none;
+  animation: wm-illustration-cursor var(--wm-illustration-loop) infinite;
+}
+@keyframes wm-illustration-cursor {
+  0% { transform: var(--wm-illustration-cursor-away); opacity: 0; }
+  12% { opacity: 1; }
+  32% { transform: none; }
+  38% { transform: var(--wm-illustration-cursor-press); }
+  44%, 82% { transform: none; opacity: 1; }
+  100% { transform: var(--wm-illustration-cursor-away); opacity: 0; }
+}
+
+/* ---- M3: the macOS dialog ---- */
+.wm-illustration-dialog {
+  --wm-illustration-dialog-width: 236px;      /* canvas M3 */
+  --wm-illustration-dialog-gap: 10px;         /* canvas M3 */
+  --wm-illustration-dialog-icon: 34px;        /* canvas M3 */
+  --wm-illustration-dialog-button: 24px;      /* canvas M3 .dlg-b */
+  --wm-illustration-dialog-button-gap: 6px;   /* canvas M3 */
+  --wm-illustration-dialog-button-radius: 6px; /* canvas M3 .dlg-b */
+  --wm-illustration-pulse: 7px;               /* canvas M3 .pulse */
+  --wm-illustration-pulse-duration: 1.8s;     /* canvas M3 .pulse */
+  --wm-illustration-pulse-start: 45%;         /* canvas M3 .pulse: share of the blue at the start of a pulse */
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--wm-illustration-dialog-gap);
+  width: var(--wm-illustration-dialog-width);
+  max-width: 100%;
+  padding: var(--size-l);
+  border-radius: var(--size-m);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-window);
+  text-align: center;
+}
+.wm-illustration-dialog-icon {
+  width: var(--wm-illustration-dialog-icon);
+  height: var(--wm-illustration-dialog-icon);
+  border-radius: var(--size-s);
+}
+.wm-illustration-dialog-text { font-weight: 600; }
+.wm-illustration-dialog-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-illustration-dialog-button-gap);
+  width: 100%;
+  margin-top: var(--size-xs);
+}
+.wm-illustration-dialog-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--wm-illustration-dialog-button);
+  padding: 0 var(--wm-illustration-row-gap);
+  border-radius: var(--wm-illustration-dialog-button-radius);
+  background: var(--line-3);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.wm-illustration-dialog-button--highlight {
+  background: var(--guide);
+  color: var(--on-guide);
+  animation: wm-illustration-pulse var(--wm-illustration-pulse-duration) infinite;
+}
+@keyframes wm-illustration-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--guide) var(--wm-illustration-pulse-start), transparent); }
+  60% { box-shadow: 0 0 0 var(--wm-illustration-pulse) color-mix(in srgb, var(--guide) 0%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wm-illustration-switch--animated,
+  .wm-illustration-switch--animated::after,
+  .wm-illustration-cursor,
+  .wm-illustration-dialog-button--highlight { animation: none; }
+  .wm-illustration-switch--animated { background: var(--guide); }
+  .wm-illustration-switch--animated::after { transform: translateX(var(--wm-illustration-knob-travel)); }
+}

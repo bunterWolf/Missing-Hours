@@ -78,6 +78,8 @@ export interface StoreOptions {
   storagePath: string | null;
   /** Mock data mode only: file to load instead of public/mock-data.json (store screenshots). */
   mockDataPath: string | null;
+  /** The SettingsManager main.ts made the onboarding decision with; one instance, so no stale values are saved. */
+  settingsManager: SettingsManager | null;
 }
 
 
@@ -118,11 +120,12 @@ class ActivityStore {
     this.options = {
       useMockData: options.useMockData ?? false,
       storagePath: options.storagePath ?? null,
-      mockDataPath: options.mockDataPath ?? null
+      mockDataPath: options.mockDataPath ?? null,
+      settingsManager: options.settingsManager ?? null
     };
 
-    // Initialisiere Settings Manager
-    this.settingsManager = new SettingsManager();
+    // Initialisiere Settings Manager (main.ts passes its own, tests may leave it out)
+    this.settingsManager = this.options.settingsManager ?? new SettingsManager();
 
     // Wenn ein expliziter Pfad in den Optionen angegeben wurde, nutze diesen (für Tests),
     // ansonsten verwende den Pfad aus den Einstellungen

@@ -19,6 +19,7 @@
     "dist": "npm run build && electron-builder",
     "dist:win": "npm run build && electron-builder --win",
     "dist:mac": "npm run build && electron-builder --mac",
+    "dist:mac-test": "electron-builder --mac dir --arm64 --x64 --publish never -c.directories.output=release/mac-test/normal && electron-builder --mac mas --arm64 --x64 --publish never -c.directories.output=release/mac-test/sandbox -c.mas.appId=com.electron.workmory.sandboxtest -c.productName=\"Missing Hours Sandbox-Test\" -c.mac.extendInfo.ElectronTeamID=MHPROBE000",
     "dist:store": "npm run build && electron-builder --win appx",
     "generate:mock": "ts-node scripts/generate-mock-data.ts",
     "icons": "node scripts/generate-icons.js",
@@ -111,6 +112,10 @@
       "hardenedRuntime": false,
       "gatekeeperAssess": false,
       "identity": null
+    },
+    "mas": {
+      "entitlements": "resources/entitlements.mas.plist",
+      "entitlementsInherit": "resources/entitlements.mas.inherit.plist"
     },
     "win": {
       "icon": "resources/icon.ico",

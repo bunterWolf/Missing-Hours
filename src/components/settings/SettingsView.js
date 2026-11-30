@@ -22,6 +22,8 @@ export default function SettingsView({ onBack }) {
   const [themeMode, setThemeMode] = useState('system');
   // Microsoft Store build: the Store handles updates, Windows handles autostart
   const [isWindowsStore, setIsWindowsStore] = useState(false);
+  // Mac App Store build: the Store handles updates (no update or beta row), autostart works as usual
+  const [isMacAppStore, setIsMacAppStore] = useState(false);
 
   // Lade aktuelle Einstellungen
   useEffect(() => {
@@ -31,6 +33,7 @@ export default function SettingsView({ onBack }) {
         const settings = await ipcRenderer.invoke('get-settings');
         setAllowPrerelease(settings.allowPrerelease);
         setIsWindowsStore(settings.isWindowsStore === true);
+        setIsMacAppStore(settings.isMacAppStore === true);
 
         const autoLaunchSettings = await ipcRenderer.invoke('get-auto-launch-settings');
         setAutoLaunchEnabled(autoLaunchSettings.enabled);
@@ -135,11 +138,13 @@ export default function SettingsView({ onBack }) {
                   title={t('autoLaunch')}
                   description={t('autoLaunchDescription')}
                 />
-                <SettingRow
-                  control={<Toggle on={allowPrerelease} onChange={handleToggleBetaReleases} ariaLabel={t('betaReleases')} />}
-                  title={t('betaReleases')}
-                  description={t('betaDescription')}
-                />
+                {!isMacAppStore && (
+                  <SettingRow
+                    control={<Toggle on={allowPrerelease} onChange={handleToggleBetaReleases} ariaLabel={t('betaReleases')} />}
+                    title={t('betaReleases')}
+                    description={t('betaDescription')}
+                  />
+                )}
               </>
             )}
             <SettingRow

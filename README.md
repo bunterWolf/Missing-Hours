@@ -52,9 +52,12 @@ Details in the [privacy policy](PRIVACY.md).
   automatically.
 - **Windows 10 and 11 from the Microsoft Store**: [Missing Hours in the Microsoft Store](https://apps.microsoft.com/detail/9P2JR2B30DG4),
   updated by the Store.
-- **macOS 10.15 and newer (experimental)**: the release also has ZIP files for Apple silicon (`arm64`) and
+- **macOS 12 and newer (experimental)**: the release also has ZIP files for Apple silicon (`arm64`) and
   Intel (`x64`). They are not signed, so macOS warns on first start, and the Mac version is less tested than
-  the Windows one.
+  the Windows one. On first start the app asks for the macOS permission "Screen Recording" (called "Screen &
+  System Audio Recording" since macOS 15): macOS only shows window titles of other programs to apps that have
+  it. Missing Hours records no image, and nothing is recorded until you have granted it. A Mac App Store
+  version is being prepared (details: [docs/MAC-APP-STORE.md](docs/MAC-APP-STORE.md)).
 
 Missing Hours does not export times or create invoices; it shows you where your time went, so you can fill in
 your timesheet or invoice quickly.
@@ -97,6 +100,7 @@ When using mock data:
 - No actual activity will be tracked.
 - Tracking controls will be disabled.
 - Mock data will not be saved to disk.
+- There is no onboarding. To look at one of its screens (`o1`, `o2`, `o3`, `m1`, `m2`, `m3`, `m1b`), add `--onboarding=<screen>` (and `--onboarding-platform=darwin` for the Mac texts); nothing is saved or requested.
 
 This is useful for:
 - UI development without waiting for real data

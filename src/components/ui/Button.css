@@ -5,6 +5,7 @@
   --wm-button-pressed-opacity: 0.3;  /* Figma 84734:3051 */
   --wm-button-radius: 100px;         /* Figma 84658:1616 */
   --wm-button-label-min-height: 20px; /* Figma 84664:1561 */
+  --wm-button-focus-width: 2px;      /* focus ring of the primary button (Claude Design onboarding canvas) */
 
   position: relative;
   isolation: isolate;
@@ -55,4 +56,20 @@
   min-height: var(--wm-button-label-min-height);
   padding: 0 var(--size-xs);
   white-space: nowrap;
+}
+
+/* Primary (Claude Design, onboarding canvas ".bp"): the one strong action of a view, a pill in --ink
+   (inverted in dark mode). Hover and pressed use the same state layer as above. */
+.wm-button--primary {
+  padding: var(--size-s) var(--size-m); /* + label padding --size-xs = 16px each side, as on the canvas */
+  background: var(--ink);
+  color: var(--surface-2);
+}
+.wm-button--primary:disabled {
+  background: var(--ink-4);
+  color: var(--surface-2);
+}
+.wm-button--primary:focus-visible {
+  outline: var(--wm-button-focus-width) solid var(--ink);
+  outline-offset: var(--wm-button-focus-width);
 }

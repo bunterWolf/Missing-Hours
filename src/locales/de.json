@@ -53,5 +53,58 @@
     "time": "{{time, time}}",
     "durationHoursMinutes": "{{hours}}h {{minutes}}m",
     "durationMinutes": "{{minutes}}m"
+  },
+  "onboarding": {
+    "pageOf": "Seite {{current}} von {{total}}",
+    "next": "Weiter",
+    "startTracking": "Tracking starten",
+    "o1": {
+      "title": "Schön, dass du Missing Hours ausprobierst",
+      "text": "Die App merkt sich von selbst, woran du arbeitest. Am Abend siehst du, wo deine Stunden geblieben sind.",
+      "imageLabel": "Ausschnitt der Missing-Hours-Timeline",
+      "sampleDocument": "Angebot Miller & Co",
+      "sampleSheet": "Stunden Q4"
+    },
+    "o2": {
+      "title": "Was erfasst wird – und was nie",
+      "text": "Die App, die gerade vorn ist, und ihr Fenstertitel. Meist ist das der Name des Dokuments, der Betreff einer Mail oder die Webseite.",
+      "sampleWindowTitle": "Angebot Miller & Co.docx – Word",
+      "imageLabel": "Ein Fenster, dessen Titel „{{title}}“ markiert ist",
+      "never": "Nie: Tastatur, Screenshots, Inhalte deiner Dateien."
+    },
+    "o3": {
+      "title": "Bleibt auf diesem Rechner",
+      "text": "Deine Daten verlassen diesen Rechner nie. Kein Konto. Einträge löschen sich nach 30 Tagen von selbst.",
+      "imageLabel": "Laptop mit Schloss",
+      "openSource": "Missing Hours ist Open Source · <github>GitHub</github>"
+    },
+    "m1": {
+      "title": "Wir brauchen noch deine Freigabe",
+      "text": "Damit Missing Hours die Fenstertitel lesen darf, braucht es in macOS die Freigabe „Bildschirmaufnahme“. Aufgenommen wird dabei nichts.",
+      "button": "Freigabe öffnen"
+    },
+    "m2": {
+      "title": "Missing Hours einschalten",
+      "text": "Die Systemeinstellungen sind schon offen. Schalter umlegen, dann will macOS dein Passwort oder Touch ID.",
+      "listScreenAndAudio": "Bildschirm- & Systemaudioaufnahme",
+      "listScreen": "Bildschirmaufnahme",
+      "imageLabel": "Skizze der macOS-Liste: Schalter bei Missing Hours wird eingeschaltet",
+      "help": "Klappt nicht? <reopen>Seite erneut öffnen</reopen> oder <add>App zur Liste hinzufügen</add>"
+    },
+    "m3": {
+      "title": "Kurz neu starten",
+      "quitReopen": "Beenden & erneut öffnen",
+      "later": "Später",
+      "text": "macOS zeigt jetzt dieses Fenster. Ein Klick auf „{{button}}“, dann geht’s los.",
+      "dialogText": "„Missing Hours“ kann erst nach dem Beenden auf den Bildschirm zugreifen.",
+      "imageLabel": "Skizze des macOS-Dialogs mit markiertem Knopf „{{button}}“",
+      "help": "Kein Fenster gesehen? <relaunch>Selbst neu starten</relaunch>"
+    },
+    "m1b": {
+      "title": "Wir brauchen erneut deine Freigabe",
+      "text": "macOS fragt regelmäßig nach, ob Missing Hours die Fenstertitel weiter lesen darf. Bis du die Freigabe erneuerst, wird nichts aufgezeichnet.",
+      "kept": "Deine bisherigen Einträge bleiben erhalten.",
+      "button": "Freigabe erneuern"
+    }
   }
 }
