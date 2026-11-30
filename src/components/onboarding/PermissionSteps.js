@@ -56,7 +56,8 @@ export function PermissionEnable({ macosListName, settingsOpened, isGranted, onE
   }, []);
 
   const help = (
-    <p className="wm-onboarding-help text-m-default">
+    // May wrap (the design wraps it in German): marked for the layout check, scripts/lib/layout-check.js.
+    <p className="wm-onboarding-help wm-onboarding-help--wrapping text-m-default">
       <Trans i18nKey="onboarding.m2.help" components={{ reopen: <HelpLink onClick={onReopen} />, add: <HelpLink onClick={onAdd} /> }} />
     </p>
   );

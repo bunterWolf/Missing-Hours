@@ -62,21 +62,21 @@
       "title": "Fajnie, że wypróbowujesz Missing Hours",
       "text": "Aplikacja sama zapamiętuje, nad czym pracujesz. Wieczorem zobaczysz, gdzie podziały się twoje godziny.",
       "imageLabel": "Fragment osi czasu Missing Hours",
-      "sampleDocument": "Oferta Miller & Co.docx",
-      "sampleSheet": "Godziny Q4.xlsx"
+      "sampleDocument": "Oferta Miller & Co",
+      "sampleSheet": "Godziny Q4"
     },
     "o2": {
       "title": "Co jest rejestrowane – a co nigdy",
       "text": "Aplikacja na pierwszym planie i tytuł jej okna. Zwykle to nazwa dokumentu, temat wiadomości e-mail lub strona internetowa.",
       "sampleWindowTitle": "Oferta Miller & Co.docx – Word",
       "imageLabel": "Okno z wyróżnionym tytułem „{{title}}”",
-      "never": "Nigdy: naciśnięcia klawiszy, zrzuty ekranu, zawartość twoich plików."
+      "never": "Nigdy: wciskane klawisze, zrzuty ekranu, treść plików."
     },
     "o3": {
       "title": "Zostaje na tym komputerze",
       "text": "Twoje dane nigdy nie opuszczają tego komputera. Bez konta. Wpisy usuwają się same po 30 dniach.",
       "imageLabel": "Laptop z kłódką",
-      "openSource": "Missing Hours to oprogramowanie open source · <github>GitHub</github>"
+      "openSource": "Missing Hours: open source · <github>GitHub</github>"
     },
     "m1": {
       "title": "Potrzebujemy jeszcze twojej zgody",

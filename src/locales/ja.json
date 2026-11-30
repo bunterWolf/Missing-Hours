@@ -62,15 +62,15 @@
       "title": "Missing Hours をお試しいただきありがとうございます",
       "text": "作業内容をアプリが自動で記録します。一日の終わりに、時間をどこに使ったかがわかります。",
       "imageLabel": "Missing Hours のタイムラインの一部",
-      "sampleDocument": "提案書_Miller & Co.docx",
-      "sampleSheet": "作業時間_Q4.xlsx"
+      "sampleDocument": "提案書_Miller & Co",
+      "sampleSheet": "作業時間_Q4"
     },
     "o2": {
       "title": "記録するもの、決して記録しないもの",
       "text": "前面にあるアプリと、そのウィンドウのタイトルです。たいていは文書名、メールの件名、Web ページの名前です。",
       "sampleWindowTitle": "提案書_Miller & Co.docx – Word",
       "imageLabel": "タイトル「{{title}}」が強調表示されたウィンドウ",
-      "never": "記録しないもの：キー入力、スクリーンショット、ファイルの内容。"
+      "never": "記録しない：キー入力、画面キャプチャ、ファイル内容。"
     },
     "o3": {
       "title": "このコンピューターの中だけに",

@@ -62,8 +62,8 @@
       "title": "Schön, dass du Missing Hours ausprobierst",
       "text": "Die App merkt sich von selbst, woran du arbeitest. Am Abend siehst du, wo deine Stunden geblieben sind.",
       "imageLabel": "Ausschnitt der Missing-Hours-Timeline",
-      "sampleDocument": "Angebot Miller & Co.docx",
-      "sampleSheet": "Stunden Q4.xlsx"
+      "sampleDocument": "Angebot Miller & Co",
+      "sampleSheet": "Stunden Q4"
     },
     "o2": {
       "title": "Was erfasst wird – und was nie",

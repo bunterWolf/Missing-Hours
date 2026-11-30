@@ -62,15 +62,15 @@
       "title": "Glad you’re trying Missing Hours",
       "text": "The app keeps track of what you work on by itself. In the evening, you see where your hours went.",
       "imageLabel": "Excerpt of the Missing Hours timeline",
-      "sampleDocument": "Proposal Miller & Co.docx",
-      "sampleSheet": "Hours Q4.xlsx"
+      "sampleDocument": "Proposal Miller & Co",
+      "sampleSheet": "Hours Q4"
     },
     "o2": {
       "title": "What’s recorded – and what never is",
       "text": "The app in front and its window title. Usually that’s the name of the document, the subject of an email, or the web page.",
       "sampleWindowTitle": "Proposal Miller & Co.docx – Word",
       "imageLabel": "A window with its title “{{title}}” highlighted",
-      "never": "Never: keystrokes, screenshots, the contents of your files."
+      "never": "Never: keystrokes, screenshots, file contents."
     },
     "o3": {
       "title": "Stays on this computer",

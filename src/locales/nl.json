@@ -62,15 +62,15 @@
       "title": "Fijn dat je Missing Hours uitprobeert",
       "text": "De app onthoudt vanzelf waar je aan werkt. ’s Avonds zie je waar je uren zijn gebleven.",
       "imageLabel": "Fragment van de tijdlijn van Missing Hours",
-      "sampleDocument": "Offerte Miller & Co.docx",
-      "sampleSheet": "Uren Q4.xlsx"
+      "sampleDocument": "Offerte Miller & Co",
+      "sampleSheet": "Uren Q4"
     },
     "o2": {
       "title": "Wat wordt vastgelegd – en wat nooit",
       "text": "De app die op de voorgrond staat en de titel van het venster. Meestal is dat de naam van het document, het onderwerp van een mail of de webpagina.",
       "sampleWindowTitle": "Offerte Miller & Co.docx – Word",
       "imageLabel": "Een venster waarvan de titel ‘{{title}}’ gemarkeerd is",
-      "never": "Nooit: toetsaanslagen, screenshots, inhoud van je bestanden."
+      "never": "Nooit: toetsaanslagen, screenshots, bestandsinhoud."
     },
     "o3": {
       "title": "Blijft op deze computer",

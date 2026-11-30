@@ -62,15 +62,15 @@
       "title": "Ravi que tu essaies Missing Hours",
       "text": "L’app retient toute seule ce sur quoi tu travailles. Le soir, tu vois où sont passées tes heures.",
       "imageLabel": "Extrait de la chronologie de Missing Hours",
-      "sampleDocument": "Offre Miller & Co.docx",
-      "sampleSheet": "Heures T4.xlsx"
+      "sampleDocument": "Offre Miller & Co",
+      "sampleSheet": "Heures T4"
     },
     "o2": {
       "title": "Ce qui est enregistré – et ce qui ne l’est jamais",
       "text": "L’app au premier plan et le titre de sa fenêtre. Le plus souvent, c’est le nom du document, l’objet d’un e-mail ou la page web.",
       "sampleWindowTitle": "Offre Miller & Co.docx – Word",
       "imageLabel": "Une fenêtre dont le titre « {{title}} » est mis en évidence",
-      "never": "Jamais : frappes au clavier, captures d’écran, contenu de tes fichiers."
+      "never": "Jamais : clavier, captures d’écran, contenu de fichiers."
     },
     "o3": {
       "title": "Reste sur cet ordinateur",

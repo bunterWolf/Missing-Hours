@@ -2,8 +2,9 @@
 // language, in that language's typical region (the Store package language, e.g. en-US: 12-hour
 // clock), takes screenshots of today, the sample day (tracking and paused), the open zoom choice, a
 // long day (longest date label of the language, long footer values) and the settings (also as in
-// the Microsoft Store package) in light and dark, and reports UI texts that are cut off, wrap, or
-// are covered.
+// the Microsoft Store package) in light and dark, plus every onboarding screen (one app start each),
+// and reports UI texts that are cut off, wrap, or are covered (the onboarding headings and body
+// texts may wrap, see WRAPPING_TEXT).
 // Run via `npm run screenshots` (builds first); `node scripts/screenshots.js de ja` checks only some
 // languages.
 //
@@ -14,12 +15,26 @@ const path = require('path');
 const {
   ROOT, NEUTRAL_POINTER, localeFor, formatLocaleFor, pickLanguages, launchApp,
 } = require('./lib/launch-app');
-const { CHECKED_TEXT, findLayoutProblems } = require('./lib/layout-check');
+const {
+  CHECKED_TEXT, WRAPPING_TEXT, findLayoutProblems, findWrappingTextProblems,
+} = require('./lib/layout-check');
 
 const OUT_DIR = path.join(ROOT, 'screenshots');
 const LOCALES_DIR = path.join(ROOT, 'src', 'locales');
 const THEMES = ['light', 'dark'];
 // A long working day for the footer (active, inactive, tracked); the sample data only has short durations.
+// The onboarding screens, one app start each (--onboarding=<screen>); the Mac screens render the Mac
+// texts and title bar with --onboarding-platform=darwin, O3 once with the Windows and once with the Mac button.
+const ONBOARDING_SHOTS = [
+  { name: 'o1', screen: 'o1' },
+  { name: 'o2', screen: 'o2' },
+  { name: 'o3-windows', screen: 'o3', platform: 'win32' },
+  { name: 'o3-mac', screen: 'o3', platform: 'darwin' },
+  { name: 'm1', screen: 'm1', platform: 'darwin' },
+  { name: 'm2', screen: 'm2', platform: 'darwin' },
+  { name: 'm3', screen: 'm3', platform: 'darwin' },
+  { name: 'm1b', screen: 'm1b', platform: 'darwin' },
+];
 const LONG_DAY = [{ hours: 8, minutes: 45 }, { hours: 1, minutes: 50 }, { hours: 10, minutes: 35 }];
 
 async function shoot(page, language, view, theme, report) {
@@ -62,6 +77,31 @@ function longDayValues(language) {
   return LONG_DAY.map(({ hours, minutes }) => locale.timeFormats.durationHoursMinutes
     .replace('{{hours}}', hours)
     .replace('{{minutes}}', minutes));
+}
+
+// Own app start per onboarding screen. Animations are off (reduced motion), so O1 does not have to wait
+// for its start animation and no text is measured while it slides.
+async function checkOnboarding(language, report) {
+  for (const { name, screen, platform } of ONBOARDING_SHOTS) {
+    const args = ['--mock-data', `--onboarding=${screen}`, ...(platform ? [`--onboarding-platform=${platform}`] : [])];
+    const { page, close } = await launchApp({ language, args });
+    try {
+      await page.waitForSelector('.wm-onboarding');
+      for (const theme of THEMES) {
+        await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+        await page.mouse.move(NEUTRAL_POINTER.x, NEUTRAL_POINTER.y);
+        const file = path.join(OUT_DIR, language, `onboarding-${name}-${theme}.png`);
+        await page.screenshot({ path: file }).catch(() => page.screenshot({ path: file }));
+        const problems = [
+          ...await page.evaluate(findLayoutProblems, CHECKED_TEXT),
+          ...await page.evaluate(findWrappingTextProblems, WRAPPING_TEXT),
+        ];
+        for (const problem of new Set(problems)) report.push(`${language} onboarding-${name} ${theme}: ${problem}`);
+      }
+    } finally {
+      await close();
+    }
+  }
 }
 
 async function checkLanguage(language, report) {
@@ -153,6 +193,7 @@ async function main() {
   for (const language of languages) {
     console.log(`Screenshots: ${language} (${localeFor(language)})`);
     await checkLanguage(language, report);
+    await checkOnboarding(language, report);
   }
   console.log(`\nSaved to ${OUT_DIR}`);
   if (report.length) {

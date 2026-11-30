@@ -62,8 +62,8 @@
       "title": "Missing Hours를 사용해 보셔서 반갑습니다",
       "text": "앱이 작업 내용을 알아서 기억합니다. 저녁이면 시간이 어디에 쓰였는지 확인할 수 있습니다.",
       "imageLabel": "Missing Hours 타임라인의 일부",
-      "sampleDocument": "제안서_Miller & Co.docx",
-      "sampleSheet": "4분기 작업 시간.xlsx"
+      "sampleDocument": "제안서_Miller & Co",
+      "sampleSheet": "4분기 작업 시간"
     },
     "o2": {
       "title": "기록하는 것과 절대 기록하지 않는 것",
