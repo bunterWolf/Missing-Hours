@@ -210,6 +210,8 @@ const App = () => {
   return (
     <I18nextProvider i18n={i18n}>
       <div className="wm-app">
+        {shownView === null && <WindowTitleBar showSettings={false} canMaximize={false} />}
+
         {shownView === 'onboarding' && (
           <>
             <WindowTitleBar showSettings={false} canMaximize={false} platform={onboarding.state.platform} />

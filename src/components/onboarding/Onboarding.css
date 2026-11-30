@@ -12,6 +12,7 @@
   --wm-onboarding-icon-radius: 10px;        /* canvas O1, M1 */
   --wm-onboarding-dot: 6px;                 /* canvas .dots */
   --wm-onboarding-link-offset: 2px;         /* canvas .help a */
+  --wm-onboarding-focus-width: 2px;         /* focus ring of a link (as the primary button) */
 
   /* Motion (canvas intro prototype) */
   --wm-onboarding-slide-duration: 0.32s;
@@ -23,6 +24,11 @@
   --wm-onboarding-icon-scale: 1.9;
   --wm-onboarding-fade-duration: 0.5s;
   --wm-onboarding-fade-distance: 6px;
+  /* Delays of the canvas .in-1 to .in-4 (intro-prototype.dc.html): title, text, picture, footer */
+  --wm-onboarding-delay-title: 1.35s;
+  --wm-onboarding-delay-text: 1.55s;
+  --wm-onboarding-delay-picture: 1.8s;
+  --wm-onboarding-delay-footer: 2s;
 
   flex: 1;
   min-height: 0;
@@ -111,7 +117,7 @@
 }
 .wm-onboarding-link:hover { color: var(--ink); }
 .wm-onboarding-link:focus-visible {
-  outline: 2px solid var(--ink);
+  outline: var(--wm-onboarding-focus-width) solid var(--ink);
   outline-offset: var(--wm-onboarding-link-offset);
 }
 
@@ -147,11 +153,10 @@
 .wm-onboarding--intro .wm-onboarding-footer {
   animation: wm-onboarding-fade-up var(--wm-onboarding-fade-duration) ease-out both;
 }
-/* Delays of the canvas .in-1 to .in-4 */
-.wm-onboarding--intro .wm-onboarding-title { animation-delay: 1.35s; }
-.wm-onboarding--intro .wm-onboarding-text { animation-delay: 1.55s; }
-.wm-onboarding--intro .wm-onboarding-body > :nth-child(2) { animation-delay: 1.8s; }
-.wm-onboarding--intro .wm-onboarding-footer { animation-delay: 2s; }
+.wm-onboarding--intro .wm-onboarding-title { animation-delay: var(--wm-onboarding-delay-title); }
+.wm-onboarding--intro .wm-onboarding-text { animation-delay: var(--wm-onboarding-delay-text); }
+.wm-onboarding--intro .wm-onboarding-body > :nth-child(2) { animation-delay: var(--wm-onboarding-delay-picture); }
+.wm-onboarding--intro .wm-onboarding-footer { animation-delay: var(--wm-onboarding-delay-footer); }
 @keyframes wm-onboarding-fade-up {
   from { opacity: 0; transform: translateY(var(--wm-onboarding-fade-distance)); }
   to { opacity: 1; transform: none; }

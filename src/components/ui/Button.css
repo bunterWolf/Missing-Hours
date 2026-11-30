@@ -5,6 +5,7 @@
   --wm-button-pressed-opacity: 0.3;  /* Figma 84734:3051 */
   --wm-button-radius: 100px;         /* Figma 84658:1616 */
   --wm-button-label-min-height: 20px; /* Figma 84664:1561 */
+  --wm-button-focus-width: 2px;      /* focus ring of the primary button (Claude Design onboarding canvas) */
 
   position: relative;
   isolation: isolate;
@@ -69,6 +70,6 @@
   color: var(--surface-2);
 }
 .wm-button--primary:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  outline: var(--wm-button-focus-width) solid var(--ink);
+  outline-offset: var(--wm-button-focus-width);
 }

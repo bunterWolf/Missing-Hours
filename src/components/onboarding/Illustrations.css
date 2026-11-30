@@ -75,6 +75,7 @@
   --wm-illustration-mark-pad-x: 5px;          /* canvas O2 mark */
   --wm-illustration-control-size: 8px;        /* canvas O2 window buttons */
   --wm-illustration-control-stroke: 1.2px;    /* canvas O2 window buttons */
+  --wm-illustration-control-gap: 6px;         /* canvas O2 window buttons */
   --wm-illustration-line-height: 7px;         /* canvas O2 gray content lines */
   --wm-illustration-content-pad: 14px;        /* canvas O2 */
 
@@ -116,7 +117,7 @@
 .wm-illustration-window-controls {
   flex: none;
   display: flex;
-  gap: calc(var(--size-xs) + 2px);
+  gap: var(--wm-illustration-control-gap);
   margin-left: auto;
 }
 .wm-illustration-window-controls i {

@@ -34,6 +34,9 @@
   --wm-illustration-knob-travel: 14px;        /* canvas M2: left 2px -> 16px */
   --wm-illustration-loop: 3.4s;               /* canvas M2 switch and pointer loop */
   --wm-illustration-cursor-size: 18px;        /* canvas M2 pointer */
+  --wm-illustration-cursor-stroke: 1.2px;     /* canvas M2 pointer outline, in viewBox units */
+  --wm-illustration-cursor-away: translate(26px, 22px); /* canvas M2 .cursor: where it comes from and leaves to */
+  --wm-illustration-cursor-press: scale(0.85); /* canvas M2 .cursor: pressing the switch */
 }
 .wm-illustration-list-title {
   padding: 0 var(--wm-illustration-row-gap) 2px;
@@ -114,18 +117,18 @@
   height: var(--wm-illustration-cursor-size);
   fill: var(--sketch-cursor);
   stroke: var(--sketch-cursor-outline);
-  stroke-width: 1.2;
+  stroke-width: var(--wm-illustration-cursor-stroke);
   stroke-linejoin: round;
   pointer-events: none;
   animation: wm-illustration-cursor var(--wm-illustration-loop) infinite;
 }
 @keyframes wm-illustration-cursor {
-  0% { transform: translate(26px, 22px); opacity: 0; }
+  0% { transform: var(--wm-illustration-cursor-away); opacity: 0; }
   12% { opacity: 1; }
   32% { transform: none; }
-  38% { transform: scale(0.85); }
+  38% { transform: var(--wm-illustration-cursor-press); }
   44%, 82% { transform: none; opacity: 1; }
-  100% { transform: translate(26px, 22px); opacity: 0; }
+  100% { transform: var(--wm-illustration-cursor-away); opacity: 0; }
 }
 
 /* ---- M3: the macOS dialog ---- */
@@ -138,6 +141,7 @@
   --wm-illustration-dialog-button-radius: 6px; /* canvas M3 .dlg-b */
   --wm-illustration-pulse: 7px;               /* canvas M3 .pulse */
   --wm-illustration-pulse-duration: 1.8s;     /* canvas M3 .pulse */
+  --wm-illustration-pulse-start: 45%;         /* canvas M3 .pulse: share of the blue at the start of a pulse */
 
   display: flex;
   flex-direction: column;
@@ -169,7 +173,7 @@
   align-items: center;
   justify-content: center;
   height: var(--wm-illustration-dialog-button);
-  padding: 0 var(--wm-illustration-row-gap, 10px);
+  padding: 0 var(--wm-illustration-row-gap);
   border-radius: var(--wm-illustration-dialog-button-radius);
   background: var(--line-3);
   color: var(--ink);
@@ -181,7 +185,7 @@
   animation: wm-illustration-pulse var(--wm-illustration-pulse-duration) infinite;
 }
 @keyframes wm-illustration-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--guide) 45%, transparent); }
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--guide) var(--wm-illustration-pulse-start), transparent); }
   60% { box-shadow: 0 0 0 var(--wm-illustration-pulse) color-mix(in srgb, var(--guide) 0%, transparent); }
 }
 
