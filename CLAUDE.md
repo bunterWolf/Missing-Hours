@@ -37,6 +37,7 @@ one before making related changes, and **keep it in sync** when behavior changes
 | --- | --- |
 | Architecture, data model, aggregation/priority/merge rules | `docs/Engineering Design Dokument.md` |
 | What the app *must* do (user-facing requirements) | `docs/User Requirements.md` |
+| Setup, mock data, builds, icons, Store and README images | `docs/DEVELOPMENT.md` |
 | Stable release process | `docs/RELEASE-PROZESS.md` |
 | Beta release process | `docs/BETA-RELEASE-PROZESS.md` |
 | Microsoft Store package (MSIX), Partner Center steps (incl. updating Store listings via import), Store-specific behavior | `docs/MICROSOFT-STORE.md` |
@@ -140,7 +141,7 @@ scripts/       # Mock-data generation, screenshots (lib/ shared by both screensh
 | `npm run release` | Stable release (version, changelog, tag, push → GitHub Actions) |
 | `npm run release:beta` | Beta pre-release from a `beta` branch |
 
-Mock data exists **only** for development/testing via the `--mock-data` flag. See README §"Using Mock Data".
+Mock data exists **only** for development/testing via the `--mock-data` flag. See `docs/DEVELOPMENT.md` §"Using Mock Data".
 
 ## Conventions & invariants
 

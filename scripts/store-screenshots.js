@@ -153,8 +153,13 @@ async function captureLanguage({ language, listing, paths, missing, tmpDir, repo
     if (clocks.some((t) => Math.abs(t - clock) > 10 * 60 * 1000)) {
       throw new Error(`The app's clock is not at the shot time (${clocks.map((t) => new Date(t).toString()).join(' / ')}).`);
     }
-    // The sample-data hint is development only; the real app does not show it.
-    await page.addStyleTag({ content: '.wm-footer-mock { display: none !important; }' });
+    // The sample-data hint is development only; the real app does not show it. A constructed style sheet,
+    // because the app's Content Security Policy (style-src 'self') blocks an inline <style> tag.
+    await page.evaluate(() => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync('.wm-footer-mock { display: none !important; }');
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    });
     const captures = {};
     for (const motif of MOTIFS) {
       captures[motif.file] = await captureMotif({ app, page, motif, language, missingTitles, tmpDir, report });

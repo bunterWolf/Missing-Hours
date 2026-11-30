@@ -8,13 +8,39 @@
 Free, automatic time tracking for your PC. No account, no cloud, no telemetry.</p>
 
 <p align="center">
-  <a href="https://github.com/bunterWolf/Missing-Hours/releases/latest"><strong>Download for Windows</strong></a>
-  · <a href="https://www.missing-hours.app">www.missing-hours.app</a>
+  <a href="https://apps.microsoft.com/detail/9P2JR2B30DG4?mode=direct"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft" height="52"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/bunterWolf/Missing-Hours/releases/latest"><img src="https://img.shields.io/github/v/release/bunterWolf/Missing-Hours?label=version" alt="Latest version"></a>
+  <a href="https://github.com/bunterWolf/Missing-Hours/releases"><img src="https://img.shields.io/github/downloads/bunterWolf/Missing-Hours/total?label=downloads" alt="Downloads on GitHub"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 and 11">
+  <img src="https://img.shields.io/badge/macOS-experimental-lightgrey" alt="macOS: experimental">
+  <img src="https://img.shields.io/badge/languages-12-555" alt="12 languages">
+</p>
+
+<p align="center">
+  <a href="https://www.missing-hours.app"><strong>missing-hours.app</strong></a>
+  · <a href="#download">Download</a>
+  · <a href="#privacy">Privacy</a>
+  · <a href="https://github.com/bunterWolf/Missing-Hours/issues">Feedback</a>
+</p>
+
+<p align="center">
+  <img src="docs/images/readme-hero.png" alt="Missing Hours showing a workday as a timeline, in light and dark mode" width="720">
 </p>
 
 Do you still remember on Friday what you worked on on Tuesday? Missing Hours does. It quietly records which
 programs and windows you use, detects breaks and shows every day as a clear timeline, so you can fill in your
 timesheet or bill your hours without ever starting a stopwatch. Everything stays on your computer.
+
+## How it works
+
+1. **Install it once.** Missing Hours runs quietly in the background and can start with your computer.
+2. **Work as usual.** Every 30 seconds it notes the program in the foreground and its window title, and
+   whether you are at your computer.
+3. **Look back when you need it.** Open the app and see your day as a timeline of 15, 10 or 5 minute
+   blocks: which document, which mailbox, which web page, and when you took a break.
 
 ## Features
 
@@ -33,6 +59,34 @@ timesheet or bill your hours without ever starting a stopwatch. Everything stays
   used in your region.
 - **Free**: no subscription, no ads, no in-app purchases.
 
+<table>
+  <tr>
+    <td><img src="docs/images/readme-breaks.png" alt="Breaks show up hatched as inactive time"></td>
+    <td><img src="docs/images/readme-zoom.png" alt="Choose 15, 10 or 5 minutes per block"></td>
+    <td><img src="docs/images/readme-privacy.png" alt="Settings: no account, no cloud"></td>
+  </tr>
+</table>
+
+## Who it is for
+
+- **Freelancers and small offices who bill by the hour**: get back the hours you worked but never wrote down.
+- **Employees with a timesheet or project bookings**: fill in the week in minutes instead of guessing on
+  Friday afternoon.
+- **Anyone curious where the day went**: see how long you really spent in email.
+
+Missing Hours is for you, not for your boss: it has no team view, no sync and no way to send your data to
+anyone.
+
+## What it does not do
+
+Honest limits, so you know what to expect:
+
+- **No export and no invoices.** It shows you where your time went; you fill in your timesheet or invoice
+  yourself, just much faster.
+- **No projects, clients or tags.** It shows programs and windows; you decide what belongs to which client.
+- **30 days of history.** Older days are deleted automatically.
+- **No sync between devices**, no team or manager view.
+
 ## Privacy
 
 - All data is stored only on your computer. Missing Hours sends no recorded data anywhere, neither to us nor to
@@ -47,205 +101,40 @@ Details in the [privacy policy](PRIVACY.md).
 
 ## Download
 
-- **Windows 10 and 11**: the installer `Missing-Hours-Setup-<version>-win-x64.exe` from the
-  [latest release](https://github.com/bunterWolf/Missing-Hours/releases/latest). It updates itself
-  automatically.
-- **Windows 10 and 11 from the Microsoft Store**: [Missing Hours in the Microsoft Store](https://apps.microsoft.com/detail/9P2JR2B30DG4),
-  updated by the Store.
-- **macOS 12 and newer (experimental)**: the release also has ZIP files for Apple silicon (`arm64`) and
-  Intel (`x64`). They are only signed ad hoc (no Apple developer account yet), so macOS blocks them at first.
-  After moving the app to "Applications", unblock it once in Terminal with
-  `xattr -dr com.apple.quarantine "/Applications/Missing Hours.app"`. The Mac version is less tested than
-  the Windows one, and it does not update itself yet: download new versions from the releases. On first start the app asks for the macOS permission "Screen Recording" (called "Screen &
-  System Audio Recording" since macOS 15): macOS only shows window titles of other programs to apps that have
-  it. Missing Hours records no image, and nothing is recorded until you have granted it. A Mac App Store
-  version is being prepared (details: [docs/MAC-APP-STORE.md](docs/MAC-APP-STORE.md)).
+| Platform | Get it | Updates |
+| --- | --- | --- |
+| **Windows 10 and 11** (recommended) | [Microsoft Store](https://apps.microsoft.com/detail/9P2JR2B30DG4) | by the Store |
+| **Windows 10 and 11** | `Missing-Hours-Setup-<version>-win-x64.exe` from the [latest release](https://github.com/bunterWolf/Missing-Hours/releases/latest) | automatic |
+| **macOS 12 and newer** (experimental) | `Missing-Hours-<version>-mac-arm64.zip` (Apple silicon) or `-mac-x64.zip` (Intel) from the [latest release](https://github.com/bunterWolf/Missing-Hours/releases/latest) | download new versions yourself |
 
-Missing Hours does not export times or create invoices; it shows you where your time went, so you can fill in
-your timesheet or invoice quickly.
+**About the Mac version:** it is only signed ad hoc (no Apple developer account yet), so macOS blocks it at
+first. After moving the app to "Applications", unblock it once in Terminal with
+`xattr -dr com.apple.quarantine "/Applications/Missing Hours.app"`. The Mac version is less tested than the
+Windows one. On first start it asks for the macOS permission "Screen Recording" (called "Screen & System Audio
+Recording" since macOS 15): macOS only shows window titles of other programs to apps that have it. Missing
+Hours records no image, and nothing is recorded until you have granted it. A Mac App Store version is being
+prepared (details: [docs/MAC-APP-STORE.md](docs/MAC-APP-STORE.md)).
+
+## Feedback
+
+Found a bug or missing something? [Open an issue](https://github.com/bunterWolf/Missing-Hours/issues). What
+changed in each version is in the [releases](https://github.com/bunterWolf/Missing-Hours/releases) and the
+[changelog](CHANGELOG.md).
+
+Missing Hours is made by Sebastian Wolf, a UX designer.
 
 ## Development
 
-### Prerequisites
-
-- Node.js (v20+)
-- npm or yarn
-
-### Setup
-
-1. Clone the repository
-   ```
-   git clone https://github.com/bunterWolf/Missing-Hours.git
-   cd Missing-Hours
-   ```
-
-2. Install dependencies
-   ```
-   npm install
-   ```
-
-3. Run in development mode
-   ```
-   npm run dev
-   ```
-
-### Using Mock Data
-
-For development and testing purposes, you can use sample mock data instead of tracking real activity:
+Missing Hours is an Electron app with a React renderer and a TypeScript main process. To run it from source:
 
 ```
-npm start -- --mock-data
+git clone https://github.com/bunterWolf/Missing-Hours.git
+cd Missing-Hours
+npm install
+npm run dev
 ```
 
-When using mock data:
-- The application will load sample activity data from `public/mock-data.json` instead of tracking real activity.
-- No actual activity will be tracked.
-- Tracking controls will be disabled.
-- Mock data will not be saved to disk.
-- There is no onboarding. To look at one of its screens (`o1`, `o2`, `o3`, `m1`, `m2`, `m3`, `m1b`), add `--onboarding=<screen>` (and `--onboarding-platform=darwin` for the Mac texts); nothing is saved or requested.
-
-This is useful for:
-- UI development without waiting for real data
-- Testing functionality without actual tracking
-- Presentations and demos
-
-### Building and Releasing
-
-#### Local Development Build
-
-To create a development build:
-```bash
-npm run build
-```
-
-This will:
-1. Run tests
-2. Compile TypeScript
-3. Bundle with webpack
-
-#### Creating Installers
-
-To build installers for your current platform:
-```bash
-npm run dist
-```
-
-Platform-specific builds:
-- Windows: `npm run dist:win`
-- macOS: `npm run dist:mac`
-
-The build process will:
-1. Create platform-specific installers in the `release` directory
-2. Generate auto-update files (latest.yml for Windows, latest-mac.yml for macOS)
-3. Create installers with the following features:
-   - Windows:
-     - NSIS installer (.exe)
-     - Desktop and Start Menu shortcuts
-     - Auto-update support
-   - macOS:
-     - x64 and arm64 builds
-     - ZIP archive
-     - Auto-update support
-
-#### App Icon
-
-All icon files come from the master drawings in `resources/icon-source/` (160 × 160 viewBox, each fills
-its canvas): `windows-kachel.svg` (white tile for Windows and the Store), `windows-unplated-hell.svg` /
-`-dunkel.svg` (ticks without a tile for the light / dark taskbar) and `kachel-hell.svg` (macOS tile on Apple's
-icon grid). `kachel-dunkel.svg` and `logo-hell.svg` / `-dunkel.svg` are kept for a later dark macOS icon and the
-website. Icons of 24 px and smaller get 25 % bolder ticks, up to 32 px 12 %. After changing a master, run:
-```bash
-npm run icons
-```
-and commit the generated files: `resources/icon.ico` (Windows, 16–256 px), `resources/icon.png`
-(1024 px, window icon outside Windows), `resources/icon.icns` (macOS), the Microsoft Store assets in
-`resources/appx/` (scale and targetsize variants, with tile and without) and the Partner Center tile icon in
-`resources/store/`.
-
-#### Store Images
-
-`npm run store-screenshots` makes the Microsoft Store images (3840 × 2160) in every language from the real
-app with a demo workday, plus the listing texts to copy (`store-screenshots/microsoft/<language>/`). The texts
-live in `store/listing/`; details in `docs/MICROSOFT-STORE.md`.
-
-#### Creating a Release
-
-To create a new release:
-```bash
-npm run release
-```
-
-This will:
-1. Update the version number
-2. Generate the changelog
-3. Create a git tag
-4. Push to GitHub
-5. Trigger the GitHub Actions workflow that will:
-   - Run the tests and build the installers for all platforms
-   - Create the GitHub Release with all files, once every platform has succeeded
-
-See `docs/RELEASE-PROZESS.md` for details and troubleshooting.
-
-### Beta Testing
-
-#### Creating a Beta Release
-
-To create a beta version for testing, from a beta branch (`beta` or `beta/*`):
-```bash
-npm run release:beta
-```
-
-This will:
-1. Create a version with beta tag (e.g., v1.1.0-beta.0)
-2. Generate a changelog
-3. Push the branch and the tag
-4. Trigger the GitHub Actions workflow, which builds the installers and creates a GitHub Pre-Release
-
-See `docs/BETA-RELEASE-PROZESS.md` for the full process, including how the version number continues.
-
-#### Setting Up Beta Testers
-
-Beta testers need to opt-in to receive beta updates:
-
-1. **In the app**: turn on the beta updates toggle in the settings.
-
-2. **Manual installation**:
-   - Download the beta installer from GitHub Pre-Releases
-   - Install the beta version
-   - Turn on the toggle to receive newer beta versions automatically
-
-#### Beta Testing Workflow
-
-1. **Developer**:
-   - Make changes
-   - Run `npm run release:beta`
-   - Monitor feedback from beta testers
-
-2. **Beta Testers**:
-   - Enable beta updates
-   - Use the application normally
-   - Report bugs and feedback
-   - Get automatic updates for new beta versions
-
-3. **Final Release**:
-   When beta testing is successful:
-   - Run `npm run release`
-   - This creates the final version
-   - All users receive the update
-
-#### Notes
-- Beta versions are clearly marked (e.g., v1.1.0-beta.0)
-- Only opted-in devices receive beta updates
-- Beta releases are marked as pre-releases on GitHub
-- Regular users won't see or receive beta updates
-- You can release multiple beta versions (beta.1, beta.2, etc.)
-
-## Data Storage
-
-Activity data is stored in the app's user data directory (on Windows `%APPDATA%\missing-hours`, on macOS
-`~/Library/Application Support/missing-hours`; the Microsoft Store version may use its package folder, see
-[docs/MICROSOFT-STORE.md](docs/MICROSOFT-STORE.md)). The location can no longer be changed in the settings; a
-folder chosen in an older version stays in use. Days older than 30 days are deleted automatically.
+Mock data, tests, builds, icons, Store images and the release process: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## License
 
