@@ -5,6 +5,8 @@
   Electron needs for its processes: <ElectronTeamID>.<bundle ID>. No network.client: the app sends nothing.
   MHPROBE000 is the placeholder team ID of the test builds (no Apple account yet), with their bundle ID
   com.electron.workmory.sandboxtest. The real App Store build replaces both with the real team ID and appId.
+  ATTENTION: the group below is the TEST group. The real `mas` build needs "<real team ID>.<real appId>" here,
+  or Electron's helper processes fail to start (docs/MAC-APP-STORE.md, "Offen").
 -->
 <plist version="1.0">
 <dict>

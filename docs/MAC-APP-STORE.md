@@ -241,6 +241,16 @@ Der CI-Mac hat die Freigaben schon erteilt. Ungetestet ist darum, und gehört in
 - Fragt macOS 15+ nach Wochen monatlich nach, und löst schon das Lesen der Titel das aus?
 - Intel (`x64`) und macOS 12–15 (der CI-Mac ist macOS 26, arm64).
 - Autostart: Meldung „Hintergrundobjekt hinzugefügt“, Verhalten in der Sandbox.
+- **Gesperrter Bildschirm / Display im Ruhezustand (mindestens 3 Minuten):** Kommt M1b, oder zeigt die
+  Zeitleiste eine Lücke statt „inaktiv“? Dann muss die 3-Heartbeat-Regel überarbeitet werden, bevor es
+  irgendeine Mac-Version gibt.
+- **Echter `mas`-Build:** `resources/entitlements.mas.plist` trägt die Test-App-Gruppe
+  `MHPROBE000.com.electron.workmory.sandboxtest`. Der echte Build braucht die echte Team-ID und die
+  Gruppe `<Team-ID>.<echte appId>`.
+- **Mac-Download-Release (Autostart):** Wer mit Mac 1.2.0 den Autostart eingeschaltet hat, behält einen alten
+  AppleScript-Anmeldeobjekt-Eintrag von `auto-launch`. Die App nutzt jetzt `setLoginItemSettings` und
+  entfernt ihn nicht. Er muss von Hand gelöscht werden (Systemeinstellungen › Allgemein › Anmeldeobjekte),
+  sonst startet die App doppelt. In die Release-Notes aufnehmen.
 - Fragt die Normal-Variante nach Bedienungshilfen? Sollte sie nicht.
 
 Ergebnisse hier eintragen, dann entscheiden, ob der Store-Weg sich lohnt.

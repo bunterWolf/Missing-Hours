@@ -16,7 +16,7 @@ bist, damit du deine Arbeitszeit nachvollziehen kannst.
 - deine Einstellungen in der App, darunter ob du die Einführung beim ersten Start abgeschlossen hast
 
 **Bildschirmaufnahme auf dem Mac**
-macOS zeigt Fenstertitel anderer Programme nur Apps mit der Freigabe „Bildschirmaufnahme“ (ab macOS 15 „Bildschirm- & Systemaudioaufnahme“). Missing Hours fragt sie an, damit die Fenstertitel lesbar sind. Dabei wird kein Bild vom Bildschirm aufgenommen oder gespeichert. Ohne die Freigabe zeichnet Missing Hours auf dem Mac nichts auf. Aufgezeichnet wird erst, nachdem du die Einführung abgeschlossen hast.
+macOS zeigt Fenstertitel anderer Programme nur Apps mit der Freigabe „Bildschirmaufnahme“ (ab macOS 15 „Bildschirm- & Systemaudioaufnahme“). Missing Hours fragt sie an, damit die Fenstertitel lesbar sind. Dabei wird kein Bild vom Bildschirm aufgenommen oder gespeichert. Ohne die Freigabe zeichnet Missing Hours auf dem Mac keine Fenster und keine Fenstertitel auf. Bei einer neuen Installation wird erst aufgezeichnet, nachdem du die Einführung abgeschlossen hast.
 
 **Wo die Daten bleiben**
 Alle Daten werden ausschließlich lokal auf deinem Computer gespeichert. Missing Hours überträgt keine
@@ -56,7 +56,7 @@ keep track of your working time.
 - your settings in the app, including whether you completed the introduction on first start
 
 **Screen recording on the Mac**
-macOS only shows window titles of other programs to apps that have the "Screen Recording" permission ("Screen & System Audio Recording" since macOS 15). Missing Hours asks for it so window titles are readable. No image of the screen is captured or stored. Without the permission, Missing Hours records nothing on the Mac. Recording only starts after you have completed the introduction.
+macOS only shows window titles of other programs to apps that have the "Screen Recording" permission ("Screen & System Audio Recording" since macOS 15). Missing Hours asks for it so window titles are readable. No image of the screen is captured or stored. Without the permission, Missing Hours records no windows and no window titles on the Mac. On a new installation, recording only starts after you have completed the introduction.
 
 **Where the data stays**
 All data is stored only on your computer. Missing Hours does not send any recorded data to any server, neither

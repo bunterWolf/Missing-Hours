@@ -47,13 +47,20 @@ Beide sind noch nicht bei Apple registriert. Deshalb musst du sie einmal im Term
 9. **Freigabe entziehen:** In den Systemeinstellungen den Schalter bei Missing Hours Sandbox-Test
    wieder ausschalten und etwa 2 Minuten warten. Erwartet: Die App kommt nach vorn und bittet um
    „Freigabe erneuern“. Screenshot davon. Dann den Schalter wieder einschalten und dem Ablauf folgen.
+   **Prüfen:** Beim Einschalten darf die App nicht sofort zum nächsten Schritt springen, bevor du den
+   Schalter umgelegt hast: Erst wenn der Schalter an ist (oder du zur App zurückkehrst), geht es weiter.
+   Springt sie sofort weiter: melden.
 10. **Autostart:** In der App die Einstellungen öffnen (Zahnrad), Autostart einschalten. macOS meldet
     vielleicht „Hintergrundobjekt hinzugefügt“: Screenshot. Dann Autostart wieder ausschalten.
-11. Die App beenden (⌘Q).
+11. **Bildschirm gesperrt oder Ruhezustand des Displays:** Den Mac bei laufender App einsperren
+    (⌃⌘Q) oder das Display schlafen lassen, mindestens 3 Minuten, dann zurückkehren. Erwartet: Es
+    erscheint **kein** „Freigabe erneuern“, und die Zeitleiste zeigt diese Zeit als **inaktiv**, nicht als
+    Lücke. Bitte Screenshot der Zeitleiste.
+12. Die App beenden (⌘Q).
 
 ## Test 2: Normal-Variante
 
-Dieselben Schritte mit `Missing-Hours-Normal-….zip` und der App **Missing Hours**. Der Befehl im Terminal
+Dieselben Schritte (auch Schritt 11, gesperrter Bildschirm) mit `Missing-Hours-Normal-….zip` und der App **Missing Hours**. Der Befehl im Terminal
 heißt dann:
 
 ```bash

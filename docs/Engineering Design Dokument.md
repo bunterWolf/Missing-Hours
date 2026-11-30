@@ -217,6 +217,7 @@ src/components/
                      eventColors.js, useAppIcon, useCurrentActivity, useColorScheme
   footer/            Footer, DaySummary
   settings/          SettingsView, SettingRow
+  onboarding/        Onboarding, IntroSteps, PermissionSteps (first-start screens, see 5.x onboarding)
   ui/                Button, Toggle, Icon, TrackingDot
 ```
 
@@ -321,7 +322,7 @@ Rules for changes are in CLAUDE.md, section "Multilingual".
       ├── renderer/          # React entry (index.html / index.js)
       ├── i18n/              # i18next setup, language detection, formats (see 2.5.3)
       ├── locales/           # One JSON file per UI language
-      ├── components/        # React components by area (ui, window, toolbar, timeline, footer, settings)
+      ├── components/        # React components by area (ui, window, toolbar, timeline, footer, settings, onboarding)
       ├── styles/            # tokens.css, typography.css, base.css
       ├── assets/            # logos and SVG icons (assets/icons)
       ├── watchers/          # Watcher implementations
