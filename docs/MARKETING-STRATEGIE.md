@@ -30,7 +30,7 @@ Kostenlos, ohne Konto, und alles bleibt auf deinem Computer.**
 | Hell, Dunkel, Automatisch | Passt zum System |
 | 12 Sprachen, Datum und Uhrzeit nach Region | Fühlt sich in Tokio, Warschau und São Paulo gleich heimisch an |
 | Microsoft Store (von Microsoft signiert, Updates über den Store) | Keine SmartScreen-Warnung, auch in Firmen eher erlaubt |
-| Quellcode öffentlich auf GitHub | Jeder kann nachprüfen, dass nichts gesendet wird |
+| Open Source unter GPL-3.0, Code auf GitHub | Jeder kann nachprüfen, dass nichts gesendet wird |
 
 ### Was die App nicht kann (darf nicht beworben werden)
 
@@ -48,10 +48,10 @@ versprechen, auch nicht indirekt:
   geprüft und signiert ist (siehe Abschnitt 10).
 - **Keine Leistungszahlen** wie „unter 2 % CPU“, solange sie nicht gemessen und belegt sind. „Leicht“ und
   „läuft unauffällig im Hintergrund“ reichen.
-- **Nie „Open Source“.** Die Lizenz ist PolyForm Shield 1.0.0 ([LICENSE.md](../LICENSE.md)): Der Code ist
-  öffentlich und darf genutzt und angepasst werden, aber niemand darf daraus ein Konkurrenzprodukt machen. Das
-  ist „source-available“, nicht Open Source im Sinne der OSI. Formulierung: „Quellcode offen einsehbar“ /
-  “source code public” / “source-available”.
+- **Kein Schutz vor Kopien behaupten.** Die Lizenz ist GPL-3.0 ([LICENSE](../LICENSE)), echtes Open Source:
+  Jeder darf den Code nutzen, ändern, weitergeben und auch verkaufen, solange veränderte Versionen wieder unter
+  der GPL mit Quellcode erscheinen. Nur Name und Icon sind nicht freigegeben. „Open Source“ / “open source”
+  darf überall stehen; nicht „niemand darf die App kopieren“.
 
 ---
 
@@ -161,7 +161,7 @@ Jeder Text auf Website und im Store stützt sich auf eine dieser Säulen. Reihen
 | # | Säule | Kernaussage | Beweis |
 | --- | --- | --- | --- |
 | 1 | **Automatisch** | Nichts starten, nichts stoppen, nichts vergessen. | Erfasst alle 30 Sekunden im Hintergrund, startet mit Windows, erkennt Pausen selbst |
-| 2 | **Privat** | Deine Daten verlassen deinen PC nie. | Kein Konto, keine Cloud, keine Telemetrie, keine Werbung; Quellcode öffentlich; Tastatureingaben werden nicht erfasst |
+| 2 | **Privat** | Deine Daten verlassen deinen PC nie. | Kein Konto, keine Cloud, keine Telemetrie, keine Werbung; Open Source; Tastatureingaben werden nicht erfasst |
 | 3 | **Klar** | Ein Blick, und du weißt, was du getan hast. | Zeitleiste mit Programmsymbolen, zusammengefasste Blöcke, Tagessumme |
 | 4 | **Kostenlos** | Kostenlos. Ohne Abo, ohne Werbung, ohne Pro-Version. | Store-Preis 0 €, keine In-App-Käufe |
 
@@ -173,7 +173,7 @@ Jeder Text auf Website und im Store stützt sich auf eine dieser Säulen. Reihen
 - „Missing Hours sieht, welches Fenster offen ist. Nicht, was du tippst.“
 - „Kein Konto. Keine Cloud. Keine Telemetrie.“
 - „Deine Daten liegen auf deinem PC, nirgendwo sonst.“
-- „Der Quellcode ist öffentlich. Prüf es nach.“
+- „Missing Hours ist Open Source. Prüf es nach.“
 - „Pausieren mit einem Klick, wenn es privat wird.“
 
 ---
@@ -397,7 +397,7 @@ der eine kostenlose, private App baut.
 - [x] README aktualisieren (2026-11-19); offen: Store-Badge einfügen, sobald der Eintrag live ist, und ein
       Screenshot der Tagesansicht
 - [x] GitHub-Repository-Beschreibung und Topics aktualisiert (2026-11-19)
-- [x] Lizenz entschieden: PolyForm Shield 1.0.0 (2026-11-19, Abschnitt 10)
+- [x] Lizenz entschieden: GPL-3.0 (2026-11-30, vorher PolyForm Shield 1.0.0; Abschnitt 10)
 - [x] Englischer Teil von PRIVACY.md an den deutschen angeglichen (2026-11-19)
 - [x] Store-Texte in 12 Sprachen um „kostenlos“, Einstiegsfrage, Suchbegriffe und Screenshot-Überschriften
       ergänzt (2026-11-19, [MICROSOFT-STORE.md](MICROSOFT-STORE.md)); Muttersprachler-Prüfung offen
@@ -431,7 +431,7 @@ der eine kostenlose, private App baut.
 
 | Thema | Warum es wichtig ist | Empfehlung |
 | --- | --- | --- |
-| **Lizenz** ✅ | Entschieden am 2026-11-19: **PolyForm Shield 1.0.0**. Ziele: weite Verbreitung, niemand anderes darf die App verkaufen, später sind Bezahl-Extras oder Spenden möglich. Jeder darf die App nutzen (auch beruflich) und den Code ansehen und anpassen; verboten ist ein Konkurrenzprodukt, auch ein kostenloses. Name und Icon sind nicht lizenziert | Im Marketing „Quellcode offen einsehbar“, nie „Open Source“. In Entwickler-Communities (HN, r/selfhosted) die Wahl offen erklären: kostenlos für alle, Code prüfbar, nur Kopien zum Verkauf sind ausgeschlossen. Beiträge Dritter brauchen vorher eine Zustimmung (CLA), damit die Rechte für spätere Bezahl-Extras bei dir bleiben |
+| **Lizenz** ✅ | Entschieden am 2026-11-30: **GPL-3.0-only** (ersetzt PolyForm Shield 1.0.0 vom 2026-11-19, das nicht Open Source war und in Open-Source- und Tech-Communities kritisch gesehen worden wäre). Jeder darf die App nutzen, ändern und weitergeben; veränderte Versionen müssen wieder unter GPL mit Quellcode erscheinen, eine geschlossene Bezahlversion durch andere ist damit ausgeschlossen. Name und Icon sind nach Abschnitt 7(e) der GPL nicht freigegeben | Im Marketing „Open Source“ ohne Einschränkung. Als alleiniger Urheber bleibt Sebastian frei, eigenen Code auch anders zu veröffentlichen (Mac App Store, spätere Extras). Das gilt nicht für Beiträge Dritter: vor dem ersten fremden Pull Request eine Zustimmung (CLA) festlegen |
 | **„Für immer kostenlos“** | Stärkstes Vertrauensargument, aber nur als feste Zusage | Entweder zusagen oder bei „kostenlos, ohne Abo, ohne Werbung“ bleiben |
 | **macOS** | README nennt macOS, Store ist Windows-only; ein unsignierter Mac-Build erzeugt Gatekeeper-Warnungen und schlechte erste Eindrücke | Bis zur Prüfung nur Windows bewerben |
 | **Export (CSV)** | Die Hauptzielgruppe will abrechnen; „Kann ich exportieren?“ wird die häufigste Frage | Größter Hebel für Empfehlungen; im Marketing erst nennen, wenn es ihn gibt |
@@ -466,7 +466,6 @@ Daraus kommt, was als Nächstes gebaut wird.
 - **Warum wir:** automatisch, privat, klar, kostenlos.
 - **Headline:** „Finde deine verlorenen Stunden.“ / “Find your missing hours.”
 - **Ton:** du, ruhig, ehrlich, konkret, ein kleines Augenzwinkern.
-- **Nie versprechen:** Export, Rechnungen erstellen, Projekte, Teams-Meetings, Mac/Linux, Zahlen ohne Beleg,
-  „Open Source“ (die Lizenz ist source-available).
-- **Immer erwähnen:** kostenlos, kein Konto, Daten bleiben auf dem PC.
+- **Nie versprechen:** Export, Rechnungen erstellen, Projekte, Teams-Meetings, Mac/Linux, Zahlen ohne Beleg.
+- **Immer erwähnen:** kostenlos, kein Konto, Daten bleiben auf dem PC, Open Source.
 - **Jede Sprache:** Neue Website- oder Store-Texte gibt es in allen 12 Sprachen, wie die App.
