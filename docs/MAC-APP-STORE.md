@@ -1,6 +1,6 @@
 # Mac App Store
 
-Stand: **Analyse und Probe-Build auf GitHub Actions** (2026-11-29), noch kein Test auf einem echten Mac. Missing Hours soll auf dem Mac zwei Wege bekommen:
+Stand: **umgesetzt auf `feat/mac-app-store`, Test-Builds auf GitHub Actions grün** (2026-11-30), noch kein Test auf einem echten Mac. Missing Hours soll auf dem Mac zwei Wege bekommen:
 den Mac App Store (gefunden werden, Bewertungen) und eine signierte, von Apple geprüfte Version zum
 Download ohne Gatekeeper-Warnung. Beide brauchen ein Apple-Entwicklerkonto (99 $ im Jahr). Dieses Dokument
 klärt zuerst die größte Hürde: die **App Sandbox**, die Apple im Mac App Store vorschreibt.
@@ -17,10 +17,13 @@ klärt zuerst die größte Hürde: die **App Sandbox**, die Apple im Mac App Sto
 - **Der Probe-Build läuft in der Sandbox** (GitHub-Mac, macOS 26.7): Programmname, Bundle-ID, Pfad,
   Fenstertitel, Icon, Inaktivität und Autostart kommen an. Die Berechtigungs-Dialoge konnte er dort nicht
   testen, weil der GitHub-Mac die Freigaben schon erteilt hat (siehe „Ergebnisse Probe-Build“).
-- **Die heutige Mac-Version erfasst vermutlich gar keine Fenster.** `active-win` lässt sich auf dem Mac nicht
-  laden (siehe „Befund: active-win lädt auf dem Mac nicht“). Das betrifft die ZIP-Version auf GitHub, nicht
-  Windows. Dazu kommt: Sie verlangt Bedienungshilfen *und* Bildschirmaufnahme und erklärt das nicht.
-- **Offen ist, was nur ein echter Mac zeigt:** die Dialoge, die monatliche Nachfrage, ältere macOS-Versionen.
+- **Die veröffentlichte Mac-Version (1.2.0) erfasst vermutlich gar keine Fenster.** `active-win` lässt sich auf
+  dem Mac nicht laden (siehe „Befund: active-win lädt auf dem Mac nicht“). Das betrifft die ZIP-Version auf
+  GitHub, nicht Windows. Dazu kommt: Sie verlangt Bedienungshilfen *und* Bildschirmaufnahme und erklärt das
+  nicht. Beides ist auf `feat/mac-app-store` behoben (siehe „Stand der Umsetzung“).
+- **Die Bildschirmaufnahme nimmt kein Bild auf.** Die Prüfung in `active-win` legt nur einen 1×1-Stream an und
+  startet ihn nie (siehe „Ergebnis der Swift-Prüfung“). Das darf in Datenschutzerklärung und Texten stehen.
+- **Offen ist, was nur ein echter Mac zeigt:** die Dialoge, die monatliche Nachfrage, Intel und ältere macOS-Versionen (siehe „Offen“).
 
 ## Was die App vom System braucht
 
@@ -55,7 +58,7 @@ Der Watcher fängt den Fehler ab und liefert `null`. Ein Mac-Nutzer ohne beide F
 leere Zeitleiste, und die App sagt nicht, warum. Das betrifft auch die heutige ZIP-Version von GitHub.
 
 Folgerung für beide Mac-Wege: `activeWindow({ accessibilityPermission: false })` aufrufen. Dann bleibt nur
-die Bildschirmaufnahme übrig.
+die Bildschirmaufnahme übrig. (Umgesetzt, siehe „Stand der Umsetzung“.)
 
 Achtung: Mit `screenRecordingPermission: false` setzt `active-win` den Titel immer auf `""`, und der Watcher
 verwirft Ergebnisse ohne Titel (`!windowInfo.title`). Eine „nur Programmnamen“-Variante ohne Bildschirmaufnahme
@@ -167,17 +170,85 @@ klare Begründung in den Prüfnotizen und eine App, die ohne die Freigabe nicht 
 - **Testen:** braucht einen Mac mit **macOS 12 oder neuer**, weil Electron 45 nichts Älteres unterstützt
   ([Electron 38](https://electronjs.org/blog/electron-38-0)). Ein Mac von 2014 (außer Mac mini Ende 2014)
   endet bei macOS 11. Bleiben: Freunde mit Mac oder ein gemieteter Cloud-Mac.
-- Die README nennt noch „macOS 10.15 und neuer“. Das stimmt seit dem Electron-Update nicht mehr.
+- Die README nennt jetzt „macOS 12 und neuer“ (Electron 45).
 
-## Nächster Schritt: Test auf echten Macs
+## Stand der Umsetzung (`feat/mac-app-store`)
 
-Die ZIP-Dateien des Probe-Builds liegen als Artefakt `mac-sandbox-probe` am Workflow-Lauf (Download nur mit
-GitHub-Anmeldung, also weitergeben). Die Anleitung für Tester steht in `spikes/mac-sandbox-probe/README.md`.
-Offen und nur dort prüfbar:
+Spec: `docs/superpowers/specs/2026-11-29-mac-app-store-onboarding-design.md`. Alle Texte in allen 12 Sprachen.
 
-- Erscheint die Frage nach der Bildschirmaufnahme, und kommen danach Titel? Was passiert beim Ablehnen?
-- Was macht der heutige Aufruf ohne Optionen ohne Bedienungshilfen (erwartet: Abbruch, leere Zeitleiste)?
-- Fragt macOS 15+ monatlich nach (nur über Wochen prüfbar)?
-- Intel-Mac (`x64`) und macOS 12–15.
+**Varianten** (`src/main/variant.ts`, aus `process.mas` und `process.windowsStore`):
 
-Danach eintragen und entscheiden, ob der Store-Weg sich lohnt.
+| | Mac (Download) | Mac App Store |
+| --- | --- | --- |
+| Sandbox | nein | ja (`resources/entitlements.mas.plist`, Kinder: `entitlements.mas.inherit.plist`, kein `network.client`) |
+| Eigene Updates (`electron-updater`) | ja | **nein**, die Einstellungen blenden Updates und Beta aus |
+| Autostart | `app.setLoginItemSettings` (`src/main/autoLaunch.ts`), Standard aus | ebenso |
+| Onboarding O1–O3, Freigabe M1–M3, M1b | ja | ja |
+
+Google Fonts werden auf allen Plattformen nicht mehr geladen (Inter ist gebündelt).
+
+**Watcher** (`src/watchers/ActiveWindowWatcher.ts`): lädt auf dem Mac `lib/macos.js` von `active-win` direkt,
+ruft mit `{ accessibilityPermission: false }` auf und meldet fehlende Bildschirmaufnahme als eigenen Zustand
+(`screenRecordingMissing`). Das Hilfsprogramm `active-win/main` liegt im Build ausgepackt
+(`app.asar.unpacked`; der Workflow prüft das).
+
+**Onboarding** (`src/store/Onboarding.ts` entscheidet, `src/main/onboardingIpc.ts` verdrahtet,
+`src/components/onboarding/` zeigt):
+- Neue Nutzer sehen O1–O3 (alle Plattformen), auf dem Mac danach M1 (Freigabe öffnen), M2 (einschalten),
+  M3 (Neustart). Ist die Freigabe bei O3 schon da, startet der Knopf „Tracking starten“ die Aufzeichnung ohne
+  Neustart. Vor der Zustimmung entsteht kein Heartbeat (`mayRecord`), mit `--mock-data` nie.
+- **Bestehende Nutzer** (`settings.json` oder Aktivitätsdaten vorhanden) überspringen das Onboarding, damit
+  ein Update keine Aufzeichnung anhält. Auf dem Mac bekommen sie nur `onboardingIntroDone`; ohne Freigabe
+  sehen sie M1, mit Freigabe direkt die Zeitleiste.
+- Fenster fest 380 × 478 während des Onboardings (`src/main/windowMode.ts`), danach 437 × 549, mindestens
+  387 × 360.
+- Freigabe (`src/main/screenPermission.ts`): `getMediaAccessStatus('screen')` beim Start. „Freigabe öffnen“
+  fragt über `desktopCapturer.getSources` mit Größe 0 × 0 an (kein Bild, Ergebnis verworfen) und öffnet die
+  Systemeinstellungen (`x-apple.systempreferences:…Privacy_ScreenCapture`). M2 fragt alle 2 s ab und geht zu
+  M3, wenn die Freigabe gemeldet wird oder das Fenster wieder nach vorn kommt. Neustart über `app.relaunch()`.
+- **Zurückgenommene Freigabe im Betrieb** (`src/store/ScreenPermissionMonitor.ts`): erst nach 3 Heartbeats in
+  Folge (etwa 90 s) mit „Bildschirmaufnahme fehlt“ gilt sie als weg. Dann werden keine Heartbeats mehr
+  gespeichert (die Zeit sieht aus wie „App lief nicht“), das Fenster kommt nach vorn mit M1b „Freigabe
+  erneuern“. Meldet das Hilfsprogramm wieder ein Ergebnis, geht es von selbst weiter, ohne Neustart.
+- Vorschau ohne Aufzeichnung: `--mock-data --onboarding=<o1|o2|o3|m1|m2|m3|m1b>` (optional
+  `--onboarding-platform=darwin|win32`). Design-Vorlage: `docs/design/onboarding/`.
+
+**Test-Builds** (`.github/workflows/mac-test-build.yml`, bei Push auf `feat/mac-app-store` und von Hand):
+Sandbox-Test (Bundle-ID `com.electron.workmory.sandboxtest`, Platzhalter-Team-ID `MHPROBE000`) und Normal,
+je `arm64` und `x64`, als ZIP im Artefakt `mac-test-build`. electron-builder signiert nicht
+(`identity: null`), `scripts/mac-adhoc-sign.mjs` signiert ad hoc (jede Mach-O-Datei von der tiefsten an, dann
+die Bundles von innen nach außen, zuletzt die App). Die arm64-Builds laufen einmal mit `--smoke-test`
+(`src/main/smokeTest.ts`: temporäres userData, kein Fenster, keine Aufzeichnung, kein Titel in der Ausgabe).
+Anleitung für Tester: `docs/MAC-TEST-ANLEITUNG.md`.
+
+**Ergebnis des CI-Laufs** (https://github.com/bunterWolf/Missing-Hours/actions/runs/46361784037, grün,
+macOS 26 arm64): Beide Varianten melden als aktives Programm „Calculator“, Titel vorhanden, Freigabe
+`granted`, Autostart ein und aus geht. Die Sandbox-Variante meldet `mas: true` und läuft im Container
+`com.electron.workmory.sandboxtest`.
+
+## Offen: was nur ein echter Mac zeigt
+
+Der CI-Mac hat die Freigaben schon erteilt. Ungetestet ist darum, und gehört in den Test mit Freunden
+(`docs/MAC-TEST-ANLEITUNG.md`):
+
+- Erscheinen die macOS-Dialoge, und trägt `desktopCapturer.getSources` die App in die Liste „Bildschirm- &
+  Systemaudioaufnahme“ ein (sonst hilft „App zur Liste hinzufügen“ in M2)? Was passiert beim Ablehnen?
+- **M2 ohne Neustart:** Meldet `getMediaAccessStatus` die neue Freigabe schon in der laufenden App oder erst
+  nach dem Neustart? Der Ablauf geht in beiden Fällen weiter (Fenster kommt zurück, dann M3), aber welcher Fall
+  eintritt, zeigt erst ein Mac.
+- Kommt nach dem Entziehen der Freigabe nach etwa 2 Minuten M1b, und geht es nach dem Einschalten von selbst
+  weiter?
+- Fragt macOS 15+ nach Wochen monatlich nach, und löst schon das Lesen der Titel das aus?
+- Intel (`x64`) und macOS 12–15 (der CI-Mac ist macOS 26, arm64).
+- Autostart: Meldung „Hintergrundobjekt hinzugefügt“, Verhalten in der Sandbox.
+- Fragt die Normal-Variante nach Bedienungshilfen? Sollte sie nicht.
+
+Ergebnisse hier eintragen, dann entscheiden, ob der Store-Weg sich lohnt.
+
+**Offen für den Nutzer:**
+- Muttersprachler-Gegenlesen der macOS-Begriffe in allen Sprachen außer `en` und `de` und der gekürzten
+  Texte (`fr`, `pl`, `pt-BR`, `ja`). `m3.dialogText` ist nicht Apples genauer Wortlaut.
+- Apple-Entwicklerkonto, echte Signatur und Notarisierung (die Test-Builds sind nur ad hoc signiert),
+  Einreichung im App Store und Prüfnotizen für App Review (Begründung der Bildschirmaufnahme).
+- `LICENSE.md` und `docs/MARKETING-STRATEGIE.md` sagen noch „PolyForm Shield“ und „nie Open Source“, das
+  Onboarding sagt „Open Source“. Der Nutzer zieht beides selbst nach.

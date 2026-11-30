@@ -24,6 +24,13 @@
 - The user must see time durations in a user-friendly format (e.g. “2h 15m”) to quickly grasp the length of activities.
 - The user must be able to see for each day how long tracking was active, how much time was spent actively working, and how much was inactive.
 
+### Onboarding & Permission
+- The user must see, before anything is recorded, what the application does, what it records (program and window title, never keystrokes, clicks or screen content) and that the data stays on their computer, and must agree explicitly (start tracking) before recording begins.
+- The user who already uses the application must not see the onboarding after an update, and recording must not stop because of it.
+- On macOS, the user must be guided through granting the "Screen Recording" permission (needed to read window titles; no image is recorded), and nothing is recorded until it is granted.
+- On macOS, the user must be told when macOS takes the permission away and be led back to granting it. Their earlier entries stay.
+- The user must see all onboarding texts in their language, fully visible, in a window of fixed size.
+
 ### Data Management & Privacy
 - The user must be able to rely on the application to automatically save their activity data, eliminating the need for manual saves.
 - The user must be able to access activity data from the past 30 days to identify medium-term usage patterns.
