@@ -266,7 +266,7 @@ function onScreenPermissionChange(blocked: boolean): void {
 }
 
 // Initialize activity tracking components
-async function initializeTracking(startScreen: OnboardingScreen | null): Promise<void> {
+async function initializeTracking(startScreen: OnboardingScreen | null, settingsManager: SettingsManager): Promise<void> {
    if (!mainWindow) {
        console.error("Cannot initialize tracking: mainWindow is not available.");
        return;
@@ -277,14 +277,14 @@ async function initializeTracking(startScreen: OnboardingScreen | null): Promise
       // Create ActivityStore instance with mock data flag
       activityStore = new ActivityStore({
         useMockData: useMockData,
-        mockDataPath: mockDataFile
+        mockDataPath: mockDataFile,
+        settingsManager // the one that made the onboarding decision (no second copy with other values)
         // Pass storagePath if needed
       });
       console.log("ActivityStore created.");
 
       // Right after the store, in the same tick as createWindow, so the renderer finds the channels.
-      // Writes through the store's SettingsManager: it read settings.json after the start decision was
-      // saved, and from here on it is the only one that saves (each save writes all fields).
+      // Writes through the one SettingsManager of the app (the store's, which made the start decision).
       onboarding = registerOnboardingIpc({
         ipcMain,
         platform: process.platform,
@@ -297,7 +297,7 @@ async function initializeTracking(startScreen: OnboardingScreen | null): Promise
         openScreenRecordingSettings,
         relaunchApp,
         openExternal: (target) => shell.openExternal(target),
-        startRecording: () => { startRecording(); },
+        startRecording,
         setWindowMode: (on) => { if (mainWindow) setOnboardingWindowMode(mainWindow, on); },
         send: (channel, ...args) => mainWindow?.webContents.send(channel, ...args),
       });
@@ -595,8 +595,9 @@ function initAutoUpdater() {
 app.whenReady().then(async () => {
   console.log("App ready.");
   if (!gotTheLock) return; // a second instance is quitting; it must not write settings or data
-  // Reads settings.json from the final userData folder (after the legacy migration above). Used only
-  // here, before the ActivityStore creates its own SettingsManager in initializeTracking.
+  // The app's one SettingsManager: reads settings.json from the final userData folder (after the legacy
+  // migration above) and is handed to the ActivityStore, so the onboarding values in memory are the ones
+  // saved later, even if writing them now fails.
   const startupSettings = new SettingsManager();
   // Apply the saved appearance before the window paints (no flash of the wrong theme).
   nativeTheme.themeSource = startupSettings.getThemeMode();
@@ -619,7 +620,7 @@ app.whenReady().then(async () => {
   console.log(`Onboarding: ${startScreen ?? 'none'}`);
 
   createWindow(startScreen !== null);
-  await initializeTracking(startScreen);
+  await initializeTracking(startScreen, startupSettings);
   registerIpcHandlers();
   if (variant.usesOwnUpdater) initAutoUpdater(); // the Stores update their own packages
 

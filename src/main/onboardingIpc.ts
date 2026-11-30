@@ -52,7 +52,7 @@ export interface OnboardingDeps {
   openScreenRecordingSettings: () => Promise<void>;
   relaunchApp: () => void;
   openExternal: (url: string) => Promise<void>;
-  startRecording: () => void;
+  startRecording: () => boolean; // true if recording runs now
   setWindowMode: (on: boolean) => void;
   send: (channel: string, ...args: unknown[]) => void; // to the renderer
 }
@@ -148,12 +148,14 @@ export function registerOnboardingIpc(deps: OnboardingDeps): OnboardingControlle
   });
 
   // The user's explicit consent on O3. On the Mac only with the permission ("completed" means it was there).
+  // The flags stay saved if recording does not start (store not initialized): the next start records.
+  // The window then stays in the onboarding, so no timeline is shown that records nothing.
   ipcMain.handle('onboarding-start-tracking', (): boolean => {
     if (o3Action(platform, screenAccess()) !== 'startTracking') return false;
     if (!preview) {
       settings.setOnboardingIntroDone(true);
       settings.setOnboardingCompleted(true);
-      deps.startRecording();
+      if (!deps.startRecording()) return false;
     }
     screen = null;
     deps.setWindowMode(false);

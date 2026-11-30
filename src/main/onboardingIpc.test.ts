@@ -39,7 +39,7 @@ function setup(overrides: Partial<OnboardingDeps> = {}, screenAccess: ScreenAcce
     openScreenRecordingSettings: jest.fn(async () => {}),
     relaunchApp: jest.fn(),
     openExternal: jest.fn(async () => {}),
-    startRecording: jest.fn(),
+    startRecording: jest.fn(() => true),
     setWindowMode: jest.fn(),
     send: jest.fn(),
     ...overrides,
@@ -74,6 +74,14 @@ describe('registerOnboardingIpc', () => {
     expect(deps.startRecording).toHaveBeenCalledTimes(1);
     expect(deps.setWindowMode).toHaveBeenCalledWith(false);
     expect(controller.screen()).toBe(null);
+  });
+
+  test('start-tracking stays in the onboarding when recording does not start', async () => {
+    const { invoke, deps, controller } = setup({ startRecording: jest.fn(() => false) });
+    expect(await invoke('onboarding-start-tracking')).toBe(false);
+    expect(deps.startRecording).toHaveBeenCalledTimes(1);
+    expect(deps.setWindowMode).not.toHaveBeenCalled();
+    expect(controller.screen()).toBe('o1');
   });
 
   test('start-tracking on darwin without permission changes nothing', async () => {

@@ -27,6 +27,10 @@ export function windowSizeOptions(onboarding: boolean) {
     ...(SWITCH_FULL_SCREEN ? { fullscreenable: false } : {}) };
 }
 
+// The mode last asked for per window, so a switch waiting for the end of full screen is dropped
+// when the mode was switched off in the meantime.
+const requestedMode = new WeakMap<BrowserWindow, boolean>();
+
 /**
  * Onboarding: fixed size, not resizable, maximizable or full screen (Windows: no maximize, macOS: green button off).
  * Off: the normal window of `createWindow` again. The window is frameless, so window size = content size
@@ -35,20 +39,33 @@ export function windowSizeOptions(onboarding: boolean) {
  * limits shifts them by 1px (380 x 479), so the limits come after both.
  */
 export function setOnboardingWindowMode(win: BrowserWindow, on: boolean): void {
-  if (on) {
-    const { width, height } = ONBOARDING_WINDOW;
-    if (win.isMaximized()) win.unmaximize();
-    if (win.isFullScreen()) win.setFullScreen(false);
-    win.setResizable(false);
-    win.setMaximizable(false);
-    if (SWITCH_FULL_SCREEN) win.setFullScreenable(false);
-    win.setContentSize(width, height);
-    win.center();
-    win.setMinimumSize(width, height);
-    win.setMaximumSize(width, height);
-    win.setContentSize(width, height);
+  requestedMode.set(win, on);
+  if (on && win.isFullScreen()) {
+    // Leaving full screen is asynchronous on macOS; a size set before it ends may not apply.
+    win.once('leave-full-screen', () => {
+      if (requestedMode.get(win) === true) applyOnboardingSize(win);
+    });
+    win.setFullScreen(false);
     return;
   }
+  if (on) applyOnboardingSize(win);
+  else applyNormalSize(win);
+}
+
+function applyOnboardingSize(win: BrowserWindow): void {
+  const { width, height } = ONBOARDING_WINDOW;
+  if (win.isMaximized()) win.unmaximize();
+  win.setResizable(false);
+  win.setMaximizable(false);
+  if (SWITCH_FULL_SCREEN) win.setFullScreenable(false);
+  win.setContentSize(width, height);
+  win.center();
+  win.setMinimumSize(width, height);
+  win.setMaximumSize(width, height);
+  win.setContentSize(width, height);
+}
+
+function applyNormalSize(win: BrowserWindow): void {
   win.setResizable(true);
   win.setMaximizable(true);
   if (SWITCH_FULL_SCREEN) win.setFullScreenable(true);
