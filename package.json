@@ -79,6 +79,7 @@
   },
   "build": {
     "appId": "com.electron.workmory",
+    "afterPack": "scripts/mac-after-pack.cjs",
     "productName": "Missing Hours",
     "files": [
       "dist/**/*",

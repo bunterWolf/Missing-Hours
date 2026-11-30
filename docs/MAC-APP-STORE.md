@@ -221,6 +221,14 @@ die Bundles von innen nach außen, zuletzt die App). Die arm64-Builds laufen ein
 (`src/main/smokeTest.ts`: temporäres userData, kein Fenster, keine Aufzeichnung, kein Titel in der Ausgabe).
 Anleitung für Tester: `docs/MAC-TEST-ANLEITUNG.md`.
 
+**Download-Release** (`release.yml`): Seit 1.3.1 signiert der electron-builder-Hook `scripts/mac-after-pack.cjs`
+die Download-Variante (Ziel `mac`, nicht `mas`) mit demselben Skript ad hoc, bevor ZIP und `latest-mac.yml`
+entstehen. Der Release-Lauf prüft die Signatur danach in jeder ZIP (`codesign --verify --deep --strict`) und
+veröffentlicht nichts, wenn sie fehlt. 1.3.0 und älter waren unsigniert und starten auf Apple-Silicon-Macs
+nicht („beschädigt“). Nutzer müssen die Quarantäne weiterhin einmal entfernen (README). Eigene Updates auf dem
+Mac funktionieren mit einer Ad-hoc-Signatur nicht verlässlich (Squirrel.Mac vergleicht die Signatur der neuen
+Version mit der laufenden); bis zur echten Signatur also neue Versionen von Hand laden.
+
 **Ergebnis des CI-Laufs** (https://github.com/bunterWolf/Missing-Hours/actions/runs/46361784037, grün,
 macOS 26 arm64): Beide Varianten melden als aktives Programm „Calculator“, Titel vorhanden, Freigabe
 `granted`, Autostart ein und aus geht. Die Sandbox-Variante meldet `mas: true` und läuft im Container

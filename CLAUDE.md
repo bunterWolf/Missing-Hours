@@ -74,7 +74,7 @@ Main process / renderer process architecture connected via Electron IPC.
 | `src/main/windowMode.ts` | Fixed onboarding window (380 × 478) versus the normal window (437 × 549, min 387 × 360) |
 | `src/main/variant.ts` / `autoLaunch.ts` | Build variant (Microsoft Store, Mac App Store, download) and autostart (login items on macOS, `auto-launch` on Windows) |
 | `src/main/smokeTest.ts` | `--smoke-test`: self-test of a packaged Mac build on CI (temp userData, no window, nothing recorded) |
-| `scripts/mac-adhoc-sign.mjs` / `.github/workflows/mac-test-build.yml` | Ad-hoc signature and CI test builds of both Mac variants (sandbox and normal, arm64 and x64) for testers, until there is an Apple account |
+| `scripts/mac-adhoc-sign.mjs` / `scripts/mac-after-pack.cjs` / `.github/workflows/mac-test-build.yml` | Ad-hoc signature (also of the Mac download ZIPs in every release, via the electron-builder `afterPack` hook) and CI test builds of both Mac variants (sandbox and normal, arm64 and x64) for testers, until there is an Apple account |
 | `src/store/UserDataMigration.ts` | The app was called Workmory before: on start, `migrateLegacyUserData` copies `settings.json` and the activity store from the old `Workmory` userData folder once, never overwriting; on failure `main.ts` keeps using the old folder |
 | `src/store/ActivityPersistence.ts` | JSON persistence in `app.getPath('userData')` |
 | `src/store/ActivityIpc.ts` | IPC bridge between store and renderer; tells the renderer about new data via `activity-data-updated` |

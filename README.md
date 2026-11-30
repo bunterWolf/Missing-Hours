@@ -53,8 +53,10 @@ Details in the [privacy policy](PRIVACY.md).
 - **Windows 10 and 11 from the Microsoft Store**: [Missing Hours in the Microsoft Store](https://apps.microsoft.com/detail/9P2JR2B30DG4),
   updated by the Store.
 - **macOS 12 and newer (experimental)**: the release also has ZIP files for Apple silicon (`arm64`) and
-  Intel (`x64`). They are not signed, so macOS warns on first start, and the Mac version is less tested than
-  the Windows one. On first start the app asks for the macOS permission "Screen Recording" (called "Screen &
+  Intel (`x64`). They are only signed ad hoc (no Apple developer account yet), so macOS blocks them at first.
+  After moving the app to "Applications", unblock it once in Terminal with
+  `xattr -dr com.apple.quarantine "/Applications/Missing Hours.app"`. The Mac version is less tested than
+  the Windows one, and it does not update itself yet: download new versions from the releases. On first start the app asks for the macOS permission "Screen Recording" (called "Screen &
   System Audio Recording" since macOS 15): macOS only shows window titles of other programs to apps that have
   it. Missing Hours records no image, and nothing is recorded until you have granted it. A Mac App Store
   version is being prepared (details: [docs/MAC-APP-STORE.md](docs/MAC-APP-STORE.md)).
