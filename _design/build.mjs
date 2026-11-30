@@ -137,7 +137,7 @@ function fill(tpl, L, lang, r) {
     'zoom.act': f.dur(ZOOM_TOTALS[2][0]), 'zoom.ina': f.dur(ZOOM_TOTALS[2][1]), 'zoom.trk': f.dur(ZOOM_TOTALS[2][2]),
     faq: faq(L)
   };
-  const v = { store: L.meta.store, github: GITHUB };
+  const v = { store: esc(L.meta.store), github: GITHUB };
   const out = tpl.replace(/\[\[([^\]]+)\]\]/g, (m, key) => {
     let x;
     if (key.startsWith('@dayAtZoom:')) {

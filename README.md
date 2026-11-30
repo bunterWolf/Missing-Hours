@@ -99,6 +99,16 @@ version text to its `Missing-Hours-Setup-<version>-win-x64.exe`. New app release
 without a change here. Update the fallback now and then, and if the installer's file name pattern ever changes,
 update `release.js`.
 
+## Statistics
+
+The site has no analytics script. Numbers come from the outside:
+
+- **Google Search Console / Bing Webmaster Tools**: searches, impressions, clicks, countries, per language.
+- **GitHub downloads**: `gh api repos/bunterWolf/Missing-Hours/releases --jq '.[] | .tag_name + " " + ([.assets[] | select(.name | endswith(".exe") or endswith(".zip")) | .download_count] | add | tostring)'`
+- **Microsoft Store** (Partner Center > Acquisitions): the Store links on the site carry the campaign ID
+  `cid=website-en` / `cid=website-de` (`meta.store` in the locale files), so installs that came from the site show up
+  under those campaigns.
+
 ## Domain and DNS
 
 `missing-hours.app` is registered at Namecheap. DNS (Namecheap > Domain List > Manage > Advanced DNS):
