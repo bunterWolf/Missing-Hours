@@ -1,5 +1,6 @@
 import * as path from 'path';
 import * as fs from 'fs';
+import { writeFileAtomicSync } from './writeFileAtomic';
 import { app } from 'electron';
 
 // Erscheinungsbild: 'system' folgt dem Betriebssystem (Electron nativeTheme.themeSource)
@@ -93,7 +94,7 @@ export class SettingsManager {
         fs.mkdirSync(dirPath, { recursive: true });
       }
       
-      fs.writeFileSync(this.settingsFilePath, JSON.stringify(this.settings, null, 2), 'utf8');
+      writeFileAtomicSync(this.settingsFilePath, JSON.stringify(this.settings, null, 2));
       console.log('[Settings] Einstellungen gespeichert');
     } catch (error) {
       console.error('[Settings] Fehler beim Speichern der Einstellungen:', error);

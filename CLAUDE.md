@@ -65,7 +65,7 @@ Main process / renderer process architecture connected via Electron IPC.
 | `src/watchers/InactivityWatcher.ts` | `active` / `may_be_inactive` / `inactive` based on input since last heartbeats |
 | `src/store/AbsenceBackfill.ts` | Rule 7: on an `inactive` heartbeat, `backfillAbsence` walks back across days and converts `may_be_inactive` to `inactive` until the last `active` heartbeat or a gap > `MAX_HEARTBEAT_GAP_MS` (app not running / PC asleep); also `findLastActiveTimestamp`, `ABSENCE_THRESHOLD_MS` |
 | `src/store/UserDataMigration.ts` | The app was called Workmory before: on start, `migrateLegacyUserData` copies `settings.json` and the activity store from the old `Workmory` userData folder once, never overwriting; on failure `main.ts` keeps using the old folder |
-| `src/store/ActivityPersistence.ts` | JSON persistence in `app.getPath('userData')` |
+| `src/store/ActivityPersistence.ts` | JSON persistence in `app.getPath('userData')`, written atomically via `writeFileAtomic.ts` (temp file, flush, rename) |
 | `src/store/ActivityIpc.ts` | IPC bridge between store and renderer; tells the renderer about new data via `activity-data-updated` |
 | `src/i18n/` | i18next setup (`index.js`); UI language from the Windows display languages and the format locale with the system region (`languages.js`; `--lang=<locale>` overrides both); date/time patterns (`formats.js`); durations (`duration.js`); `locales.test.js` checks every language for completeness |
 | `src/locales/` | One JSON file per UI language (12); `en.json` is the reference. See "Multilingual" |

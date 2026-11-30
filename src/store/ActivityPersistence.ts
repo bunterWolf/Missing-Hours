@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { writeFileAtomicSync } from './writeFileAtomic';
 // Importiere den benötigten Typ aus ActivityStore (kann von hier importiert werden, da es nur ein Typ ist)
 import { StoreData, DayData } from './ActivityStore';
 
@@ -167,7 +168,8 @@ export class ActivityPersistence {
             // Compact: the whole store (up to 30 days) is rewritten on every save, indentation would add ~70 %.
             // Older indented files still load, JSON.parse reads both.
             const jsonData = JSON.stringify(dataToSave);
-            fs.writeFileSync(this.dataFilePath, jsonData, 'utf8');
+            // Atomic: a crash while writing must not leave a broken file, which would hide all stored days
+            writeFileAtomicSync(this.dataFilePath, jsonData);
             // console.log(`[Persistence] Activity data saved successfully to ${this.dataFilePath}.`); // Optional success log
         } catch (error) {
             console.error(`[Persistence] Error saving activity data to ${this.dataFilePath}:`, error);
