@@ -47,15 +47,16 @@ describe('ActivityStore with the startup SettingsManager', () => {
 
     const settings = new SettingsManager();
     const hadActivityData = hasRecordedDays(settings.getActivityStoreFilePath());
-    const realWrite = fs.writeFileSync;
-    const write = jest.spyOn(fs, 'writeFileSync').mockImplementation(((file: fs.PathOrFileDescriptor, ...rest: any[]) => {
-      if (file === settingsFile) throw new Error('EACCES: settings.json is not writable');
-      return (realWrite as any)(file, ...rest);
-    }) as typeof fs.writeFileSync);
+    // settings.json is written atomically: the temporary file next to it is opened first
+    const realOpen = fs.openSync;
+    const write = jest.spyOn(fs, 'openSync').mockImplementation(((file: fs.PathLike, ...rest: any[]) => {
+      if (file === `${settingsFile}.tmp`) throw new Error('EACCES: settings.json is not writable');
+      return (realOpen as any)(file, ...rest);
+    }) as typeof fs.openSync);
     jest.spyOn(console, 'error').mockImplementation(() => {});
 
     const start = applyOnboardingAtStartup({ platform: 'win32', settings, hadActivityData, screenAccess: 'granted' });
-    expect(write).toHaveBeenCalledWith(settingsFile, expect.any(String), 'utf8');
+    expect(write).toHaveBeenCalledWith(`${settingsFile}.tmp`, 'w');
     expect(fs.existsSync(settingsFile)).toBe(false); // the write failed, the file stays as it was
     expect(start.screen).toBe(null);
 
