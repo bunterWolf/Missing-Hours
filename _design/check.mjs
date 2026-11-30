@@ -126,7 +126,7 @@ const SECTIONS = [
   ['any-day', 'Any day, rough or precise.'],
   ['alongside', 'Keep your time tracker. This is where you look things up.'],
   ['privacy', 'No account. No cloud.'],
-  ['free', 'Free, with the code in the open.'],
+  ['free', 'Free and open source.'],
   ['faq', 'Questions'],
   ['download', 'What did you work on last Tuesday?']
 ];
@@ -154,11 +154,11 @@ check('structure', () => {
 check('copy rules', () => {
   const html = text(read('index.html'));
   const problems = [];
-  for (const bad of ['It just runs along', 'Running a team', "Breaks don't count as work", 'open source', 'Open source',
+  for (const bad of ['It just runs along', 'Running a team', "Breaks don't count as work",
     'Signed installer', 'add up on their own', 'Fill a timesheet', 'Answer a client', 'Find a lost hour', 'Write an invoice']) {
     if (html.includes(bad)) problems.push(`must not say "${bad}"`);
   }
-  for (const good of ['Automatic time tracking for Windows', 'keystrokes', 'window title', 'Microsoft Store', '30 days']) {
+  for (const good of ['Automatic time tracking for Windows', 'keystrokes', 'window title', 'Microsoft Store', '30 days', 'open source', 'GPL-3.0']) {
     if (!html.toLowerCase().includes(good.toLowerCase())) problems.push(`should say "${good}"`);
   }
   return problems;
@@ -181,7 +181,7 @@ check('no dangling bindings', async () => {
 });
 
 const SEO_TITLE = 'Missing Hours – Automatic time tracking for Windows, free and private';
-const SEO_DESC = 'Automatic time tracking for Windows. Missing Hours notes which app and window you work in, so you can fill in your timesheet without guessing. Free, no account, stays on your PC.';
+const SEO_DESC = 'Automatic time tracking for Windows. Missing Hours notes which app and window you work in, so you can fill in your timesheet without guessing. Free, open source, no account, stays on your PC.';
 const FAQ = [
   'What is automatic time tracking?',
   'Does Missing Hours record keystrokes or take screenshots?',
