@@ -11,14 +11,21 @@ don't touch it, and it doesn't touch them. Don't delete this branch during branc
 
 | Path | What | Edit by hand? |
 | --- | --- | --- |
-| `index.html`, `assets/site.css`, `assets/design.js` | The landing page: markup, styles, and the logic of the interactive app views | Yes |
-| `assets/runtime.js` | Tiny runtime that runs `design.js` (zoom, day arrows, live timer) through the `data-dc*` attributes | Rarely |
-| `_design/check.mjs` | Checks links, assets, copy rules and SEO data. Run before every commit | When adding rules |
+| `_design/src/home.html` | The landing page body with `[[…]]` placeholders for texts, times and durations | Yes |
+| `_design/src/locales/<lang>.json` | All texts of one language (`en.json` is the reference), plus its locale, Store link and OG image | Yes |
+| `_design/src/legal/<page>.<lang>.html` | Imprint and privacy text per language (English is used where a language has none) | Yes |
+| `_design/src/partials/logo.svg` | The wordmark in header and footer | Rarely |
+| `_design/build.mjs` | Builds every page in every language, the 404 page and `sitemap.xml`; holds the language list | When adding a language |
+| `index.html`, `de/`, `imprint/`, `privacy/`, `404.html`, `sitemap.xml` | **Generated** by the build. Committed, because GitHub Pages serves the branch as it is | No |
+| `assets/site.css` | Styles (from the Claude Design canvas, unused rules removed) | Yes |
+| `assets/site.js` | Header, hero animation, day arrows and zoom, tooltips for cut-off titles, remembered language | Yes |
+| `assets/release.js` | Points the download buttons at the newest stable release, via the GitHub API | Rarely |
+| `_design/check.mjs` | Checks that the pages are built, languages complete, links, assets, copy rules, SEO data and app facts. Run before every commit | When adding rules |
+| `_design/og.html` | Source of the share images `assets/og.png` and `assets/og-de.png` (`?lang=de`) | When the copy changes |
 | `_design/specs/`, `_design/plans/` | Design decisions and implementation plans | Yes |
 | `_design/v1/` | Archive: the Claude Design export of v1 and the converter that built it (tag `site-v1`) | No |
-| `assets/release.js` | Points the download buttons at the newest stable release, via the GitHub API | Rarely |
 | `assets/fonts.css`, `assets/fonts/` | Inter, self-hosted (no Google Fonts) | No |
-| `imprint/`, `privacy/`, `404.html`, `assets/page.css` | Text pages | Yes |
+| `assets/page.css` | Extra styles of the text pages | Yes |
 | `CNAME` | Custom domain for GitHub Pages | No |
 | `.nojekyll` | Serve files as they are (no Jekyll) | No |
 
@@ -26,16 +33,38 @@ No build tools, no dependencies: the scripts need only Node 18+.
 
 ## Change the site
 
-Since v2 the files are the source: edit `index.html`, `assets/*` and the text pages directly. v1 was converted
-from a Claude Design export; that converter and export are archived in `_design/v1/` and the live v1 state is the
-git tag `site-v1`. New ideas from Claude Design are carried over by hand.
+1. Edit the sources in `_design/src/` (or `assets/site.css`, `assets/site.js`). A text change goes into **every**
+   `locales/<lang>.json`.
+2. `node _design/build.mjs` writes the pages.
+3. `node _design/check.mjs`. It must print `check: ok`.
+4. Preview (below) in every language, at phone width and in dark mode, then commit sources and built pages together.
 
-1. Edit the files.
-2. `node _design/check.mjs`. It must print `check: ok`.
-3. Preview (below), then commit.
+Bigger changes happen on a branch (for example `site-v3`). `gh-pages` is only fast-forwarded to it once the
+change is approved. v3 (the Claude Design canvas "Missing Hours Landing Page", artboard Site14) was carried over by
+hand: the design is a guide, the copy follows the shipped app.
 
-Bigger changes happen on a branch (for example `site-v2`). `gh-pages` is only fast-forwarded to it once the
-change is approved.
+## Languages
+
+Every language has its own URL: English (the default) at `/`, the others under `/<lang>/` (`/de/`). Each page names
+all its translations with `hreflang` (plus `x-default` = English), and `sitemap.xml` lists them, so search engines
+show each visitor the page in their language.
+
+Visitors land in their language on their own: a small script at the top of `/` reads the browser's languages and
+sends the visitor to `/<lang>/` if that comes before English in their list. The EN/DE switch in the header is a
+plain link to the same page in the other language; a click there is remembered in `localStorage` (`mh-lang`) and
+wins over the browser language from then on. Search engines crawl without a language preference, stay on `/` and
+reach the other languages through the links and the sitemap. Other pages never redirect.
+
+**Add a language** (the app has 12; the site has `en` and `de` so far):
+
+1. Copy `_design/src/locales/en.json` to `<lang>.json` and translate every value; set `meta.locale` (with the
+   typical region, it decides 12- or 24-hour times), `meta.ogLocale`, `meta.store` (`hl`/`gl`) and `meta.ogImage`.
+   Take the app's own words for the app parts (`app.*`) from `src/locales/<lang>.json` in the app repository.
+2. Add the code to `LANGS` in `_design/build.mjs` and a `MUST` list in `_design/check.mjs`.
+3. Optional: `_design/src/legal/imprint.<lang>.html` and `privacy.<lang>.html`; otherwise the English text is shown.
+4. Render the share image (`_design/og.html`, add the texts there) and check the layout at phone width: long words
+   (Polish, German) and CJK need a look, not just a passing check. More than three or four languages need a
+   language menu instead of the EN/DE switch in the header.
 
 **Preview**
 
@@ -43,13 +72,14 @@ change is approved.
 python -m http.server 8765
 ```
 
-Then open http://localhost:8765. Check a phone width and dark mode too.
+Then open http://localhost:8765 (your browser language may send you on to `/de/`; the switch in the header
+brings you back and is remembered). Check a phone width and dark mode too.
 
 **Preview to share (private, works on the phone)**
 
 `node _design/preview.mjs` writes `.preview/` (git-ignored) and prints the `files` map. Claude publishes
 `.preview/index.html` with that map to the private artifact https://claude.ai/artifact/KoRzK4VKvM5k6kZcyDa2T6
-(the working branch, currently `site-v2`). Inside the artifact the GitHub release lookup is blocked, so the
+(the working branch, currently `site-v3`). Inside the artifact the GitHub release lookup is blocked, so the
 download button shows the fallback version.
 
 **Publish**
@@ -63,7 +93,7 @@ Build status: `gh api repos/bunterWolf/Missing-Hours/pages/builds/latest` (or th
 
 ## Download button and version
 
-The HTML links to a fixed installer (the `href` of every `a[data-download]` in `index.html`). In the browser, `assets/release.js`
+The HTML links to a fixed installer (`FALLBACK_VERSION` in `_design/build.mjs`). In the browser, `assets/release.js`
 asks GitHub for the latest release (pre-releases, i.e. betas, are skipped) and switches the buttons and the
 version text to its `Missing-Hours-Setup-<version>-win-x64.exe`. New app releases therefore show up on the site
 without a change here. Update the fallback now and then, and if the installer's file name pattern ever changes,

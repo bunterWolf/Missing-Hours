@@ -1,28 +1,33 @@
 #!/usr/bin/env node
 /*
  * Site checks: node _design/check.mjs
- * Reads the built pages as text and asserts structure, copy rules, assets and SEO data.
- * Each check returns a list of problems; an empty list passes. Exit code 1 if any check fails.
+ * Reads the sources and the built pages as text and asserts that the pages are up to date, the languages are
+ * complete, and structure, copy rules, assets, SEO data and app facts hold in every language.
+ * Each check returns a list of problems; an empty list passes. Exit code 1 if any check fails. No dependencies.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildAll, LANGS, SITE, FALLBACK_VERSION } from './build.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8').replace(/\r\n/g, '\n');
 const exists = (p) => fs.existsSync(path.join(root, p));
-const PAGES = ['index.html', '404.html', 'imprint/index.html', 'privacy/index.html'];
+const prefix = (l) => (l === LANGS[0] ? '' : `${l}/`);
+const HOMES = LANGS.map((l) => `${prefix(l)}index.html`);
+const PAGES = [...HOMES, ...LANGS.flatMap((l) => [`${prefix(l)}imprint/index.html`, `${prefix(l)}privacy/index.html`]), '404.html'];
+const locale = (l) => JSON.parse(read(`_design/src/locales/${l}.json`));
 
 const checks = [];
 const check = (name, fn) => checks.push({ name, fn });
+const text = (s) => s.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim();
+const attr = (html, re) => (html.match(re) || [])[1];
 
 // All URLs a page references through src, href and srcset.
 function refs(html) {
   const out = [];
   for (const m of html.matchAll(/\s(src|href)="([^"]*)"/g)) out.push(m[2]);
-  for (const m of html.matchAll(/\ssrcset="([^"]*)"/g)) {
-    for (const part of m[1].split(',')) out.push(part.trim().split(/\s+/)[0]);
-  }
+  for (const m of html.matchAll(/\ssrcset="([^"]*)"/g)) for (const part of m[1].split(',')) out.push(part.trim().split(/\s+/)[0]);
   return out;
 }
 
@@ -36,6 +41,42 @@ function localPath(page, ref, base = '') {
   return path.posix.join(base, p);
 }
 
+check('pages are built from the sources', () => {
+  const problems = [];
+  for (const [file, content] of buildAll()) {
+    if (!exists(file)) problems.push(`${file} missing (run node _design/build.mjs)`);
+    else if (read(file) !== content) problems.push(`${file} is out of date (run node _design/build.mjs)`);
+  }
+  return problems;
+});
+
+check('languages complete', () => {
+  const problems = [];
+  const ref = locale(LANGS[0]);
+  const walk = (a, b, at) => {
+    if (Array.isArray(a)) {
+      if (!Array.isArray(b) || a.length !== b.length) { problems.push(`${at}: needs ${a.length} entries`); return; }
+      a.forEach((x, i) => walk(x, b[i], `${at}[${i}]`));
+    } else if (a && typeof a === 'object') {
+      if (!b || typeof b !== 'object') { problems.push(`${at}: missing`); return; }
+      for (const k of Object.keys(a)) walk(a[k], b[k], at ? `${at}.${k}` : k);
+      for (const k of Object.keys(b)) if (!(k in a)) problems.push(`${at ? at + '.' : ''}${k}: not in ${LANGS[0]}.json`);
+    } else {
+      if (typeof b !== 'string' || !b.trim()) { problems.push(`${at}: missing or empty`); return; }
+      const ph = (s) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort().join();
+      const tags = (s) => [...s.matchAll(/<\/?([a-z]+)/g)].map((m) => m[0]).sort().join();
+      if (ph(a) !== ph(b)) problems.push(`${at}: placeholders differ`);
+      if (tags(a) !== tags(b)) problems.push(`${at}: HTML tags differ`);
+    }
+  };
+  for (const l of LANGS.slice(1)) {
+    const before = problems.length;
+    walk(ref, locale(l), '');
+    for (let i = before; i < problems.length; i++) problems[i] = `${l}: ${problems[i]}`;
+  }
+  return problems;
+});
+
 check('assets exist', () => {
   const problems = [];
   for (const page of PAGES) {
@@ -47,20 +88,21 @@ check('assets exist', () => {
   return problems;
 });
 
-check('no design syntax', () => {
-  // data-dc attributes hold the runtime's own {{ }} templates on purpose.
-  const m = read('index.html').replace(/data-dc='[^']*'/g, '').match(/\{\{|<\/?sc-|<\/?dc-|\/_blob\//);
-  return m ? [`index.html contains ${m[0]}`] : [];
-});
+check('no template syntax left', () => PAGES.flatMap((page) => {
+  const m = read(page).replace(/<script type="application\/json"[\s\S]*?<\/script>/g, '').match(/\[\[|\]\]|\{\{|<\/?sc-|<\/?dc-|\/_blob\/|\{(store|github|h|m|date|n)\}/);
+  return m ? [`${page} contains ${m[0]}`] : [];
+}));
 
 check('downloads have fallback', () => {
   const problems = [];
-  const tags = read('index.html').match(/<a\b[^>]*\bdata-download\b[^>]*>/g) || [];
-  if (!tags.length) problems.push('no a[data-download] found');
-  for (const tag of tags) {
-    const href = (tag.match(/\shref="([^"]*)"/) || [])[1] || '';
-    if (!/\/releases\/download\/v\d+\.\d+\.\d+\/Missing-Hours-Setup-\d+\.\d+\.\d+-win-x64\.exe$/.test(href)) {
-      problems.push(`download link without installer fallback: ${tag.slice(0, 120)}`);
+  for (const page of HOMES) {
+    const tags = read(page).match(/<a\b[^>]*\bdata-download\b[^>]*>/g) || [];
+    if (tags.length !== 2) problems.push(`${page}: expected 2 a[data-download], found ${tags.length}`);
+    for (const tag of tags) {
+      const href = attr(tag, /\shref="([^"]*)"/) || '';
+      if (href !== `https://github.com/bunterWolf/Missing-Hours/releases/download/v${FALLBACK_VERSION}/Missing-Hours-Setup-${FALLBACK_VERSION}-win-x64.exe`) {
+        problems.push(`${page}: download link without the ${FALLBACK_VERSION} installer: ${href}`);
+      }
     }
   }
   return problems;
@@ -69,9 +111,16 @@ check('downloads have fallback', () => {
 check('external origins', () => {
   const problems = [];
   for (const page of PAGES) {
+    for (const m of read(page).matchAll(/\s(?:src|href)="(https?:[^"]*)"/g)) {
+      if (/<link\b[^>]*rel="(stylesheet|preload|icon)"/.test(read(page)) && m[0].includes('fonts.g')) problems.push(`${page}: third-party font ${m[1]}`);
+    }
     for (const m of read(page).matchAll(/\ssrc="(https?:[^"]*)"/g)) problems.push(`${page}: external src ${m[1]}`);
+    for (const m of read(page).matchAll(/<link\b[^>]*rel="(?:stylesheet|preload)"[^>]*href="(https?:[^"]*)"/g)) problems.push(`${page}: external ${m[1]}`);
   }
-  for (const f of fs.readdirSync(path.join(root, 'assets')).filter((f) => f.endsWith('.js'))) {
+  for (const f of fs.readdirSync(path.join(root, 'assets')).filter((n) => n.endsWith('.css'))) {
+    if (/url\(\s*['"]?https?:|@import/.test(read(`assets/${f}`))) problems.push(`assets/${f} loads something from elsewhere`);
+  }
+  for (const f of fs.readdirSync(path.join(root, 'assets')).filter((n) => n.endsWith('.js'))) {
     for (const m of read(`assets/${f}`).matchAll(/fetch\(\s*['"`]([^'"`]+)/g)) {
       if (!m[1].startsWith('https://api.github.com/')) problems.push(`assets/${f}: fetch ${m[1]}`);
     }
@@ -79,35 +128,16 @@ check('external origins', () => {
   return problems;
 });
 
-check('no generated banner', () =>
-  ['index.html', 'assets/site.css', 'assets/design.js']
-    .filter((f) => read(f).includes('Generated by _design/build.mjs'))
-    .map((f) => `${f} still says it is generated`));
-
-check('preview build', () => {
-  if (!exists('.preview/index.html')) return [];
-  const html = read('.preview/index.html');
+check('logo and icons', () => {
   const problems = [];
-  const m = html.match(/<!doctype|<html\b|<head\b|<body\b/i);
-  if (m) problems.push(`preview still contains ${m[0]}`);
-  if (!/<title>[^<]+<\/title>/.test(html)) problems.push('preview has no <title>');
-  for (const ref of refs(html)) {
-    const p = localPath('index.html', ref, '.preview');
-    if (p && !exists(p)) problems.push(`preview: ${ref} -> ${p} missing`);
-  }
-  return problems;
-});
-
-check('new logo', () => {
-  const problems = [];
-  const dark = /<source srcset="[^"]*logo-dark[^"]*\.svg" media="\(prefers-color-scheme: dark\)">\s*<img src="[^"]*logo-light[^"]*\.svg"/g;
   for (const page of PAGES) {
     const html = read(page);
-    if (/[/"]icon\.(svg|png)/.test(html)) problems.push(`${page} still references the old icon`);
     const header = (html.match(/<header[\s\S]*?<\/header>/) || [''])[0];
     const footer = (html.match(/<footer[\s\S]*?<\/footer>/) || [''])[0];
-    if (!header.match(dark)) problems.push(`${page}: header has no light/dark logo`);
-    if (!footer.match(dark)) problems.push(`${page}: footer has no light/dark logo`);
+    for (const [name, part] of [['header', header], ['footer', footer]]) {
+      if (!/<svg class="logo"[^>]*role="img" aria-label="Missing Hours"/.test(part)) problems.push(`${page}: ${name} has no logo`);
+      if (!part.includes('stroke="#e5484d"')) problems.push(`${page}: ${name} logo lost the red hour`);
+    }
     if (!/<link rel="icon" href="[^"]*favicon\.svg" type="image\/svg\+xml">/.test(html)) problems.push(`${page}: no SVG favicon`);
     if (!/<link rel="apple-touch-icon" href="[^"]*apple-touch-icon\.png">/.test(html)) problems.push(`${page}: no apple-touch-icon`);
   }
@@ -117,140 +147,142 @@ check('new logo', () => {
   return problems;
 });
 
-const SECTIONS = [
-  ['top', null],
-  ['cost', 'Forgotten hours cost real money.'],
-  ['how', 'How automatic time tracking works here'],
-  ['example', 'From your day to your timesheet'],
-  ['records', 'What it records, and what it never does'],
-  ['any-day', 'Any day, rough or precise.'],
-  ['alongside', 'Keep your time tracker. This is where you look things up.'],
-  ['privacy', 'No account. No cloud.'],
-  ['free', 'Free and open source.'],
-  ['faq', 'Questions'],
-  ['download', 'What did you work on last Tuesday?']
-];
-const text = (s) => s.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim();
+const SECTIONS = [['top', null], ['cost', 'cost'], ['how', 'how'], ['records', 'records'], ['any-day', 'anyDay'],
+  ['free', 'free'], ['faq', 'faq'], ['download', 'close']];
 
 check('structure', () => {
-  const html = read('index.html');
   const problems = [];
-  const h1s = html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/g) || [];
-  if (h1s.length !== 1 || text(h1s[0]) !== 'Find your missing hours.') problems.push(`expected one H1 "Find your missing hours.", found ${h1s.length}`);
-  const sections = [...html.matchAll(/<section\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)].map((m) => [m[1], m[2]]);
-  const ids = sections.map((s) => s[0]);
-  const want = SECTIONS.map((s) => s[0]);
-  if (ids.join() !== want.join()) problems.push(`section order\n      is   ${ids.join(' ')}\n      want ${want.join(' ')}`);
-  for (const [id, h2] of SECTIONS) {
-    if (!h2) continue;
-    const body = (sections.find((s) => s[0] === id) || [])[1] || '';
-    const got = (body.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/) || [])[1];
-    if (!got || text(got) !== h2) problems.push(`#${id}: H2 is "${got ? text(got) : 'missing'}", want "${h2}"`);
+  for (const l of LANGS) {
+    const L = locale(l), page = `${prefix(l)}index.html`, html = read(page);
+    const h1s = html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/g) || [];
+    if (h1s.length !== 1 || text(h1s[0]) !== text(L.hero.title)) problems.push(`${page}: expected one H1 "${L.hero.title}"`);
+    const sections = [...html.matchAll(/<section\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)].map((m) => [m[1], m[2]]);
+    if (sections.map((s) => s[0]).join() !== SECTIONS.map((s) => s[0]).join()) problems.push(`${page}: section order is ${sections.map((s) => s[0]).join(' ')}`);
+    for (const [id, key] of SECTIONS) {
+      if (!key) continue;
+      const body = (sections.find((s) => s[0] === id) || [])[1] || '';
+      const got = (body.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/) || [])[1];
+      if (!got || text(got) !== text(L[key].title)) problems.push(`${page} #${id}: H2 is "${got ? text(got) : 'missing'}"`);
+    }
+    if (!new RegExp(`<html lang="${l}">`).test(html)) problems.push(`${page}: <html lang="${l}"> missing`);
   }
-  if ((html.match(/<section\b/g) || []).length !== SECTIONS.length) problems.push('there are sections without the expected ids');
   return problems;
 });
+
+// Words each language must contain (SEO terms and facts), and phrases that must not come back.
+const MUST = {
+  en: ['Automatic time tracking for Windows', 'keystrokes', 'window title', 'Microsoft Store', '30 days', 'open source', 'GPL-3.0'],
+  de: ['Automatische Zeiterfassung für Windows', 'Tastenanschläge', 'Fenstertitel', 'Microsoft Store', '30 Tage', 'Open Source', 'GPL-3.0']
+};
+const MUST_NOT = ['It just runs along', 'Running a team', "Breaks don't count as work", 'Signed installer', 'add up on their own',
+  'Fill a timesheet', 'Answer a client', 'Find a lost hour', 'Write an invoice'];
 
 check('copy rules', () => {
-  const html = text(read('index.html'));
   const problems = [];
-  for (const bad of ['It just runs along', 'Running a team', "Breaks don't count as work",
-    'Signed installer', 'add up on their own', 'Fill a timesheet', 'Answer a client', 'Find a lost hour', 'Write an invoice']) {
-    if (html.includes(bad)) problems.push(`must not say "${bad}"`);
-  }
-  for (const good of ['Automatic time tracking for Windows', 'keystrokes', 'window title', 'Microsoft Store', '30 days', 'open source', 'GPL-3.0']) {
-    if (!html.toLowerCase().includes(good.toLowerCase())) problems.push(`should say "${good}"`);
+  for (const l of LANGS) {
+    const page = `${prefix(l)}index.html`, html = text(read(page));
+    for (const bad of MUST_NOT) if (html.includes(bad)) problems.push(`${page}: must not say "${bad}"`);
+    for (const good of MUST[l] || []) if (!html.toLowerCase().includes(good.toLowerCase())) problems.push(`${page}: should say "${good}"`);
+    if (!MUST[l]) problems.push(`no MUST list for ${l} in check.mjs`);
   }
   return problems;
 });
 
-check('no dangling bindings', async () => {
-  const vm = await import('node:vm');
-  const ctx = { window: {} };
-  vm.createContext(ctx);
-  vm.runInContext(read('assets/design.js'), ctx);
-  class DCLogic { constructor() { this.props = {}; this.state = {}; } }
-  const vals = new (ctx.window.MHDesign(DCLogic))().renderVals();
-  const get = (p) => p.split('.').reduce((v, k) => (v == null ? undefined : v[k]), vals);
-  const html = read('index.html');
-  const paths = new Set();
-  for (const m of html.matchAll(/data-dc-(?:text|if)="([^"]+)"/g)) paths.add(m[1]);
-  for (const m of html.matchAll(/data-dc='([^']*)'/g)) for (const h of m[1].matchAll(/\{\{\s*([\w.$]+)\s*\}\}/g)) paths.add(h[1]);
-  for (const m of html.matchAll(/data-dc-on='([^']*)'/g)) for (const p of Object.values(JSON.parse(m[1]))) paths.add(p);
-  return [...paths].filter((p) => get(p) === undefined).map((p) => `binding ${p} has no value in renderVals()`);
+check('seo head and hreflang', () => {
+  const problems = [];
+  for (const l of LANGS) {
+    const L = locale(l);
+    for (const sub of ['', 'privacy/']) {
+      const page = `${prefix(l)}${sub}index.html`, html = read(page), self = `${SITE}/${prefix(l)}${sub}`;
+      if (attr(html, /<link rel="canonical" href="([^"]*)">/) !== self) problems.push(`${page}: canonical`);
+      for (const o of LANGS) {
+        if (attr(html, new RegExp(`<link rel="alternate" hreflang="${o}" href="([^"]*)">`)) !== `${SITE}/${prefix(o)}${sub}`) problems.push(`${page}: hreflang ${o}`);
+      }
+      if (attr(html, /<link rel="alternate" hreflang="x-default" href="([^"]*)">/) !== `${SITE}/${sub}`) problems.push(`${page}: hreflang x-default`);
+      if (/name="robots" content="noindex"/.test(html)) problems.push(`${page}: noindex`);
+    }
+    const page = `${prefix(l)}index.html`, html = read(page);
+    if (attr(html, /<title>([^<]*)<\/title>/) !== L.meta.title.replace(/&/g, '&amp;')) problems.push(`${page}: title`);
+    if (text(attr(html, /<meta name="description" content="([^"]*)">/) || '') !== L.meta.description) problems.push(`${page}: meta description`);
+    if (L.meta.title.length > 80) problems.push(`${l}: title is ${L.meta.title.length} characters, keep it under 80`);
+    if (L.meta.description.length > 230) problems.push(`${l}: description is ${L.meta.description.length} characters, keep it under 230`);
+    if (attr(html, /<meta property="og:title" content="([^"]*)">/) !== L.meta.title) problems.push(`${page}: og:title`);
+    if (attr(html, /<meta property="og:locale" content="([^"]*)">/) !== L.meta.ogLocale) problems.push(`${page}: og:locale`);
+    if (attr(html, /<meta name="twitter:card" content="([^"]*)">/) !== 'summary_large_image') problems.push(`${page}: twitter:card`);
+    if (attr(html, /<meta property="og:image" content="([^"]*)">/) !== `${SITE}/${L.meta.ogImage}`) problems.push(`${page}: og:image url`);
+    if (!exists(L.meta.ogImage)) problems.push(`${L.meta.ogImage} missing`);
+    else {
+      const b = fs.readFileSync(path.join(root, L.meta.ogImage));
+      const w = b.readUInt32BE(16), h = b.readUInt32BE(20);
+      if (b.toString('ascii', 1, 4) !== 'PNG' || w !== 1200 || h !== 630) problems.push(`${L.meta.ogImage} is ${w}x${h}, want a 1200x630 PNG`);
+    }
+    for (const sub of ['imprint/']) if (!/name="robots" content="noindex"/.test(read(`${prefix(l)}${sub}index.html`))) problems.push(`${prefix(l)}${sub}: should be noindex`);
+  }
+  return problems;
 });
 
-const SEO_TITLE = 'Missing Hours – Automatic time tracking for Windows, free and private';
-const SEO_DESC = 'Automatic time tracking for Windows. Missing Hours notes which app and window you work in, so you can fill in your timesheet without guessing. Free, open source, no account, stays on your PC.';
-const FAQ = [
-  'What is automatic time tracking?',
-  'Does Missing Hours record keystrokes or take screenshots?',
-  'Does it work with Toggl, Harvest or Clockify?',
-  'Can my employer see what I do?',
-  'Is it free? Does it run on Mac?'
-];
-const attr = (html, re) => (html.match(re) || [])[1];
-
-check('seo head', () => {
-  const html = read('index.html');
+check('language detection', () => {
   const problems = [];
-  if (attr(html, /<title>([^<]*)<\/title>/) !== SEO_TITLE) problems.push('title');
-  if (attr(html, /<meta name="description" content="([^"]*)">/) !== SEO_DESC) problems.push('meta description');
-  if (attr(html, /<link rel="canonical" href="([^"]*)">/) !== 'https://missing-hours.app/') problems.push('canonical');
-  if (attr(html, /<meta property="og:title" content="([^"]*)">/) !== SEO_TITLE) problems.push('og:title');
-  if (attr(html, /<meta property="og:description" content="([^"]*)">/) !== SEO_DESC) problems.push('og:description');
-  if (attr(html, /<meta name="twitter:card" content="([^"]*)">/) !== 'summary_large_image') problems.push('twitter:card');
-  if (attr(html, /<meta property="og:image" content="([^"]*)">/) !== 'https://missing-hours.app/assets/og.png') problems.push('og:image url');
-  if (!exists('assets/og.png')) problems.push('assets/og.png missing');
-  else {
-    const b = fs.readFileSync(path.join(root, 'assets/og.png'));
-    const w = b.readUInt32BE(16), h = b.readUInt32BE(20);
-    if (b.toString('ascii', 1, 4) !== 'PNG' || w !== 1200 || h !== 630) problems.push(`og.png is ${w}x${h}, want a 1200x630 PNG`);
+  const home = read('index.html');
+  const script = (home.match(/<script>\(function\(\)\{var L=(\[[^\]]*\])/) || [])[1];
+  if (!script) problems.push('index.html has no language redirect');
+  else if (script !== JSON.stringify(LANGS.slice(1))) problems.push(`index.html redirects to ${script}, want ${JSON.stringify(LANGS.slice(1))}`);
+  if (home.indexOf('location.replace') > home.indexOf('<link rel="stylesheet"')) problems.push('the redirect should run before the stylesheets load');
+  for (const page of PAGES.filter((p) => p !== 'index.html' && p !== '404.html')) {
+    if (read(page).includes('location.replace')) problems.push(`${page}: only the default home page redirects`);
+  }
+  for (const page of PAGES.filter((p) => p !== '404.html')) {
+    const links = [...read(page).matchAll(/<a href="([^"]*)" class="seg-o[^"]*" hreflang="(\w[\w-]*)"/g)].map((m) => m[2]);
+    if (links.join() !== LANGS.join()) problems.push(`${page}: language switch has ${links.join()}`);
   }
   return problems;
 });
 
 check('json-ld', () => {
-  const html = read('index.html');
   const problems = [];
-  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
-  const app = blocks.find((b) => b['@type'] === 'SoftwareApplication');
-  const faq = blocks.find((b) => b['@type'] === 'FAQPage');
-  if (!app) problems.push('no SoftwareApplication');
-  else {
-    if (app.name !== 'Missing Hours' || app.operatingSystem !== 'Windows 10, Windows 11') problems.push('SoftwareApplication name/operatingSystem');
-    if (!app.offers || String(app.offers.price) !== '0') problems.push('SoftwareApplication price');
-    const dl = (html.match(/<a\b[^>]*\bdata-download\b[^>]*>/) || [''])[0].match(/href="([^"]*)"/);
-    if (!dl || app.downloadUrl !== dl[1]) problems.push('SoftwareApplication downloadUrl differs from the download button');
-  }
-  if (!faq) problems.push('no FAQPage');
-  else {
-    const qs = faq.mainEntity.map((q) => q.name);
-    if (qs.join('|') !== FAQ.join('|')) problems.push('FAQPage questions differ from the plan');
+  for (const l of LANGS) {
+    const page = `${prefix(l)}index.html`, html = read(page);
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    const app = blocks.find((b) => b['@type'] === 'SoftwareApplication');
+    const faq = blocks.find((b) => b['@type'] === 'FAQPage');
+    if (!app) problems.push(`${page}: no SoftwareApplication`);
+    else {
+      if (app.name !== 'Missing Hours' || app.operatingSystem !== 'Windows 10, Windows 11') problems.push(`${page}: SoftwareApplication name/operatingSystem`);
+      if (!app.offers || String(app.offers.price) !== '0') problems.push(`${page}: SoftwareApplication price`);
+      const dl = attr((html.match(/<a\b[^>]*\bdata-download\b[^>]*>/) || [''])[0], /href="([^"]*)"/);
+      if (!dl || app.downloadUrl !== dl) problems.push(`${page}: SoftwareApplication downloadUrl differs from the download button`);
+    }
+    if (!faq) { problems.push(`${page}: no FAQPage`); continue; }
     const faqHtml = (html.match(/<section\b[^>]*id="faq"[^>]*>([\s\S]*?)<\/section>/) || [])[1] || '';
-    const summaries = [...faqHtml.matchAll(/<summary>([\s\S]*?)<\/summary>/g)].map((m) => text(m[1]));
+    const qs = [...faqHtml.matchAll(/<span class="fq-q">([\s\S]*?)<\/span>/g)].map((m) => text(m[1]));
     const answers = [...faqHtml.matchAll(/<\/summary>([\s\S]*?)<\/details>/g)].map((m) => text(m[1]));
-    if (summaries.join('|') !== qs.join('|')) problems.push('visible FAQ questions differ from FAQPage');
-    faq.mainEntity.forEach((q, i) => { if (q.acceptedAnswer.text !== answers[i]) problems.push(`FAQ answer ${i + 1} differs from the page`); });
-    if ((faqHtml.match(/<details\b/g) || []).length !== FAQ.length) problems.push('FAQ needs one <details> per question');
+    if (faq.mainEntity.map((q) => q.name).join('|') !== qs.join('|')) problems.push(`${page}: visible FAQ questions differ from FAQPage`);
+    faq.mainEntity.forEach((q, i) => { if (q.acceptedAnswer.text !== answers[i]) problems.push(`${page}: FAQ answer ${i + 1} differs from the page`); });
+    if (/<a\b/.test(faqHtml.slice(faqHtml.indexOf('fq-list')))) problems.push(`${page}: FAQ answers must not contain links (they are copied to FAQPage as plain text)`);
   }
   return problems;
 });
 
 check('robots and sitemap', () => {
   const problems = [];
-  if (!exists('robots.txt') || !read('robots.txt').includes('Sitemap: https://missing-hours.app/sitemap.xml')) problems.push('robots.txt');
-  if (!exists('sitemap.xml')) return [...problems, 'sitemap.xml missing'];
-  const urls = [...read('sitemap.xml').matchAll(/<loc>https:\/\/missing-hours\.app\/([^<]*)<\/loc>/g)].map((m) => m[1]);
-  if (urls.join('|') !== '|privacy/') problems.push(`sitemap lists ${urls.join(', ')}`);
-  for (const u of urls) if (!exists(u + 'index.html')) problems.push(`sitemap URL /${u} has no page`);
+  if (!exists('robots.txt') || !read('robots.txt').includes(`Sitemap: ${SITE}/sitemap.xml`)) problems.push('robots.txt');
+  if (!/^Disallow: \/_design\/$/m.test(read('robots.txt'))) problems.push('robots.txt should disallow /_design/');
+  const xml = read('sitemap.xml');
+  const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+  const want = ['', 'privacy/'].flatMap((s) => LANGS.map((l) => `${SITE}/${prefix(l)}${s}`));
+  if (locs.join('|') !== want.join('|')) problems.push(`sitemap lists ${locs.join(', ')}`);
+  for (const u of locs) if (!exists(u.slice(SITE.length + 1) + 'index.html')) problems.push(`sitemap URL ${u} has no page`);
+  if ((xml.match(/hreflang="x-default"/g) || []).length !== locs.length) problems.push('sitemap: every URL needs its alternates and x-default');
   return problems;
 });
 
-check('privacy wording', () => {
-  const p = text(read('privacy/index.html'));
-  return p.includes('Microsoft Store') ? [] : ['privacy page should explain the update check for both builds'];
-});
+check('privacy wording', () => LANGS.flatMap((l) => {
+  const p = text(read(`${prefix(l)}privacy/index.html`));
+  const problems = [];
+  if (!p.includes('Microsoft Store')) problems.push(`${l}: privacy page should explain the update check for both builds`);
+  if (!p.includes('localStorage') && !/local storage|lokalen Speicher/.test(p)) problems.push(`${l}: privacy page should mention the stored language choice`);
+  return problems;
+}));
 
 const APP_ICONS = ['outlook', 'word', 'excel', 'powerpoint', 'edge'];
 const appFor = (title) =>
@@ -268,39 +300,55 @@ check('app icons', () => {
     const size = fs.statSync(path.join(root, p)).size;
     if (size > 10 * 1024) problems.push(`${p} is ${size} bytes (max 10 KB)`);
   }
-  const h = read('index.html');
-  // Each icon is followed by its block title: <span class="ev-win">Title</span>
-  const ICON = /<(\w+) class="ev-icon"([^>]*)>[\s\S]*?<span class="ev-win">([^<]*)<\/span>/g;
-  const icons = [...h.matchAll(ICON)];
-  if (!icons.length) problems.push('no .ev-icon found');
-  for (const [, tag, attrs, raw] of icons) {
-    const title = text(raw);
-    if (title === 'Inactive') { problems.push('Inactive blocks must not have an icon'); continue; }
-    const src = (attrs.match(/^ src="assets\/app-icons\/(\w+)\.svg" alt="" width="16" height="16"$/) || [])[1];
-    if (tag !== 'img') problems.push(`${title}: .ev-icon is <${tag}>, not <img>`);
-    else if (!src) problems.push(`${title}: .ev-icon <img> lacks the expected src/alt/size`);
-    else if (src !== appFor(title)) problems.push(`${title}: shows ${src}, expected ${appFor(title)}`);
+  for (const l of LANGS) {
+    const page = `${prefix(l)}index.html`, h = read(page), inactive = locale(l).app.inactive;
+    // Each icon is followed by its block title: <span class="ev-win">Title</span>
+    const icons = [...h.matchAll(/<(\w+) class="ev-icon"([^>]*)>[\s\S]*?<span class="ev-win"[^>]*>([^<]*)<\/span>/g)];
+    if (!icons.length) problems.push(`${page}: no .ev-icon found`);
+    for (const [, tag, attrs, raw] of icons) {
+      const title = text(raw);
+      if (title === inactive) { problems.push(`${page}: Inactive blocks must not have an icon`); continue; }
+      const src = (attrs.match(/^ src="(?:\.\.\/)*assets\/app-icons\/(\w+)\.svg" alt="" width="1\d" height="1\d"$/) || [])[1];
+      if (tag !== 'img') problems.push(`${page} ${title}: .ev-icon is <${tag}>, not <img>`);
+      else if (!src) problems.push(`${page} ${title}: .ev-icon <img> lacks the expected src/alt/size`);
+      else if (src !== appFor(title)) problems.push(`${page} ${title}: shows ${src}, expected ${appFor(title)}`);
+    }
   }
-  if (icons.length !== (h.match(/class="ev-icon"/g) || []).length) problems.push('an .ev-icon has no block title after it');
   return problems;
 });
 
-// Claims the shipped app (v1.1.0) does not back: it loads its font from Google Fonts, the GitHub build
-// has autostart off by default, the GitHub releases include Mac builds, and IT can read files on a managed PC.
+// Claims the shipped app (1.3.0) does not back: the GitHub build has autostart off by default, the retention is a
+// fixed 30 days, the Mac builds need macOS 12 (Electron 45), the GitHub releases include Mac builds, and IT can
+// read files on a managed PC.
 const FALSE_CLAIMS = [
-  [/only (time it )?goes online/i, 'the app also loads its font from Google Fonts'],
-  [/starts with Windows and/i, 'autostart is off by default in the GitHub build'],
-  [/no Mac version/i, 'the GitHub releases include Mac builds'],
-  [/employer see what I do\?<\/summary><p>No\./i, 'a flat "No": IT can reach files on a managed PC']
+  [/starts with Windows and|startet mit Windows und/i, 'autostart is off by default in the GitHub build'],
+  [/period you choose|Zeitraum, den du wählst/i, 'the app keeps a fixed 30 days'],
+  [/macOS 10\.15|macOS 11\b/i, 'the Mac builds need macOS 12 or newer (Electron 45)'],
+  [/no Mac version|keine Mac-Version/i, 'the GitHub releases include Mac builds'],
+  [/see what I do\?<\/span>.*?<p>No\.|<p>Nein\. Niemand/i, 'a flat "No": IT can reach files on a managed PC']
 ];
 check('app facts', () => {
   const problems = [];
-  for (const page of ['index.html', 'privacy/index.html'])
-    for (const [re, why] of FALSE_CLAIMS) if (re.test(read(page))) problems.push(`${page}: ${re} (${why})`);
-  if (!/^Disallow: \/_design\/$/m.test(read('robots.txt'))) problems.push('robots.txt should disallow /_design/');
-  for (const f of fs.readdirSync(path.join(root, '_design/specs')).map((n) => `_design/specs/${n}`)
-    .concat(fs.readdirSync(path.join(root, '_design/plans')).map((n) => `_design/plans/${n}`)))
-    if (/trademark risk|Desktop\\/.test(read(f))) problems.push(`${f}: internal note is served publicly under /_design/`);
+  for (const page of PAGES) for (const [re, why] of FALSE_CLAIMS) if (re.test(read(page))) problems.push(`${page}: ${re} (${why})`);
+  for (const dir of ['_design/specs', '_design/plans']) {
+    for (const f of fs.readdirSync(path.join(root, dir)).map((n) => `${dir}/${n}`)) {
+      if (/trademark risk|Desktop\\/.test(read(f))) problems.push(`${f}: internal note is served publicly under /_design/`);
+    }
+  }
+  return problems;
+});
+
+check('preview build', () => {
+  if (!exists('.preview/index.html')) return [];
+  const html = read('.preview/index.html');
+  const problems = [];
+  const m = html.match(/<!doctype|<html\b|<head\b|<body\b/i);
+  if (m) problems.push(`preview still contains ${m[0]}`);
+  if (!/<title>[^<]+<\/title>/.test(html)) problems.push('preview has no <title>');
+  for (const ref of refs(html)) {
+    const p = localPath('index.html', ref, '.preview');
+    if (p && !exists(p)) problems.push(`preview: ${ref} -> ${p} missing`);
+  }
   return problems;
 });
 

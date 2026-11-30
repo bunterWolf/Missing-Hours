@@ -11,3 +11,7 @@
 /* Placeholders the owner still has to fill in: visible on purpose. */
 .ph{padding:0 4px;border-radius:4px;background:var(--cat-amber-bg);color:var(--cat-amber-ink);font-weight:500}
 @media (max-width: 640px){.doc-in{padding-top:32px;padding-bottom:64px}}
+
+/* The footer sits at the bottom of short pages. */
+.page{display:flex;flex-direction:column}
+.page>main{flex:1 0 auto}

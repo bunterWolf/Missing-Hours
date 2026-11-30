@@ -2,12 +2,14 @@
 /*
  * Builds a copy of the site that can be published as a private Claude artifact: node _design/preview.mjs
  * The artifact wraps the page in its own <html>/<head>/<body>, so .preview/index.html keeps only the head tags that
- * matter (title, description, stylesheets, scripts) plus the body. Assets and the text pages are copied as they are.
+ * matter (title, description, stylesheets, scripts) plus the body; the language redirect is left out. Assets, the
+ * text pages and the other languages (de/ …) are copied as they are.
  * Prints the `files` map for the Artifact publish.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LANGS } from './build.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, '.preview');
@@ -31,6 +33,6 @@ function copy(rel) {
   fs.copyFileSync(src, path.join(out, rel));
   files[rel] = path.posix.join('.preview', rel);
 }
-['assets', 'imprint', 'privacy'].forEach(copy);
+['assets', 'imprint', 'privacy', ...LANGS.slice(1)].forEach(copy);
 
 console.log(JSON.stringify(files));

@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "name": "English",
+    "locale": "en-US",
+    "ogLocale": "en_US",
+    "title": "Missing Hours – Automatic time tracking for Windows, free and private",
+    "description": "Automatic time tracking for Windows. Missing Hours notes which app and window you work in, so you can fill in your timesheet without guessing. Free, open source, no account, stays on your PC.",
+    "ogImage": "assets/og.png",
+    "store": "https://apps.microsoft.com/detail/9P2JR2B30DG4?hl=en-US&gl=US"
+  },
+  "nav": {
+    "home": "Missing Hours, home",
+    "main": "Main",
+    "language": "Language",
+    "github": "GitHub",
+    "download": "Download",
+    "imprint": "Imprint",
+    "privacy": "Privacy",
+    "copyright": "© 2026 Sebastian Wolf"
+  },
+  "app": {
+    "today": "Today",
+    "tracking": "Tracking",
+    "trackingPhrases": ["Tracking", "Collecting minutes", "Counting hours", "Catching time"],
+    "active": "Active",
+    "inactive": "Inactive",
+    "tracked": "Tracked",
+    "now": "now",
+    "zoom": "Zoom",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "windowToday": "Missing Hours window, today",
+    "window": "Missing Hours window",
+    "windowZoom": "Missing Hours window with day arrows and zoom",
+    "dayAtZoom": "{date} at {n}-minute zoom",
+    "durationHM": "{h}h {m}m",
+    "durationM": "{m}m"
+  },
+  "cta": {
+    "download": "Download for Windows",
+    "store": "Also in the <a href=\"{store}\">Microsoft Store</a>"
+  },
+  "hero": {
+    "eyebrow": "Automatic time tracking for Windows",
+    "title": "Find your missing hours.",
+    "sub": "When you fill in your timesheet, an hour is often missing: work you did and never billed. Missing Hours notes on its own which app and window you’re working in, so you can see where every hour went.",
+    "micro": "Free · No account · Your data stays on your PC"
+  },
+  "cost": {
+    "title": "Forgotten hours cost real money.",
+    "text": "Most people fill in their timesheet from memory. Memory rounds down: the quick call, the 15 minutes on a client’s email. It never makes it onto the invoice.",
+    "calc": "15 minutes a day, over 240 working days, at $90 an hour: <strong>$5,400 a year.</strong>",
+    "forgotten": "Forgotten today"
+  },
+  "how": {
+    "title": "How it works",
+    "sub": "No timer to start, nothing to remember.",
+    "step1": "It notes the window you’re in",
+    "step1Text": "Just the app and its title. Nothing more.",
+    "step2": "It keeps track all day",
+    "step2Text": "While you work, it keeps collecting and builds your day into one timeline.",
+    "step3": "You see where your time went",
+    "sumFor": "for <b>Baker Ltd</b> today.",
+    "step3Title": "Three blocks for Baker Ltd, scattered through the morning.",
+    "step3Text": "Look back at your day and add them up: 3 hours for your timesheet. No guessing, no rebuilding the day from memory."
+  },
+  "records": {
+    "title": "As private as it gets.",
+    "lead": "It saves only the title of the window you’re working in.",
+    "text": "No keystrokes, no screenshots, nothing inside the window.",
+    "noAccount": "<b>No account</b>Install it and it runs.",
+    "offline": "<b>Nothing leaves your PC</b>The only connection is to check for app updates.",
+    "retention": "<b>Deletes tracked data after 30 days</b>Older days are removed for good."
+  },
+  "anyDay": {
+    "title": "Any day, rough or precise.",
+    "text": "Go back to any day you’ve kept and choose how much detail you see. Breaks are recognised on their own and don’t count as work.",
+    "tipDay": "Pick a day",
+    "tipZoom": "Choose the detail"
+  },
+  "free": {
+    "title": "Free and open source.",
+    "text": "No trial, no subscription, no account. Missing Hours is open source under the GPL-3.0, and the code is public on <a href=\"{github}\" class=\"link-muted\">GitHub</a>, so anyone can see exactly what it does on a PC.",
+    "code": "View the code on GitHub",
+    "role": "UX designer",
+    "quote": "“I built Missing Hours because I kept losing track of my own hours. If it helps you too, I’m glad. Ideas or bugs? Tell me on GitHub.”"
+  },
+  "faq": {
+    "title": "Fair questions.",
+    "intro": "Everything you might want to know about automatic time tracking with Missing Hours, in short answers.",
+    "missing": "Missing something?",
+    "ask": "Ask me on GitHub",
+    "items": [
+      {
+        "q": "How does automatic time tracking work?",
+        "chip": "In the background",
+        "a": "Missing Hours runs in the background. Every 30 seconds it notes which app is in front and the title of its window, for example “Estimate Miller &amp; Co.xlsx – Excel”. Time away from the PC counts as inactive, not as work. Out of this it builds a timeline of your day. Turn on autostart once and it opens with Windows from then on; the Microsoft Store version has it on already. No timer to start."
+      },
+      {
+        "q": "How do I find billable hours I forgot?",
+        "chip": "Look back",
+        "a": "Open the day and scan the timeline. Window titles usually name the client or project, like “Kickoff Baker Ltd.pptx”, so even 15 minutes on a client’s email show up as their own block. You can go back up to 30 days."
+      },
+      {
+        "q": "Does it record keystrokes, screenshots or my screen?",
+        "chip": "No",
+        "a": "No. It sees which window is open, not what you type or what’s inside it. Good to know: in a browser, the window title is the title of the open tab. For anything private, pause tracking with one click."
+      },
+      {
+        "q": "Where is my data, and who can see it?",
+        "chip": "Only on your PC",
+        "a": "Your record is a file in your own Windows user account. Missing Hours has no account, no server and no analytics, and sends your data nowhere. Days older than 30 days are deleted automatically. On a company-managed PC, IT can usually reach files there like any others."
+      },
+      {
+        "q": "Can I use it with Toggl, Harvest, Clockify or an Excel timesheet?",
+        "chip": "Alongside",
+        "a": "Yes, next to them. Missing Hours doesn’t sync or export. You look up your day, add up the blocks for a client and write the entry where you always do. It’s a memory aid, not one more tool to keep up."
+      },
+      {
+        "q": "Is Missing Hours really free?",
+        "chip": "Yes",
+        "a": "Yes. No trial, no subscription, no ads, no in-app purchases. Missing Hours is open source under the GPL-3.0 and the code is public on GitHub, so you can check what the app does."
+      },
+      {
+        "q": "Which systems does it run on?",
+        "chip": "Windows 10 &amp; 11",
+        "a": "Windows 10 and 11, from this website or the Microsoft Store. There’s also an experimental version for macOS 12 and newer on GitHub, but it’s less tested."
+      }
+    ]
+  },
+  "close": {
+    "title": "What did you work on last Tuesday?",
+    "sub": "Next week, you’ll know.",
+    "micro": "Free · Version"
+  },
+  "notFound": {
+    "title": "Page not found – Missing Hours",
+    "h1": "This hour is missing too.",
+    "lead": "The page you were looking for doesn’t exist.",
+    "back": "Back to the start page"
+  },
+  "legal": {
+    "imprintTitle": "Imprint – Missing Hours",
+    "privacyTitle": "Privacy – Missing Hours"
+  }
+}

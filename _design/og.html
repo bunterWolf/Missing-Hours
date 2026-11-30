@@ -1,7 +1,9 @@
 <!doctype html>
 <!-- Source of assets/og.png (1200x630), the image shown when a link to the site is shared. Render it with:
      "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --disable-gpu --hide-scrollbars
-       --window-size=1200,630 --screenshot="<abs>\assets\og.png" "file:///<abs>/_design/og.html" -->
+       --window-size=1200,630 --screenshot="<abs>\assets\og.png" "file:///<abs>/_design/og.html"
+     German: --screenshot="<abs>\assets\og-de.png" "file:///<abs>/_design/og.html?lang=de" (texts in the script below).
+     Use a separate --user-data-dir and Start-Process -Wait, else Edge hands off to a running Edge and writes nothing. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -27,19 +29,24 @@
 <div class="og">
   <div>
     <div class="brand"><img src="../assets/logo-light.svg" alt="">Missing Hours</div>
-    <p class="eyebrow">Automatic time tracking for Windows</p>
-    <h1>Find your missing hours.</h1>
-    <p class="sub">Your day, written down app by app, so your timesheet adds up. Free, no account, stays on your PC.</p>
+    <p class="eyebrow" data-t="eyebrow">Automatic time tracking for Windows</p>
+    <h1 data-t="h1">Find your missing hours.</h1>
+    <p class="sub" data-t="sub">Your day, written down app by app, so your timesheet adds up. Free, no account, stays on your PC.</p>
   </div>
   <div class="app" aria-hidden="true">
-    <div class="bar"><span>Thu, 19 Nov</span><span>5h 55m tracked</span></div>
+    <div class="bar"><span data-t="day">Thu, 19 Nov</span><span data-t="tracked">5h 55m tracked</span></div>
     <div class="ev blue" style="height:30px">Inbox – Hayes Consulting<b>20m</b></div>
     <div class="ev orange" style="height:44px">Client portal – Baker Ltd<b>40m</b></div>
     <div class="ev blue" style="height:96px">Process map Baker Ltd<b>1h 50m</b></div>
-    <div class="ev idle" style="height:40px">Inactive<b>40m</b></div>
+    <div class="ev idle" style="height:40px"><span data-t="inactive">Inactive</span><b>40m</b></div>
     <div class="ev rose" style="height:100px">Kickoff Baker Ltd.pptx<b>1h 55m</b></div>
     <div class="ev green" style="height:34px">Hours by client.xlsx<b>30m</b></div>
   </div>
 </div>
+<script>
+  // German version: og.html?lang=de (assets/og-de.png)
+  var T = { de: {"eyebrow":"Automatische Zeiterfassung für Windows","h1":"Finde deine verlorenen Stunden.","sub":"Dein Tag, App für App aufgeschrieben, damit dein Stundenzettel aufgeht. Kostenlos, ohne Konto, bleibt auf deinem PC.","day":"Do., 19. Nov.","tracked":"5h 55m erfasst","inactive":"Inaktiv"} }[new URLSearchParams(location.search).get('lang')];
+  if (T) { document.documentElement.lang = 'de'; document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = T[el.getAttribute('data-t')]; }); }
+</script>
 </body>
 </html>

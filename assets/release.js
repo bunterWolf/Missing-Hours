@@ -1,6 +1,6 @@
 /*
  * Keeps the download buttons on the newest stable release.
- * The HTML already links to a fixed installer (see _design/fixes.mjs), so the page works without this.
+ * The HTML already links to a fixed installer (FALLBACK_VERSION in _design/build.mjs), so the page works without this.
  * Here the browser asks GitHub for the latest release (betas are pre-releases and are skipped) and,
  * if it finds the Windows installer, points every [data-download] link at it and updates [data-version].
  */

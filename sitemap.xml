@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://missing-hours.app/</loc></url>
-<url><loc>https://missing-hours.app/privacy/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<url><loc>https://missing-hours.app/</loc><xhtml:link rel="alternate" hreflang="en" href="https://missing-hours.app/"/><xhtml:link rel="alternate" hreflang="de" href="https://missing-hours.app/de/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://missing-hours.app/"/></url>
+<url><loc>https://missing-hours.app/de/</loc><xhtml:link rel="alternate" hreflang="en" href="https://missing-hours.app/"/><xhtml:link rel="alternate" hreflang="de" href="https://missing-hours.app/de/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://missing-hours.app/"/></url>
+<url><loc>https://missing-hours.app/privacy/</loc><xhtml:link rel="alternate" hreflang="en" href="https://missing-hours.app/privacy/"/><xhtml:link rel="alternate" hreflang="de" href="https://missing-hours.app/de/privacy/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://missing-hours.app/privacy/"/></url>
+<url><loc>https://missing-hours.app/de/privacy/</loc><xhtml:link rel="alternate" hreflang="en" href="https://missing-hours.app/privacy/"/><xhtml:link rel="alternate" hreflang="de" href="https://missing-hours.app/de/privacy/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://missing-hours.app/privacy/"/></url>
 </urlset>
