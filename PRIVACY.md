@@ -13,7 +13,10 @@ bist, damit du deine Arbeitszeit nachvollziehen kannst.
 - Name und Fenstertitel des aktiven Programms sowie der Pfad zu seiner Programmdatei (für das Programmsymbol)
 - ob du gerade aktiv bist oder nicht, abgeleitet aus der Leerlaufzeit des Systems (wie lange es keine
   Tastatur- oder Mauseingabe gab). Was du tippst oder anklickst, wird nicht erfasst.
-- deine Einstellungen in der App
+- deine Einstellungen in der App, darunter ob du die Einführung beim ersten Start abgeschlossen hast
+
+**Bildschirmaufnahme auf dem Mac**
+macOS zeigt Fenstertitel anderer Programme nur Apps mit der Freigabe „Bildschirmaufnahme“ (ab macOS 15 „Bildschirm- & Systemaudioaufnahme“). Missing Hours fragt sie an, damit die Fenstertitel lesbar sind. Dabei wird kein Bild vom Bildschirm aufgenommen oder gespeichert. Ohne die Freigabe zeichnet Missing Hours auf dem Mac keine Fenster und keine Fenstertitel auf. Bei einer neuen Installation wird erst aufgezeichnet, nachdem du die Einführung abgeschlossen hast.
 
 **Wo die Daten bleiben**
 Alle Daten werden ausschließlich lokal auf deinem Computer gespeichert. Missing Hours überträgt keine
@@ -27,10 +30,20 @@ wie OneDrive oder Dropbox), liegen die Daten weiterhin dort. Für diesen Dienst 
 Missing Hours löscht aufgezeichnete Tage automatisch nach 30 Tagen. Wenn du die Microsoft-Store-Version
 deinstallierst, kann Windows ihre Daten im Standard-Speicherort mit entfernen.
 
-**Updates**
-Die Microsoft-Store-Version wird über den Microsoft Store aktualisiert, es gelten die Datenschutzbestimmungen
-von Microsoft. Die Version von GitHub fragt bei GitHub nach neuen Versionen. Dabei werden nur die üblichen
-technischen Verbindungsdaten (zum Beispiel deine IP-Adresse) an GitHub übertragen, keine aufgezeichneten Daten.
+**Internetverbindungen: nur für Updates**
+Missing Hours geht nur online, um Updates zu bekommen:
+- Die Version von GitHub fragt beim Start und danach alle vier Stunden bei GitHub nach einer neuen Version und
+  lädt sie von dort herunter.
+- Die Microsoft-Store-Version sucht selbst nicht nach Updates. Sie wird über den Microsoft Store aktualisiert,
+  es gelten die Datenschutzbestimmungen von Microsoft.
+
+Dabei werden nur die üblichen technischen Verbindungsdaten (zum Beispiel deine IP-Adresse) übertragen, keine
+aufgezeichneten Daten. Sonst baut die App keine Verbindungen auf: Schriftart und Programmsymbole kommen von
+deinem Computer.
+
+Versionen bis 1.2.0 haben beim Start zusätzlich die Schriftart Inter von Google Fonts geladen. Dabei wurden
+deine IP-Adresse und die üblichen Browserdaten an Google übertragen, keine aufgezeichneten Daten. Neuere
+Versionen bringen die Schriftart selbst mit.
 
 **Website**
 Ein Klick auf www.missing-hours.app in den Einstellungen öffnet die Website in deinem Browser. Die App überträgt
@@ -50,7 +63,10 @@ keep track of your working time.
 - name and window title of the active program, and the path to its executable (for the program icon)
 - whether you are active, derived from the system idle time (how long there was no keyboard or mouse
   input). What you type or click is not recorded.
-- your settings in the app
+- your settings in the app, including whether you completed the introduction on first start
+
+**Screen recording on the Mac**
+macOS only shows window titles of other programs to apps that have the "Screen Recording" permission ("Screen & System Audio Recording" since macOS 15). Missing Hours asks for it so window titles are readable. No image of the screen is captured or stored. Without the permission, Missing Hours records no windows and no window titles on the Mac. On a new installation, recording only starts after you have completed the introduction.
 
 **Where the data stays**
 All data is stored only on your computer. Missing Hours does not send any recorded data to any server, neither
@@ -63,10 +79,18 @@ Dropbox), the data stays there, and that service's terms apply.
 Missing Hours deletes recorded days automatically after 30 days. When you uninstall the Microsoft Store version,
 Windows may also remove its data in the default storage location.
 
-**Updates**
-The Microsoft Store version is updated through the Microsoft Store, under Microsoft's privacy terms. The
-version from GitHub asks GitHub for new versions. Only the usual technical connection data (such as your IP
-address) is sent to GitHub, no recorded data.
+**Internet connections: only for updates**
+Missing Hours goes online only to get updates:
+- The version from GitHub asks GitHub for a new version at start and every four hours after that, and downloads
+  it from there.
+- The Microsoft Store version does not look for updates itself. It is updated through the Microsoft Store,
+  under Microsoft's privacy terms.
+
+Only the usual technical connection data (such as your IP address) is sent, no recorded data. Apart from that,
+the app makes no connections: the font and the program icons come from your computer.
+
+Versions up to 1.2.0 also loaded the font Inter from Google Fonts at start. This sent your IP address and the
+usual browser data to Google, no recorded data. Newer versions include the font.
 
 **Website**
 Clicking www.missing-hours.app in the settings opens the website in your browser. The app sends no data with it.

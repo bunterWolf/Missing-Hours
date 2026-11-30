@@ -1,13 +1,15 @@
 // Figma: Title bar 2061:4850 (settings caption button 84822:1653)
 // Frameless-window title bar: settings button plus Windows caption buttons (minimize, close),
-// or macOS traffic lights with the settings button on the right.
+// or macOS traffic lights with the settings button on the right. The onboarding shows it without the
+// settings button and with the green light off, and passes the platform (its preview renders the Mac
+// title bar on Windows).
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ipcRenderer } from 'electron';
 import Icon from '../ui/Icon';
 import './WindowTitleBar.css';
 
-const isMac = typeof process !== 'undefined' && process.platform === 'darwin';
+const currentPlatform = typeof process !== 'undefined' ? process.platform : undefined;
 
 // Segoe Fluent Icons code points
 const GLYPH_MINIMIZE = '';
@@ -18,10 +20,17 @@ const maximize = () => ipcRenderer.invoke('window-maximize'); // macOS only (tra
 const close = () => ipcRenderer.invoke('window-close');
 
 // isSettingsOpen: the settings view is shown; the button then leads back to the day view.
-export default function WindowTitleBar({ isSettingsOpen = false, onToggleSettings }) {
+export default function WindowTitleBar({
+  isSettingsOpen = false,
+  onToggleSettings,
+  showSettings = true,
+  canMaximize = true,
+  platform = currentPlatform,
+}) {
   const { t } = useTranslation();
+  const isMac = platform === 'darwin';
   const title = <span className="wm-titlebar-title text-m-primary">{t('appTitle')}</span>;
-  const settingsButton = (
+  const settingsButton = showSettings && (
     <button
       type="button"
       className="wm-titlebar-button wm-titlebar-button-settings"
@@ -49,7 +58,7 @@ export default function WindowTitleBar({ isSettingsOpen = false, onToggleSetting
               <line x1="1.5" y1="4" x2="6.5" y2="4" stroke="#5a3a00" strokeWidth="1.2" strokeLinecap="round" />
             </svg>
           </button>
-          <button type="button" className="wm-titlebar-light wm-titlebar-light-max" onClick={maximize} aria-label={t('maximize')} title={t('maximize')}>
+          <button type="button" className="wm-titlebar-light wm-titlebar-light-max" onClick={maximize} disabled={!canMaximize} aria-label={t('maximize')} title={t('maximize')}>
             <svg className="wm-titlebar-light-icon" viewBox="0 0 8 8" fill="none" aria-hidden="true">
               <polyline points="1.5,5.5 1.5,1.5 5.5,1.5" stroke="#1a3a00" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
               <polyline points="6.5,2.5 6.5,6.5 2.5,6.5" stroke="#1a3a00" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />

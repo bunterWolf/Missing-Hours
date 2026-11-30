@@ -3,6 +3,7 @@ import { BrowserWindow } from 'electron';
 import ActivityStore, { HeartbeatData } from './ActivityStore'; // Assuming HeartbeatData is exported from ActivityStore
 import ActiveWindowWatcher from '../watchers/ActiveWindowWatcher';
 import InactivityWatcher from '../watchers/InactivityWatcher';
+import type { ScreenPermissionMonitor } from './ScreenPermissionMonitor';
 // import TeamsMeetingsWatcher from '../watchers/TeamsMeetingsWatcher'; // If re-enabled later
 
 // Define a common interface for watchers (adjust methods/properties as needed)
@@ -16,6 +17,8 @@ interface Watcher {
 interface HeartbeatManagerOptions {
   activityStore: ActivityStore;
   mainWindow: BrowserWindow;
+  /** Only set on macOS: drops heartbeats while the screen recording permission is gone. */
+  screenPermissionMonitor?: ScreenPermissionMonitor;
 }
 
 /**
@@ -25,6 +28,7 @@ class HeartbeatManager {
   // ---- CLASS PROPERTY DECLARATIONS ----
   private activityStore: ActivityStore;
   private mainWindow: BrowserWindow;
+  private screenPermissionMonitor?: ScreenPermissionMonitor;
   private heartbeatInterval: NodeJS.Timeout | null = null;
   private isRunning: boolean = false;
   private isInitialized: boolean = false;
@@ -48,6 +52,7 @@ class HeartbeatManager {
     }
     this.activityStore = options.activityStore;
     this.mainWindow = options.mainWindow;
+    this.screenPermissionMonitor = options.screenPermissionMonitor;
 
     // Initialize watcher instances
     this.activeWindowWatcher = new ActiveWindowWatcher();
@@ -215,6 +220,15 @@ class HeartbeatManager {
       if (Object.keys(heartbeatData).length === 0) {
           console.warn("Skipping heartbeat generation: No data collected from watchers.");
           return;
+      }
+
+      // macOS: once the screen recording permission is gone, the poll keeps running
+      // but its result is dropped (spec 5.5). Manual pause is untouched: no heartbeat, no report.
+      if (
+        this.screenPermissionMonitor &&
+        this.screenPermissionMonitor.report(this.activeWindowWatcher.getLastStatus()) === 'discard'
+      ) {
+        return;
       }
 
       // Log the collected data with pretty-printing (indentation)

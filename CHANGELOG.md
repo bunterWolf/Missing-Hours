@@ -2,6 +2,51 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.3.1](https://github.com/bunterWolf/Missing-Hours/compare/v1.3.1-beta.0...v1.3.1) (2026-11-30)
+
+### [1.3.1-beta.0](https://github.com/bunterWolf/Missing-Hours/compare/v1.3.0...v1.3.1-beta.0) (2026-11-30)
+
+
+### Bug Fixes
+
+* sign the Mac download ZIPs ad hoc so they start on Apple silicon ([8f3c38f](https://github.com/bunterWolf/Missing-Hours/commit/8f3c38f8dcc7f78110aa1d8456b3865966bc9817))
+
+## [1.3.0](https://github.com/bunterWolf/Missing-Hours/compare/v1.2.0...v1.3.0) (2026-11-30)
+
+
+### Features
+
+* Mac App Store variant without own updates, login items on macOS, no Google Fonts ([ae50a3c](https://github.com/bunterWolf/Missing-Hours/commit/ae50a3c7bf2b0185aaef3955f8d2b1aec45c2692))
+* onboarding screens in all 12 languages ([49688b8](https://github.com/bunterWolf/Missing-Hours/commit/49688b86f3fdef958a19fce2215672f6620543ff))
+* start recording only after the onboarding, screen permission flow in the main process ([2301128](https://github.com/bunterWolf/Missing-Hours/commit/2301128c3f23891adf13531d5e29e8bc693dc448))
+* stop recording when macOS takes the screen permission away ([a4358f3](https://github.com/bunterWolf/Missing-Hours/commit/a4358f380e4edeea50b81e0d130f1c204bc9fc65))
+* store the onboarding state and decide who sees it ([4811cdc](https://github.com/bunterWolf/Missing-Hours/commit/4811cdc5c0aab4b8201e971f287b3086e79846aa))
+
+
+### Bug Fixes
+
+* load active-win's macOS part directly and skip the Accessibility check ([dde4472](https://github.com/bunterWolf/Missing-Hours/commit/dde447213866c4dcc69a9fc64dc54e8d0b5e21a3))
+* load Inter only from the app, no Google Fonts request at start ([315dffe](https://github.com/bunterWolf/Missing-Hours/commit/315dffe1a893df0ad8bdad39c7db8729b29434bb))
+* onboarding start writes once and only on change, empty activity file is no data, M2 poll needs a change, window bounds restored, init failure leaves onboarding size ([9d52363](https://github.com/bunterWolf/Missing-Hours/commit/9d5236363aca8bde6da6511141f1b66bce7f4a54))
+* one SettingsManager for the onboarding, start-tracking reports a failed start, full screen before the fixed size ([44d9dc7](https://github.com/bunterWolf/Missing-Hours/commit/44d9dc7a3f7211b7e083f19313839fef83599ee9))
+* sign the deepest Mach-O files first in the ad-hoc signature (unsigned x64 Electron) ([5e95042](https://github.com/bunterWolf/Missing-Hours/commit/5e950422021b20ca501e1c519f865ded69c1fa3b))
+* title bar while the onboarding state loads, dark --guide contrast, named CSS constants in the onboarding ([5a95887](https://github.com/bunterWolf/Missing-Hours/commit/5a958870da98d0bf2d3da2b21940a9ea377483d4))
+
+
+### Tests
+
+* screenshots and layout check for the onboarding ([997f920](https://github.com/bunterWolf/Missing-Hours/commit/997f920ac68111dd664ef97a0b17f4aa619d5f2a))
+
+
+### Documentation
+
+* analyse the App Sandbox for a Mac App Store version ([cc6fc06](https://github.com/bunterWolf/Missing-Hours/commit/cc6fc06d404ff95ca5c858efdc79f908c62660e7))
+* design for the Mac App Store version and the onboarding ([58bd441](https://github.com/bunterWolf/Missing-Hours/commit/58bd441168911af4919b8de39702997e5e8557a6))
+* implementation plan for the Mac App Store version and the onboarding ([c11309e](https://github.com/bunterWolf/Missing-Hours/commit/c11309e6dfabaad648fa47164f1a4260a48d252b))
+* Mac App Store variant, onboarding and screen permission ([74db8b7](https://github.com/bunterWolf/Missing-Hours/commit/74db8b7046823880552cd8723bb73f3c2a021546))
+* Mac test guide checks, PRIVACY wording, entitlement and login item notes ([1f7fad1](https://github.com/bunterWolf/Missing-Hours/commit/1f7fad1e7002f7a7e11a70b21dd5d77550e63b32))
+* record the Mac sandbox probe results ([d72d54e](https://github.com/bunterWolf/Missing-Hours/commit/d72d54e6dd1806e50e686f38c2c602b4d15d6548))
+
 ## [1.2.0](https://github.com/bunterWolf/Missing-Hours/compare/v1.2.0-beta.1...v1.2.0) (2026-11-25)
 
 

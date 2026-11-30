@@ -1,0 +1,132 @@
+name: Mac test builds
+
+# Test builds of both Mac variants for testers on real Macs (docs/MAC-TEST-ANLEITUNG.md, spec 5.3):
+# "Normal" (like the download, no sandbox, real bundle ID) and "Sandbox-Test" (Mac App Store build of
+# Electron with App Sandbox, bundle ID com.electron.workmory.sandboxtest), each for arm64 and x64.
+# No Apple account yet: electron-builder does not sign (identity: null), scripts/mac-adhoc-sign.mjs signs
+# ad hoc. Both arm64 builds run once with --smoke-test on the runner. Never publishes anything.
+on:
+  push:
+    branches:
+      - 'feat/mac-app-store'
+  workflow_dispatch:
+
+jobs:
+  mac-test-build:
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false' # never pick up a certificate from the runner's keychain
+      OUT: release/mac-test/out
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Tests, TypeScript and webpack, as in release.yml
+      - name: Build application
+        run: npm run build
+
+      # electron-builder downloads Electron from GitHub while packaging, which fails now and then with a 504
+      - name: Package both variants (arm64, x64)
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            npm run dist:mac-test && exit 0
+            echo "Packaging attempt $attempt failed"
+            sleep 30
+          done
+          exit 1
+
+      - name: Sign ad hoc, check the active-win helper, zip
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$OUT/smoke"
+          for variant in normal sandbox; do
+            for arch in arm64 x64; do
+              if [ "$variant" = sandbox ]; then name="Missing Hours Sandbox-Test"; dir=mas; zip=Missing-Hours-Sandbox-Test
+              else name="Missing Hours"; dir=mac; zip=Missing-Hours-Normal; fi
+              [ "$arch" = arm64 ] && dir="$dir-arm64"
+              app="release/mac-test/$variant/$dir/$name.app"
+              echo "::group::$variant $arch: $app"
+              if [ "$variant" = sandbox ]; then
+                node scripts/mac-adhoc-sign.mjs "$app" \
+                  --entitlements resources/entitlements.mas.plist \
+                  --child-entitlements resources/entitlements.mas.inherit.plist
+              else
+                node scripts/mac-adhoc-sign.mjs "$app"
+              fi
+              helper="$app/Contents/Resources/app.asar.unpacked/node_modules/active-win/main"
+              test -f "$helper" || { echo "::error::$variant $arch: $helper is missing"; exit 1; }
+              file "$helper"
+              plutil -extract CFBundleIdentifier raw -o - "$app/Contents/Info.plist"
+              ditto -c -k --sequesterRsrc --keepParent "$app" "$OUT/$zip-$arch.zip"
+              echo "::endgroup::"
+            done
+          done
+          ls -la "$OUT"
+
+      # Like the probe: a program with a window in front, then each arm64 build once with --smoke-test
+      # (temp userData, no window, nothing recorded). Fails when no program name comes back. The output
+      # holds no window titles, only whether one came.
+      - name: Smoke test (arm64)
+        shell: bash
+        run: |
+          set -uo pipefail
+          open -a Calculator && sleep 3 || true
+          failed=0
+          for variant in normal sandbox; do
+            if [ "$variant" = sandbox ]; then exe="release/mac-test/sandbox/mas-arm64/Missing Hours Sandbox-Test.app/Contents/MacOS/Missing Hours Sandbox-Test"; want_mas=true
+            else exe="release/mac-test/normal/mac-arm64/Missing Hours.app/Contents/MacOS/Missing Hours"; want_mas=false; fi
+            log="$OUT/smoke/$variant-arm64.log"
+            json="$OUT/smoke/$variant-arm64.json"
+            echo "::group::$variant"
+            "$exe" --smoke-test > "$log" 2>&1 &
+            pid=$!
+            for i in $(seq 1 90); do kill -0 $pid 2>/dev/null || break; sleep 1; done
+            if kill -0 $pid 2>/dev/null; then echo "still running after 90 s, killing"; kill $pid; fi
+            wait $pid; echo "exit code $?"
+            cat "$log"
+            echo "::endgroup::"
+            sed -n '/^===SMOKE-TEST-BEGIN===$/,/^===SMOKE-TEST-END===$/p' "$log" | sed '1d;$d' > "$json"
+            echo "$variant:"; cat "$json"
+            node -e '
+              const fs = require("fs");
+              const [file, variant, wantMas] = process.argv.slice(1);
+              let r;
+              try { r = JSON.parse(fs.readFileSync(file, "utf8")); } catch { console.log(`::error::${variant}: no smoke test report`); process.exit(1); }
+              const errors = [];
+              if (!r.app) errors.push(`no program name (status ${r.status}, screen access ${r.screenAccess})`);
+              if (r.mas !== (wantMas === "true")) errors.push(`mas is ${r.mas}, expected ${wantMas}`);
+              for (const e of errors) console.log(`::error::${variant}: ${e}`);
+              process.exit(errors.length ? 1 : 0);
+            ' "$json" "$variant" "$want_mas" || failed=1
+          done
+          ls -la ~/Library/Containers | grep -i workmory || true
+          exit $failed
+
+      - name: Crash reports
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p "$OUT/smoke"
+          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "missing hours" && cp ~/Library/Logs/DiagnosticReports/Missing\ Hours* "$OUT/smoke/" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-test-build
+          path: |
+            release/mac-test/out/*.zip
+            release/mac-test/out/smoke/*.json
+            release/mac-test/out/smoke/*.log
+            release/mac-test/out/smoke/*.ips

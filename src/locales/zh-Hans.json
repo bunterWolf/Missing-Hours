@@ -53,5 +53,58 @@
     "time": "{{time, time}}",
     "durationHoursMinutes": "{{hours}}小时{{minutes}}分",
     "durationMinutes": "{{minutes}}分钟"
+  },
+  "onboarding": {
+    "pageOf": "第 {{current}} 页，共 {{total}} 页",
+    "next": "下一步",
+    "startTracking": "开始记录",
+    "o1": {
+      "title": "很高兴你来试用 Missing Hours",
+      "text": "这个应用会自动记住你在做什么。到了晚上，你就能看到时间都花在了哪里。",
+      "imageLabel": "Missing Hours 时间线片段",
+      "sampleDocument": "方案_Miller & Co",
+      "sampleSheet": "Q4工时"
+    },
+    "o2": {
+      "title": "记录什么，绝不记录什么",
+      "text": "当前位于前台的应用及其窗口标题。通常是文档名称、邮件主题或网页。",
+      "sampleWindowTitle": "方案_Miller & Co.docx – Word",
+      "imageLabel": "标题“{{title}}”被突出显示的窗口",
+      "never": "绝不记录：键盘输入、屏幕截图、文件内容。"
+    },
+    "o3": {
+      "title": "只留在这台电脑上",
+      "text": "你的数据绝不会离开这台电脑。无需账户。记录会在 30 天后自动删除。",
+      "imageLabel": "带锁的笔记本电脑",
+      "openSource": "Missing Hours 是开源软件 · <github>GitHub</github>"
+    },
+    "m1": {
+      "title": "还需要你的授权",
+      "text": "Missing Hours 需要 macOS 的“屏幕录制”权限才能读取窗口标题。不会录制任何内容。",
+      "button": "授权"
+    },
+    "m2": {
+      "title": "开启 Missing Hours",
+      "text": "“系统设置”已打开。打开开关后，macOS 会要求输入密码或使用触控 ID。",
+      "listScreenAndAudio": "录屏与系统录音",
+      "listScreen": "屏幕录制",
+      "imageLabel": "macOS 列表示意图：Missing Hours 的开关被打开",
+      "help": "不起作用？<reopen>重新打开页面</reopen>或<add>将应用添加到列表</add>"
+    },
+    "m3": {
+      "title": "快速重启",
+      "quitReopen": "退出并重新打开",
+      "later": "稍后",
+      "text": "macOS 现在会显示这个窗口。点按“{{button}}”就可以开始了。",
+      "dialogText": "“Missing Hours”退出后才能访问屏幕。",
+      "imageLabel": "macOS 对话框示意图，“{{button}}”按钮被突出显示",
+      "help": "没有看到窗口？<relaunch>手动重启</relaunch>"
+    },
+    "m1b": {
+      "title": "需要你再次授权",
+      "text": "macOS 会定期确认 Missing Hours 是否可以继续读取窗口标题。在你更新授权之前，不会记录任何内容。",
+      "kept": "你之前的记录会保留。",
+      "button": "更新授权"
+    }
   }
 }

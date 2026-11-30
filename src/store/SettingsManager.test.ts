@@ -42,7 +42,7 @@ describe('SettingsManager themeMode', () => {
     writeSettings({ allowPrerelease: true, autoLaunchEnabled: true, activityStoreDirPath: null });
     new SettingsManager().setThemeMode('dark');
     const saved = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
-    expect(saved).toEqual({ activityStoreDirPath: null, allowPrerelease: true, autoLaunchEnabled: true, themeMode: 'dark' });
+    expect(saved).toEqual({ activityStoreDirPath: null, allowPrerelease: true, autoLaunchEnabled: true, themeMode: 'dark', onboardingIntroDone: false, onboardingCompleted: false });
     expect(new SettingsManager().getThemeMode()).toBe('dark');
   });
 });
@@ -73,5 +73,43 @@ describe('SettingsManager activity store location', () => {
     new SettingsManager().setThemeMode('light');
     expect(JSON.parse(fs.readFileSync(settingsFile, 'utf8')).activityStoreDirPath).toBe(customDir);
     expect(new SettingsManager().getActivityStoreFilePath()).toBe(path.join(customDir, fileName));
+  });
+});
+
+describe('SettingsManager onboarding state', () => {
+  afterEach(() => {
+    try { fs.unlinkSync(settingsFile); } catch (e) { /* not created */ }
+  });
+
+  test('both flags default to false', () => {
+    const settings = new SettingsManager();
+    expect(settings.getOnboardingIntroDone()).toBe(false);
+    expect(settings.getOnboardingCompleted()).toBe(false);
+  });
+
+  test('values survive saving and loading', () => {
+    const settings = new SettingsManager();
+    settings.setOnboardingIntroDone(true);
+    settings.setOnboardingCompleted(true);
+    const loaded = new SettingsManager();
+    expect(loaded.getOnboardingIntroDone()).toBe(true);
+    expect(loaded.getOnboardingCompleted()).toBe(true);
+    expect(loaded.hasOnboardingFields()).toBe(true);
+  });
+
+  test('ignores values that are not booleans', () => {
+    writeSettings({ onboardingIntroDone: 'yes', onboardingCompleted: 1 });
+    const settings = new SettingsManager();
+    expect(settings.getOnboardingIntroDone()).toBe(false);
+    expect(settings.getOnboardingCompleted()).toBe(false);
+    expect(settings.hasOnboardingFields()).toBe(false);
+  });
+
+  test('knows whether a settings file existed', () => {
+    expect(new SettingsManager().hadSettingsFile()).toBe(false);
+    writeSettings({ themeMode: 'dark' });
+    const settings = new SettingsManager();
+    expect(settings.hadSettingsFile()).toBe(true);
+    expect(settings.hasOnboardingFields()).toBe(false);
   });
 });

@@ -17,14 +17,33 @@ import ActivityStore from '../store/ActivityStore';
 import HeartbeatManager from '../store/HeartbeatManager';
 import { SettingsManager, ThemeMode, THEME_MODES } from '../store/SettingsManager';
 import { deriveIconColor, ExeIcon, readExeIcon } from './appIcon';
+import { buildVariant } from './variant';
+import { hasRecordedDays } from '../store/ActivityFileProbe';
+import { AutoLauncher, createAutoLauncher } from './autoLaunch';
 import { LEGACY_USER_DATA_DIR_NAME, migrateLegacyUserData } from '../store/UserDataMigration';
+import { mayRecord, OnboardingScreen } from '../store/Onboarding';
+import { ScreenPermissionMonitor } from '../store/ScreenPermissionMonitor';
+import { applyOnboardingAtStartup, OnboardingController, parseOnboardingPreview, registerOnboardingIpc } from './onboardingIpc';
+import { getScreenAccess, openScreenRecordingSettings, relaunchApp, requestScreenAccess } from './screenPermission';
+import { setOnboardingWindowMode, windowSizeOptions } from './windowMode';
+import ActiveWindowWatcher from '../watchers/ActiveWindowWatcher';
+import { createSmokeTestUserDataDir, formatSmokeTestReport, isSmokeTest, runSmokeTest } from './smokeTest';
 
-// Auto-Launcher-Instanz
-let autoLauncher: AutoLaunch;
+// Self-test of a packaged build (CI only, see smokeTest.ts). First of all a temp userData folder, so nothing
+// below (legacy migration, instance lock, settings, data) ever reads or writes the real data folder.
+const smokeTest = isSmokeTest(process.argv);
+if (smokeTest) app.setPath('userData', createSmokeTestUserDataDir());
 
-// Microsoft Store build (MSIX): the Store delivers updates, and autostart is the package's
-// startup task (see resources/appx-extensions.xml), managed in Windows' startup apps settings.
-const isWindowsStore = process.windowsStore === true;
+// Build variant: Microsoft Store (MSIX) and Mac App Store builds get updates from their Store; autostart is
+// the MSIX startup task (see resources/appx-extensions.xml) or, on macOS, the login items.
+const variant = buildVariant(process);
+let autoLauncher: AutoLauncher | null = null;
+const newAutoLauncher = (): AutoLauncher =>
+  createAutoLauncher(variant, {
+    setLoginItemSettings: (settings) => app.setLoginItemSettings(settings),
+    AutoLaunch,
+    exePath: app.getPath('exe'),
+  });
 
 // Initialize @electron/remote
 remoteMain.initialize();
@@ -34,44 +53,7 @@ remoteMain.initialize();
 let mainWindow: BrowserWindow | null = null;
 let activityStore: ActivityStore | null = null;
 let heartbeatManager: HeartbeatManager | null = null;
-
-// Initialisiere AutoLaunch und gleiche es mit den gespeicherten Einstellungen ab
-async function initAutoLaunch(): Promise<void> {
-  try {
-    // Earlier versions registered the autostart entry as 'Chronflow'; after the rename it points to an exe
-    // that no longer exists. Remove it; the entry below takes its place if autostart is switched on.
-    try {
-      const legacyAutoLauncher = new AutoLaunch({ name: 'Chronflow', path: app.getPath('exe') });
-      if (await legacyAutoLauncher.isEnabled()) await legacyAutoLauncher.disable();
-    } catch (error) {
-      console.error('Could not remove the old Chronflow autostart entry:', error);
-    }
-
-    autoLauncher = new AutoLaunch({
-      name: 'Missing Hours',
-      path: app.getPath('exe'),
-    });
-
-    // Synchronisiere mit den gespeicherten Einstellungen
-    if (activityStore) {
-      const settingsManager = activityStore.getSettingsManager();
-      const shouldAutoLaunch = settingsManager.getAutoLaunchEnabled();
-      
-      const isEnabled = await autoLauncher.isEnabled();
-      
-      // Nur ändern, wenn nötig
-      if (shouldAutoLaunch && !isEnabled) {
-        await autoLauncher.enable();
-        console.log('Auto-Start aktiviert');
-      } else if (!shouldAutoLaunch && isEnabled) {
-        await autoLauncher.disable();
-        console.log('Auto-Start deaktiviert');
-      }
-    }
-  } catch (error) {
-    console.error('Fehler bei der Initialisierung von AutoLaunch:', error);
-  }
-}
+let onboarding: OnboardingController | null = null;
 
 // ---- App icon resolution (real OS icons for timeline events) ----
 // color is null if the icon has no brand color; the renderer then uses the default event color.
@@ -118,7 +100,7 @@ const mockDataFile = useMockData
 // Not with mock data: such a run must not take a snapshot of the real data, because the migration runs
 // only once and a later real start would then miss what the old version tracked in the meantime.
 const legacyUserDataDir = path.join(app.getPath('appData'), LEGACY_USER_DATA_DIR_NAME);
-if (!useMockData) {
+if (!useMockData && !smokeTest) {
   try {
     const migrated = migrateLegacyUserData(legacyUserDataDir, app.getPath('userData'));
     if (migrated.length > 0) console.log(`Copied ${migrated.join(', ')} from ${legacyUserDataDir}`);
@@ -128,8 +110,8 @@ if (!useMockData) {
   }
 }
 
-// Prüfe, ob bereits eine Instanz läuft
-const gotTheLock = app.requestSingleInstanceLock();
+// Prüfe, ob bereits eine Instanz läuft (der Selbsttest nimmt die Sperre nicht: er öffnet kein Fenster)
+const gotTheLock = smokeTest || app.requestSingleInstanceLock();
 
 if (!gotTheLock) {
   console.log('Eine andere Instanz der App läuft bereits. Beende diese Instanz.');
@@ -165,6 +147,8 @@ if (useMockData) {
 }
 // Mock data mode tracks nothing; the tracking button only switches this flag, so its states can be seen.
 let mockTracking = true;
+// With --mock-data every run is a preview: --onboarding=<screen> shows that screen, nothing is saved.
+const onboardingPreview = parseOnboardingPreview(process.argv, useMockData, process.platform);
 
 // Window background = Surface 2 of the active theme. Mirrors --surface-2 in
 // src/styles/tokens.css (light #ffffff / dark #0a0a0a); keep both in sync.
@@ -178,21 +162,12 @@ nativeTheme.on('updated', () => {
   mainWindow?.setBackgroundColor(getWindowBackground());
 });
 
-// Content area. The Figma frame is 387 x 499; the window starts 50px wider and higher so longer
-// translations (and the date next to the tracking button) fit. Smallest content area is 387 x 360.
-const WINDOW_WIDTH = 437;
-const WINDOW_HEIGHT = 549;
-const WINDOW_MIN_WIDTH = 387; // the Figma frame, narrowest width without wrapping
-const WINDOW_MIN_HEIGHT = 360;
-
-// Create the main browser window
-function createWindow(): void { // Add return type void
+// Create the main browser window. During the onboarding it opens with its fixed size (windowMode.ts).
+function createWindow(onboardingMode: boolean): void {
+  const size = windowSizeOptions(onboardingMode);
   mainWindow = new BrowserWindow({
-    width: WINDOW_WIDTH,
-    height: WINDOW_HEIGHT,
-    useContentSize: true, // sizes below describe the content area, not the window bounds
-    minWidth: WINDOW_MIN_WIDTH,
-    minHeight: WINDOW_MIN_HEIGHT,
+    ...size,
+    useContentSize: true, // sizes describe the content area, not the window bounds
     title: 'Missing Hours' + (useMockData ? ' (Mock Data)' : ''), // product name, not translated
     // Generated by `npm run icons`; macOS ignores this and uses the bundle's icon.icns
     icon: path.join(app.getAppPath(), 'resources', process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
@@ -209,7 +184,7 @@ function createWindow(): void { // Add return type void
 
   // On Windows a frameless window can end up 1px narrower than requested even with
   // useContentSize, so set the content size explicitly (measured: 386 -> 387).
-  mainWindow.setContentSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+  mainWindow.setContentSize(size.width, size.height);
 
   // Enable @electron/remote for the created window
   if (mainWindow) {
@@ -248,8 +223,64 @@ function createWindow(): void { // Add return type void
   }
 }
 
+// Recording runs only after mayRecord said yes once in this run (spec 5.4): at launch, or on O3's
+// "Start tracking". Before that not a single heartbeat is made. Resuming a manual pause comes here too;
+// in operation only active-win's helper decides about the Mac permission (ScreenPermissionMonitor).
+let recordingAllowed = false;
+let suspendHookRegistered = false;
+
+function startRecording(): boolean {
+  if (!activityStore || !heartbeatManager) return false;
+  if (!recordingAllowed) {
+    const settings = activityStore.getSettingsManager();
+    recordingAllowed = mayRecord({
+      platform: process.platform,
+      flags: { introDone: settings.getOnboardingIntroDone(), completed: settings.getOnboardingCompleted() },
+      screenAccess: getScreenAccess(process.platform),
+      useMockData,
+    });
+  }
+  if (!recordingAllowed) {
+    console.log(useMockData ? 'Using mock data, not starting real tracking' : 'Not recording: the onboarding is not completed');
+    return false;
+  }
+
+  // Start the watcher for activity data
+  activityStore.startTracking();
+
+  // Start generating heartbeats
+  heartbeatManager.start();
+
+  // System sleep produces no heartbeats; remember it so the store can count it toward an absence
+  if (!suspendHookRegistered) {
+    powerMonitor.on('suspend', () => activityStore?.markSuspend(Date.now(), powerMonitor.getSystemIdleTime() * 1000));
+    suspendHookRegistered = true;
+  }
+
+  console.log('Activity tracking started');
+  return true;
+}
+
+// macOS took the screen recording permission away while recording (or gave it back): show M1b, or the
+// timeline again. Recording itself never stops; HeartbeatManager drops the heartbeats meanwhile.
+function onScreenPermissionChange(blocked: boolean): void {
+  if (!onboarding) return;
+  if (!blocked) {
+    onboarding.done();
+    return;
+  }
+  onboarding.show('m1b');
+  if (!mainWindow) {
+    createWindow(true); // macOS: the window was closed; the new renderer asks get-onboarding-state
+    return;
+  }
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+}
+
 // Initialize activity tracking components
-async function initializeTracking(): Promise<void> { // Add return type Promise<void>
+async function initializeTracking(startScreen: OnboardingScreen | null, settingsManager: SettingsManager): Promise<void> {
    if (!mainWindow) {
        console.error("Cannot initialize tracking: mainWindow is not available.");
        return;
@@ -260,15 +291,36 @@ async function initializeTracking(): Promise<void> { // Add return type Promise<
       // Create ActivityStore instance with mock data flag
       activityStore = new ActivityStore({
         useMockData: useMockData,
-        mockDataPath: mockDataFile
+        mockDataPath: mockDataFile,
+        settingsManager // the one that made the onboarding decision (no second copy with other values)
         // Pass storagePath if needed
       });
       console.log("ActivityStore created.");
 
+      // Right after the store, in the same tick as createWindow, so the renderer finds the channels.
+      // Writes through the one SettingsManager of the app (the store's, which made the start decision).
+      onboarding = registerOnboardingIpc({
+        ipcMain,
+        platform: process.platform,
+        systemVersion: process.getSystemVersion(),
+        preview: onboardingPreview,
+        startScreen,
+        settings: activityStore.getSettingsManager(),
+        getScreenAccess,
+        requestScreenAccess,
+        openScreenRecordingSettings,
+        relaunchApp,
+        openExternal: (target) => shell.openExternal(target),
+        startRecording,
+        setWindowMode: (on) => { if (mainWindow) setOnboardingWindowMode(mainWindow, on); },
+        send: (channel, ...args) => mainWindow?.webContents.send(channel, ...args),
+      });
+
       // Create HeartbeatManager instance with activity store and main window
       heartbeatManager = new HeartbeatManager({
         activityStore: activityStore, // activityStore is guaranteed to be non-null here
-        mainWindow: mainWindow // mainWindow is checked at the start
+        mainWindow: mainWindow, // mainWindow is checked at the start
+        screenPermissionMonitor: process.platform === 'darwin' ? new ScreenPermissionMonitor(onScreenPermissionChange) : undefined,
       });
       console.log("HeartbeatManager created.");
 
@@ -276,24 +328,16 @@ async function initializeTracking(): Promise<void> { // Add return type Promise<
       await heartbeatManager.init();
       console.log("HeartbeatManager initialized.");
 
-      // Not in the Store package: there the package's startup task applies
-      if (!isWindowsStore) await initAutoLaunch();
-
-      // Start tracking (only if not using mock data)
-      if (!useMockData && activityStore && heartbeatManager) {
-        // Start the watcher for activity data
-        activityStore.startTracking();
-
-        // Start generating heartbeats
-        heartbeatManager.start();
-
-        // System sleep produces no heartbeats; remember it so the store can count it toward an absence
-        powerMonitor.on('suspend', () => activityStore?.markSuspend(Date.now(), powerMonitor.getSystemIdleTime() * 1000));
-
-        console.log('Activity tracking initialized and started');
-      } else if (useMockData) {
-        console.log('Using mock data, not starting real tracking');
+      // Bring the system's autostart entry in line with the saved setting (the Microsoft Store package does nothing)
+      autoLauncher = newAutoLauncher();
+      try {
+        await autoLauncher.sync(activityStore.getSettingsManager().getAutoLaunchEnabled());
+      } catch (error) {
+        console.error('Fehler bei der Initialisierung von AutoLaunch:', error);
       }
+
+      // Start recording, if the onboarding allows it (never with mock data)
+      startRecording();
 
       // Run cleanup for old data
       if (activityStore) {
@@ -305,6 +349,8 @@ async function initializeTracking(): Promise<void> { // Add return type Promise<
       // Reset instances maybe?
       activityStore = null;
       heartbeatManager = null;
+      // The renderer falls back to the day view; the window must not stay at the fixed onboarding size.
+      if (startScreen !== null && mainWindow) setOnboardingWindowMode(mainWindow, false);
   }
 }
 
@@ -378,9 +424,7 @@ function registerIpcHandlers(): void { // Add return type void
 
     try {
         if (shouldTrack) {
-          activityStore.startTracking();
-          heartbeatManager.start();
-          return true;
+          return startRecording(); // nothing starts during the onboarding
         } else {
           activityStore.pauseTracking();
           heartbeatManager.stop();
@@ -415,7 +459,8 @@ function registerIpcHandlers(): void { // Add return type void
     const settingsManager = activityStore.getSettingsManager();
     return {
       allowPrerelease: settingsManager.getAllowPrerelease(),
-      isWindowsStore
+      isWindowsStore: variant.isWindowsStore,
+      isMacAppStore: variant.isMacAppStore
     };
   });
   
@@ -483,11 +528,7 @@ function registerIpcHandlers(): void { // Add return type void
       settingsManager.setAutoLaunchEnabled(enabled);
       
       // AutoLaunch aktualisieren
-      if (enabled) {
-        await autoLauncher.enable();
-      } else {
-        await autoLauncher.disable();
-      }
+      await autoLauncher.setEnabled(enabled);
       
       return { success: true };
     } catch (error) {
@@ -561,23 +602,66 @@ function initAutoUpdater() {
   });
 }
 
+// --smoke-test: one window query, the permission and the login items, printed between markers, then quit.
+// No window, no onboarding, no ActivityStore, no heartbeat.
+async function runSmokeTestAndQuit(): Promise<void> {
+  try {
+    const report = await runSmokeTest({
+      isMacAppStore: variant.isMacAppStore,
+      watcher: new ActiveWindowWatcher(),
+      getScreenAccess: () => getScreenAccess(process.platform),
+      loginItems: variant.usesLoginItems
+        ? { launcher: newAutoLauncher(), read: () => app.getLoginItemSettings() }
+        : null,
+    });
+    console.log(formatSmokeTestReport(report));
+    app.quit();
+  } catch (error) {
+    console.error('Smoke test failed:', error);
+    app.exit(1);
+  }
+}
+
 // App is ready to start
 app.whenReady().then(async () => {
   console.log("App ready.");
+  if (smokeTest) return runSmokeTestAndQuit();
+  if (!gotTheLock) return; // a second instance is quitting; it must not write settings or data
+  // The app's one SettingsManager: reads settings.json from the final userData folder (after the legacy
+  // migration above) and is handed to the ActivityStore, so the onboarding values in memory are the ones
+  // saved later, even if writing them now fails.
+  const startupSettings = new SettingsManager();
   // Apply the saved appearance before the window paints (no flash of the wrong theme).
-  // The store's own SettingsManager is created later in initializeTracking; this one only reads.
-  nativeTheme.themeSource = new SettingsManager().getThemeMode();
-  createWindow();
-  await initializeTracking();
+  nativeTheme.themeSource = startupSettings.getThemeMode();
+
+  // The onboarding decision comes first: before any code can save settings.json, before the window,
+  // the IPC channels and the first heartbeat, with the activity file checked before an ActivityStore
+  // exists. Mock data never touches the real settings: it is always a preview.
+  let startScreen: OnboardingScreen | null;
+  if (onboardingPreview) {
+    startScreen = onboardingPreview.screen;
+  } else {
+    const hadActivityData = hasRecordedDays(startupSettings.getActivityStoreFilePath());
+    startScreen = applyOnboardingAtStartup({
+      platform: process.platform,
+      settings: startupSettings,
+      hadActivityData,
+      screenAccess: getScreenAccess(process.platform),
+    }).screen;
+  }
+  console.log(`Onboarding: ${startScreen ?? 'none'}`);
+
+  createWindow(startScreen !== null);
+  await initializeTracking(startScreen, startupSettings);
   registerIpcHandlers();
-  if (!isWindowsStore) initAutoUpdater(); // the Store updates its own packages
+  if (variant.usesOwnUpdater) initAutoUpdater(); // the Stores update their own packages
 
   app.on('activate', () => { // Use arrow function
     // On macOS it's common to re-create a window in the app when the
     // dock icon is clicked and there are no other windows open.
     if (BrowserWindow.getAllWindows().length === 0) {
         console.log("App activated with no windows open, creating window.");
-        createWindow();
+        createWindow(onboarding?.screen() != null);
     }
   });
 });

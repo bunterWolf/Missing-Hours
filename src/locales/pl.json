@@ -53,5 +53,58 @@
     "time": "{{time, time}}",
     "durationHoursMinutes": "{{hours}}h {{minutes}}min",
     "durationMinutes": "{{minutes}} min"
+  },
+  "onboarding": {
+    "pageOf": "Strona {{current}} z {{total}}",
+    "next": "Dalej",
+    "startTracking": "Rozpocznij rejestrowanie",
+    "o1": {
+      "title": "Fajnie, że wypróbowujesz Missing Hours",
+      "text": "Aplikacja sama zapamiętuje, nad czym pracujesz. Wieczorem zobaczysz, gdzie podziały się twoje godziny.",
+      "imageLabel": "Fragment osi czasu Missing Hours",
+      "sampleDocument": "Oferta Miller & Co",
+      "sampleSheet": "Godziny Q4"
+    },
+    "o2": {
+      "title": "Co jest rejestrowane – a co nigdy",
+      "text": "Aplikacja na pierwszym planie i tytuł jej okna. Zwykle to nazwa dokumentu, temat wiadomości e-mail lub strona internetowa.",
+      "sampleWindowTitle": "Oferta Miller & Co.docx – Word",
+      "imageLabel": "Okno z wyróżnionym tytułem „{{title}}”",
+      "never": "Nigdy: wciskane klawisze, zrzuty ekranu, treść plików."
+    },
+    "o3": {
+      "title": "Zostaje na tym komputerze",
+      "text": "Twoje dane nigdy nie opuszczają tego komputera. Bez konta. Wpisy usuwają się same po 30 dniach.",
+      "imageLabel": "Laptop z kłódką",
+      "openSource": "Missing Hours: open source · <github>GitHub</github>"
+    },
+    "m1": {
+      "title": "Potrzebujemy jeszcze twojej zgody",
+      "text": "Aby Missing Hours mogło odczytywać tytuły okien, macOS wymaga uprawnienia „Nagrywanie ekranu”. Nic przy tym nie jest nagrywane.",
+      "button": "Udziel zgody"
+    },
+    "m2": {
+      "title": "Włącz Missing Hours",
+      "text": "Ustawienia systemowe są już otwarte. Przestaw przełącznik, a macOS poprosi o hasło lub Touch ID.",
+      "listScreenAndAudio": "Nagrywanie ekranu i dźwięku systemowego",
+      "listScreen": "Nagrywanie ekranu",
+      "imageLabel": "Szkic listy macOS: przełącznik przy Missing Hours zostaje włączony",
+      "help": "Nie działa? <reopen>Otwórz stronę ponownie</reopen> lub <add>dodaj aplikację do listy</add>"
+    },
+    "m3": {
+      "title": "Szybki restart",
+      "quitReopen": "Zakończ i otwórz ponownie",
+      "later": "Później",
+      "text": "macOS pokazuje teraz to okno. Kliknij „{{button}}” i gotowe.",
+      "dialogText": "„Missing Hours” uzyska dostęp do ekranu dopiero po zakończeniu.",
+      "imageLabel": "Szkic okna dialogowego macOS z wyróżnionym przyciskiem „{{button}}”",
+      "help": "Nie widzisz okna? <relaunch>Uruchom ponownie samodzielnie</relaunch>"
+    },
+    "m1b": {
+      "title": "Potrzebujemy ponownie twojej zgody",
+      "text": "macOS co jakiś czas pyta, czy Missing Hours może dalej odczytywać tytuły okien. Dopóki nie odnowisz zgody, nic nie jest rejestrowane.",
+      "kept": "Twoje dotychczasowe wpisy zostają zachowane.",
+      "button": "Odnów zgodę"
+    }
   }
 }

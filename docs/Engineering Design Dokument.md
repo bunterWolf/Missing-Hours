@@ -56,6 +56,8 @@ Missing Hours is an Electron-based desktop application designed to track and ana
 - Manages windows
 - Registers IPC handlers
 - Coordinates ActivityStore and WatcherManager instances
+- Decides at start whether recording may begin (onboarding state and, on macOS, the screen recording permission, see 2.6); before that no heartbeat is created
+- Knows the build variant (`variant.ts`): Microsoft Store, Mac App Store (sandbox, no own updater) or download
 - Handles graceful shutdown and cleanup
 
 ### 2.2 ActivityStore
@@ -177,6 +179,8 @@ After an activity change, the summary times are updated. These are not based on 
 #### 2.4.1 Active-Window-Watcher
 - Returns the currently active window
 - Uses `active-win` for cross-platform support
+- macOS: loads `active-win`'s `lib/macos.js` directly (the package entry also loads its Windows part, whose empty macOS addon fails to load) and calls it with `accessibilityPermission: false`. Window titles on macOS need the **Screen Recording** permission; the helper only creates a 1x1 `CGDisplayStream` to test it and never starts it, so no image is recorded (details: `docs/MAC-APP-STORE.md`)
+- Without that permission the helper exits with an error; the watcher reports it as its own state (`screenRecordingMissing`), not just as `null`
 
 #### 2.4.2 Inactivity-Watcher
 - Detects if user is performan an mouse or keyboard action between requested heartbeats
@@ -213,6 +217,7 @@ src/components/
                      eventColors.js, useAppIcon, useCurrentActivity, useColorScheme
   footer/            Footer, DaySummary
   settings/          SettingsView, SettingRow
+  onboarding/        Onboarding, IntroSteps, PermissionSteps (first-start screens)
   ui/                Button, Toggle, Icon, TrackingDot
 ```
 
@@ -317,13 +322,37 @@ Rules for changes are in CLAUDE.md, section "Multilingual".
       ├── renderer/          # React entry (index.html / index.js)
       ├── i18n/              # i18next setup, language detection, formats (see 2.5.3)
       ├── locales/           # One JSON file per UI language
-      ├── components/        # React components by area (ui, window, toolbar, timeline, footer, settings)
+      ├── components/        # React components by area (ui, window, toolbar, timeline, footer, settings, onboarding)
       ├── styles/            # tokens.css, typography.css, base.css
       ├── assets/            # logos and SVG icons (assets/icons)
       ├── watchers/          # Watcher implementations
       ├── store/             # ActivityStore logic, ActivityIpc (IPC bridge)
     ```
     
+### 2.6 Onboarding and screen permission
+
+New users see an onboarding before anything is recorded (App Review guideline 2.5.14 asks for explicit consent; it also fits the app's privacy promise). It is part of the main window (view `'onboarding'` next to `'day'` and `'settings'`, `src/components/onboarding/`), with a fixed content size of 380 x 478 (`windowMode.ts`); afterwards the normal window (437 x 549, minimum 387 x 360) returns.
+
+**Screens.** O1 what the app does, O2 what is recorded, O3 where the data stays (all platforms). On macOS then M1 "open permission", M2 "switch it on", M3 "restart", and M1b "renew permission" (permission taken back later). All texts exist in the 12 languages (`onboarding.*`).
+
+```
+New user, Windows:  O1 > O2 > O3 [start tracking] > timeline (recording starts)
+New user, macOS:    O1 > O2 > O3 [continue] > M1 > M2 > M3 > restart > timeline
+macOS, permission already granted at O3:  O3 [start tracking] > timeline (no restart)
+macOS, completed once, permission missing: M1b > M2 > M3
+```
+
+**Rules** (pure functions in `src/store/Onboarding.ts`, wired up in `src/main/onboardingIpc.ts`; tested):
+- State in `settings.json`: `onboardingIntroDone` (O1-O3 seen) and `onboardingCompleted` (Windows: after O3; macOS: first start with the permission granted).
+- **Existing users skip it.** If `settings.json` or activity data exist and the fields were never saved, both flags become `true` (on macOS only `introDone`: `completed` means "the permission was there once"). An update must never stop recording for someone who already uses the app.
+- **Recording starts only if** `onboardingCompleted` and, on macOS, the permission is granted (`mayRecord`); never with `--mock-data`. Before that no heartbeat exists.
+- macOS permission: `getMediaAccessStatus('screen')` at start (`src/main/screenPermission.ts`); "open permission" asks via `desktopCapturer.getSources` (size 0 x 0, no image, result discarded) and opens System Settings; M2 polls every 2 s and moves on when the permission is reported or the window comes back to the front; M3 restarts the app.
+- **Permission taken away while running** (`src/store/ScreenPermissionMonitor.ts`): only the active-win helper decides (it checks anew with every heartbeat). After 3 heartbeats in a row (about 90 s) with "screen recording missing" no heartbeat is stored any more (the time looks like "app not running", existing gap rules apply, no new aggregation rule), the window comes to the front with M1b. When the helper delivers a normal result again, storing resumes by itself. A manual pause stays as it was.
+
+**Variants.** Mac App Store build (`process.mas`): sandbox, no `electron-updater`, no network entitlement; both Mac builds use `app.setLoginItemSettings` for autostart instead of `auto-launch` (`autoLaunch.ts`, default off). Fonts are bundled (`@fontsource/inter`), no Google Fonts.
+
+**Self-test.** `--smoke-test` (`smokeTest.ts`) is for the CI Mac only: temporary userData, no window, nothing recorded; it prints the program name, whether a title came back, the permission state and the login item state as JSON (`.github/workflows/mac-test-build.yml`).
+
 ## 3. Data Flow
 
 ### 3.1 Activity Collection
@@ -378,13 +407,15 @@ OS Events -> Watcher -> Heartbeat -> ActivityStore-heartbeats -> ActivityStore-a
 - Local-only storage
 - No network transmission
 - UI transparency (tracking indicator)
+- Nothing is recorded before the user went through the onboarding (see 2.6)
+- macOS: the Screen Recording permission is used only so window titles are readable; no image is recorded
 
 ## 8. Extensibility
 - Modular watcher system
 - ~~Configurable save path (e.g., Google Drive folder)~~ removed in `0.0.2-beta.11`
 
 ## 9. Limitations
-- Accessibility permissions on macOS
+- macOS: window titles need the Screen Recording permission (no Accessibility permission needed); without it nothing is recorded (2.6). macOS 15 and newer may ask for it again regularly, whether reading titles triggers that is not yet known
 - High-security apps may not be visible
 - Inactivity detection may vary across devices
 
@@ -418,6 +449,7 @@ npm run dev:mock
 - Die Anwendung lädt einen vordefinierten Datensatz aus `public/mock-data.json` anstatt echte Aktivitäten zu verfolgen.
 - Die Mock-Daten enthalten Beispieldaten für feste Testtage (z.B. `2024-01-01`, `2024-01-02`).
 - Tracking-Kontrollen werden deaktiviert.
+- Es gibt kein Onboarding. Mit `--onboarding=<o1|o2|o3|m1|m2|m3|m1b>` (und optional `--onboarding-platform=darwin|win32`) zeigt die App genau diesen Screen in der festen Onboarding-Größe, ohne Einstellungen zu ändern, eine Freigabe anzufragen oder die Systemeinstellungen zu öffnen. Das Flag wirkt nur zusammen mit `--mock-data` (`npm run screenshots` nutzt es).
 - Die UI zeigt durch visuelle Indikatoren an, dass Mock-Daten verwendet werden.
 - Mock-Daten werden nicht auf der Festplatte gespeichert.
 - Events werden nicht aufgezeichnet.

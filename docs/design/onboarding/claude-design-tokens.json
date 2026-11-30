@@ -1,0 +1,455 @@
+{
+  "name": "Missing Hours",
+  "version": 1,
+  "meta": {
+    "source": "figma",
+    "file": "https://www.figma.com/design/BYAYmyZwAVg1mkrBqS2esP/Workmory?node-id=0-1",
+    "frames": [
+      "https://www.figma.com/design/BYAYmyZwAVg1mkrBqS2esP/Workmory?node-id=84705-4012",
+      "https://www.figma.com/design/BYAYmyZwAVg1mkrBqS2esP/Workmory?node-id=84773-2314",
+      "https://www.figma.com/design/BYAYmyZwAVg1mkrBqS2esP/Workmory?node-id=84822-1111"
+    ],
+    "method": "visuell aus der Ansicht abgelesen (kein Variablen-Export)",
+    "synced": "2026-11-04",
+    "renamed": "2026-11-13: Workmory → Missing Hours",
+    "updated": "2026-11-21: Kategoriefarben an die echte App (Screenshots v1.1.0) angeglichen, amber und orange ergänzt"
+  },
+  "color": {
+    "themes": [
+      {
+        "id": "light",
+        "name": "Hell"
+      },
+      {
+        "id": "dark",
+        "name": "Dunkel"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "bg-canvas",
+        "value": {
+          "light": "#f8f7f5",
+          "dark": "#141414"
+        },
+        "usage": "Seitenhintergrund. Das warme Off-White ist der Grundton der Marke – nie reines Weiß als Seitenfläche."
+      },
+      {
+        "name": "bg-surface",
+        "value": {
+          "light": "#ffffff",
+          "dark": "#0a0a0a"
+        },
+        "usage": "Flächen über dem Canvas: Header, Navigation, Karten, Panels, Footer-Leisten."
+      },
+      {
+        "name": "bg-muted",
+        "value": {
+          "light": "#f1f1f1",
+          "dark": "#1d1d1d"
+        },
+        "usage": "Hover-Fläche für Ghost-Buttons, Sekundär-Pill, Segment-Track, Settings-Gruppen im Dunkelmodus."
+      },
+      {
+        "name": "bg-pressed",
+        "value": {
+          "light": "#e4e4e4",
+          "dark": "#2a2a2a"
+        },
+        "usage": "Pressed-/Selected-Zustand von Ghost-Buttons und Listeneinträgen."
+      },
+      {
+        "name": "border-subtle",
+        "value": {
+          "light": "#e8e7e5",
+          "dark": "#262626"
+        },
+        "usage": "Haarlinien: Trenner zwischen Header und Inhalt, Kartenrand auf bg-surface, Tabellenlinien."
+      },
+      {
+        "name": "border-strong",
+        "value": {
+          "light": "#d1d1d1",
+          "dark": "#3a3a3a"
+        },
+        "usage": "Rahmen von Outline-Buttons und Eingabefeldern (3:1 zur Fläche nicht garantiert – mit Füllung kombinieren)."
+      },
+      {
+        "name": "ink",
+        "value": {
+          "light": "#0d0d0d",
+          "dark": "#f3f3f3"
+        },
+        "usage": "Primärtext, Headlines, Icons auf bg-canvas und bg-surface."
+      },
+      {
+        "name": "ink-muted",
+        "value": {
+          "light": "#6b6b6b",
+          "dark": "#999999"
+        },
+        "usage": "Sekundärtext: Labels neben Zahlen („Tracked Time“), Zeitachse, Fenstertitel, Beschreibungen. ≥4.5:1 auf bg-canvas."
+      },
+      {
+        "name": "ink-disabled",
+        "value": {
+          "light": "#a6a6a6",
+          "dark": "#5c5c5c"
+        },
+        "usage": "Deaktivierte Icons und Buttons (z. B. „Vor“-Pfeil ohne Folgetag). Nicht für lesbaren Fließtext."
+      },
+      {
+        "name": "primary",
+        "value": {
+          "light": "#0d0d0d",
+          "dark": "#f3f3f3"
+        },
+        "usage": "Die eine starke Aktion pro Ansicht: schwarze Pill (im Dunkelmodus invertiert). Kein Farbakzent – Kontrast ist der Akzent."
+      },
+      {
+        "name": "on-primary",
+        "value": {
+          "light": "#ffffff",
+          "dark": "#0d0d0d"
+        },
+        "usage": "Text und Icons auf primary."
+      },
+      {
+        "name": "signal-live",
+        "value": {
+          "light": "#ff5757",
+          "dark": "#e5484d"
+        },
+        "usage": "Das Rot der Sonne im App-Icon. In der UI nur als Aufnahme-/Live-Punkt (6–8px) im Tracking-Button und in Statuszeilen – nie als Fläche, nie für Fehlertexte. Im Dunkelmodus etwas tiefer, damit der Punkt auf der hellen Pill 3:1 hält."
+      },
+      {
+        "name": "focus-ring",
+        "value": {
+          "light": "#0d0d0d",
+          "dark": "#f3f3f3"
+        },
+        "usage": "2px Fokusring mit 2px Abstand auf allen interaktiven Elementen."
+      },
+      {
+        "name": "cat-indigo-bg",
+        "value": {
+          "light": "#dedff4",
+          "dark": "#151738"
+        },
+        "usage": "Kategorie-Fläche Indigo (Meetings, Kommunikation). Für Karten, Tags, Diagrammsegmente."
+      },
+      {
+        "name": "cat-indigo-ink",
+        "value": {
+          "light": "#3f4170",
+          "dark": "#a9aaea"
+        },
+        "usage": "Text auf cat-indigo-bg."
+      },
+      {
+        "name": "cat-blue-bg",
+        "value": {
+          "light": "#d7ebfe",
+          "dark": "#1e2c3e"
+        },
+        "usage": "Kategorie-Fläche Blau (Mail, Dokumente, Browser, Design). In der App: Outlook, Word, Edge, Figma."
+      },
+      {
+        "name": "cat-blue-ink",
+        "value": {
+          "light": "#0e5082",
+          "dark": "#b4d4fd"
+        },
+        "usage": "Text auf cat-blue-bg."
+      },
+      {
+        "name": "cat-rose-bg",
+        "value": {
+          "light": "#fde1db",
+          "dark": "#3c2520"
+        },
+        "usage": "Kategorie-Fläche Rosé (Präsentationen, Schreiben). In der App: PowerPoint."
+      },
+      {
+        "name": "cat-rose-ink",
+        "value": {
+          "light": "#7b3429",
+          "dark": "#fbc0b5"
+        },
+        "usage": "Text auf cat-rose-bg."
+      },
+      {
+        "name": "cat-green-bg",
+        "value": {
+          "light": "#ddeeda",
+          "dark": "#21301f"
+        },
+        "usage": "Kategorie-Fläche Grün (Zahlen, Tabellen, Finanzen). In der App: Excel."
+      },
+      {
+        "name": "cat-green-ink",
+        "value": {
+          "light": "#2a5a24",
+          "dark": "#b3e0ad"
+        },
+        "usage": "Text auf cat-green-bg."
+      },
+      {
+        "name": "cat-amber-bg",
+        "value": {
+          "light": "#f1e7d0",
+          "dark": "#33291a"
+        },
+        "usage": "Kategorie-Fläche Amber (Dateien und Ordner). In der App: Explorer, z. B. „Projects › Miller & Co“."
+      },
+      {
+        "name": "cat-amber-ink",
+        "value": {
+          "light": "#60490e",
+          "dark": "#f0d49a"
+        },
+        "usage": "Text auf cat-amber-bg."
+      },
+      {
+        "name": "cat-orange-bg",
+        "value": {
+          "light": "#f9e3d2",
+          "dark": "#392718"
+        },
+        "usage": "Kategorie-Fläche Orange (Web-Apps und Portale). In der App: Chrome."
+      },
+      {
+        "name": "cat-orange-ink",
+        "value": {
+          "light": "#703f0d",
+          "dark": "#fac599"
+        },
+        "usage": "Text auf cat-orange-bg."
+      },
+      {
+        "name": "cat-neutral-bg",
+        "value": {
+          "light": "#ecebe9",
+          "dark": "#1f1f1f"
+        },
+        "usage": "Kategorie-Fläche Neutral (inaktiv, Pause, unbekannt). Im Original schraffiert."
+      },
+      {
+        "name": "cat-neutral-ink",
+        "value": {
+          "light": "#404040",
+          "dark": "#c7c7c7"
+        },
+        "usage": "Text auf cat-neutral-bg."
+      }
+    ]
+  },
+  "type": {
+    "fonts": [],
+    "families": {
+      "sans": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif"
+    },
+    "groups": [
+      {
+        "name": "Web-Display",
+        "family": "sans",
+        "styles": [
+          {
+            "name": "display",
+            "fontSize": "56px",
+            "lineHeight": "60px",
+            "fontWeight": 600,
+            "letterSpacing": "-0.03em",
+            "sample": "Deine Zeit, automatisch erfasst.",
+            "usage": "Hero-Headline auf Landingpages. Web-Erweiterung der App-Skala."
+          },
+          {
+            "name": "h1",
+            "fontSize": "40px",
+            "lineHeight": "44px",
+            "fontWeight": 600,
+            "letterSpacing": "-0.025em",
+            "sample": "Was hast du heute gemacht?",
+            "usage": "Seitentitel."
+          },
+          {
+            "name": "h2",
+            "fontSize": "28px",
+            "lineHeight": "34px",
+            "fontWeight": 600,
+            "letterSpacing": "-0.02em",
+            "sample": "So funktioniert’s",
+            "usage": "Abschnittstitel."
+          },
+          {
+            "name": "h3",
+            "fontSize": "20px",
+            "lineHeight": "26px",
+            "fontWeight": 600,
+            "letterSpacing": "-0.01em",
+            "sample": "Automatisches Tracking",
+            "usage": "Karten- und Feature-Titel."
+          },
+          {
+            "name": "stat",
+            "fontSize": "32px",
+            "lineHeight": "36px",
+            "fontWeight": 600,
+            "letterSpacing": "-0.02em",
+            "sample": "3h 15m",
+            "usage": "Große Kennzahl (Dauer, Summe). Immer mit font-variant-numeric: tabular-nums."
+          }
+        ]
+      },
+      {
+        "name": "UI-Text (aus Figma)",
+        "family": "sans",
+        "styles": [
+          {
+            "name": "title",
+            "fontSize": "17px",
+            "lineHeight": "22px",
+            "fontWeight": 600,
+            "sample": "Title",
+            "usage": "„Title“-Stil der Figma-Komponenten: Panel- und Dialogtitel."
+          },
+          {
+            "name": "body-lg",
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "fontWeight": 400,
+            "sample": "Missing Hours zeichnet im Hintergrund auf, woran du arbeitest.",
+            "usage": "Fließtext im Web (Marketing, Doku)."
+          },
+          {
+            "name": "body",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "fontWeight": 400,
+            "sample": "Automatisch starten, wenn du den Computer einschaltest.",
+            "usage": "Standard-UI-Text, Beschreibungen in Settings."
+          },
+          {
+            "name": "emphasized",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": 600,
+            "sample": "3h 15m",
+            "usage": "„Emphasized“: Werte, Dauer, aktive Labels."
+          },
+          {
+            "name": "label",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": 500,
+            "sample": "NewYorkTimes",
+            "usage": "Button-Labels, Eintragstitel in Event-Karten."
+          },
+          {
+            "name": "caption",
+            "fontSize": "12px",
+            "lineHeight": "16px",
+            "fontWeight": 400,
+            "sample": "08:00 · Missing Hours",
+            "usage": "„Default“: Zeitachse, Fenstertitel, Hilfstexte in ink-muted."
+          }
+        ]
+      }
+    ]
+  },
+  "spacing": {
+    "tokens": [
+      {
+        "name": "space-0-5",
+        "value": "2px",
+        "usage": "Abstand zwischen gestapelten Event-Karten-Kanten, Icon-Feinjustage."
+      },
+      {
+        "name": "space-1",
+        "value": "4px",
+        "usage": "Gap zwischen Event-Karten, Icon ↔ Caret."
+      },
+      {
+        "name": "space-2",
+        "value": "8px",
+        "usage": "Gap Icon ↔ Label, Innenabstand kleiner Pills."
+      },
+      {
+        "name": "space-3",
+        "value": "12px",
+        "usage": "Kartenpadding, horizontales Button-Padding, Header-Padding der App."
+      },
+      {
+        "name": "space-4",
+        "value": "16px",
+        "usage": "Abstand zwischen Gruppen, Panel-Padding, mobiler Seitenrand."
+      },
+      {
+        "name": "space-6",
+        "value": "24px",
+        "usage": "Abstand zwischen Settings-Zeilen, Karten-Padding im Web."
+      },
+      {
+        "name": "space-8",
+        "value": "32px",
+        "usage": "Abstand zwischen Komponentenblöcken, Desktop-Seitenrand."
+      },
+      {
+        "name": "space-12",
+        "value": "48px",
+        "usage": "Abstand Headline ↔ Inhalt eines Abschnitts."
+      },
+      {
+        "name": "space-16",
+        "value": "64px",
+        "usage": "Vertikaler Abschnittsabstand (mobil)."
+      },
+      {
+        "name": "space-24",
+        "value": "96px",
+        "usage": "Vertikaler Abschnittsabstand (Desktop)."
+      }
+    ]
+  },
+  "radius": {
+    "tokens": [
+      {
+        "name": "radius-sm",
+        "value": "6px",
+        "usage": "Kleine Buttons im Segment-Control, Tags, Icon-Kacheln."
+      },
+      {
+        "name": "radius-md",
+        "value": "8px",
+        "usage": "Event-Karten, Eingabefelder, Settings-Gruppen."
+      },
+      {
+        "name": "radius-lg",
+        "value": "12px",
+        "usage": "Fenster, Panels, große Karten und Bilder im Web."
+      },
+      {
+        "name": "radius-full",
+        "value": "999px",
+        "usage": "Pills: Tracking-Button, Ghost-Button-Hover, Toggle, Segment-Track."
+      }
+    ]
+  },
+  "shadow": {
+    "tokens": [
+      {
+        "name": "shadow-sm",
+        "value": "0 1px 2px rgba(0, 0, 0, 0.06)",
+        "usage": "Aktives Segment, Toggle-Knopf."
+      },
+      {
+        "name": "shadow-window",
+        "value": {
+          "light": "0 0 0 1px rgba(0, 0, 0, 0.06), 0 12px 32px rgba(0, 0, 0, 0.10)",
+          "dark": "0 0 0 1px rgba(255, 255, 255, 0.08), 0 12px 32px rgba(0, 0, 0, 0.5)"
+        },
+        "usage": "Schwebende Fenster/App-Mockups und Popover. Sparsam – Flächen trennen sich sonst über Farbe."
+      }
+    ]
+  }
+}

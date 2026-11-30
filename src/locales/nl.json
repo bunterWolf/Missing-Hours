@@ -53,5 +53,58 @@
     "time": "{{time, time}}",
     "durationHoursMinutes": "{{hours}}u {{minutes}}min",
     "durationMinutes": "{{minutes}} min"
+  },
+  "onboarding": {
+    "pageOf": "Pagina {{current}} van {{total}}",
+    "next": "Volgende",
+    "startTracking": "Registratie starten",
+    "o1": {
+      "title": "Fijn dat je Missing Hours uitprobeert",
+      "text": "De app onthoudt vanzelf waar je aan werkt. ’s Avonds zie je waar je uren zijn gebleven.",
+      "imageLabel": "Fragment van de tijdlijn van Missing Hours",
+      "sampleDocument": "Offerte Miller & Co",
+      "sampleSheet": "Uren Q4"
+    },
+    "o2": {
+      "title": "Wat wordt vastgelegd – en wat nooit",
+      "text": "De app die op de voorgrond staat en de titel van het venster. Meestal is dat de naam van het document, het onderwerp van een mail of de webpagina.",
+      "sampleWindowTitle": "Offerte Miller & Co.docx – Word",
+      "imageLabel": "Een venster waarvan de titel ‘{{title}}’ gemarkeerd is",
+      "never": "Nooit: toetsaanslagen, screenshots, bestandsinhoud."
+    },
+    "o3": {
+      "title": "Blijft op deze computer",
+      "text": "Je gegevens verlaten deze computer nooit. Geen account. Items worden na 30 dagen vanzelf verwijderd.",
+      "imageLabel": "Laptop met een slot",
+      "openSource": "Missing Hours is open source · <github>GitHub</github>"
+    },
+    "m1": {
+      "title": "We hebben nog je toestemming nodig",
+      "text": "Om venstertitels te mogen lezen, heeft Missing Hours in macOS de toestemming ‘Schermopname’ nodig. Er wordt daarbij niets opgenomen.",
+      "button": "Toestemming geven"
+    },
+    "m2": {
+      "title": "Zet Missing Hours aan",
+      "text": "Systeeminstellingen is al geopend. Zet de schakelaar aan, dan vraagt macOS om je wachtwoord of Touch ID.",
+      "listScreenAndAudio": "Scherm- en systeemaudio-opname",
+      "listScreen": "Schermopname",
+      "imageLabel": "Schets van de macOS-lijst: de schakelaar bij Missing Hours gaat aan",
+      "help": "Lukt het niet? <reopen>Pagina opnieuw openen</reopen> of <add>app aan de lijst toevoegen</add>"
+    },
+    "m3": {
+      "title": "Even opnieuw starten",
+      "quitReopen": "Stop en open opnieuw",
+      "later": "Later",
+      "text": "macOS toont nu dit venster. Klik op ‘{{button}}’ en je kunt aan de slag.",
+      "dialogText": "‘Missing Hours’ heeft pas toegang tot het scherm nadat de app is gestopt.",
+      "imageLabel": "Schets van het macOS-dialoogvenster met de knop ‘{{button}}’ gemarkeerd",
+      "help": "Geen venster gezien? <relaunch>Zelf opnieuw starten</relaunch>"
+    },
+    "m1b": {
+      "title": "We hebben opnieuw je toestemming nodig",
+      "text": "macOS vraagt regelmatig of Missing Hours de venstertitels mag blijven lezen. Zolang je de toestemming niet vernieuwt, wordt er niets vastgelegd.",
+      "kept": "Je bestaande items blijven bewaard.",
+      "button": "Toestemming vernieuwen"
+    }
   }
 }

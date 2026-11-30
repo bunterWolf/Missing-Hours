@@ -53,5 +53,58 @@
     "time": "{{time, time}}",
     "durationHoursMinutes": "{{hours}}小時{{minutes}}分",
     "durationMinutes": "{{minutes}}分鐘"
+  },
+  "onboarding": {
+    "pageOf": "第 {{current}} 頁，共 {{total}} 頁",
+    "next": "下一步",
+    "startTracking": "開始記錄",
+    "o1": {
+      "title": "很高興你來試用 Missing Hours",
+      "text": "這個應用程式會自動記住你在做什麼。到了晚上，你就能看到時間都花到哪裡去了。",
+      "imageLabel": "Missing Hours 時間軸片段",
+      "sampleDocument": "提案_Miller & Co",
+      "sampleSheet": "Q4工時"
+    },
+    "o2": {
+      "title": "記錄什麼，絕不記錄什麼",
+      "text": "目前在最前面的應用程式及其視窗標題。通常是文件名稱、郵件主旨或網頁。",
+      "sampleWindowTitle": "提案_Miller & Co.docx – Word",
+      "imageLabel": "標題「{{title}}」被醒目標示的視窗",
+      "never": "絕不記錄：鍵盤輸入、螢幕截圖、檔案內容。"
+    },
+    "o3": {
+      "title": "只留在這台電腦上",
+      "text": "你的資料絕不會離開這台電腦。不需要帳號。項目會在 30 天後自動刪除。",
+      "imageLabel": "有鎖頭的筆記型電腦",
+      "openSource": "Missing Hours 是開放原始碼軟體 · <github>GitHub</github>"
+    },
+    "m1": {
+      "title": "還需要你的授權",
+      "text": "Missing Hours 需要 macOS 的「螢幕錄製」權限才能讀取視窗標題。不會錄下任何內容。",
+      "button": "授權"
+    },
+    "m2": {
+      "title": "開啟 Missing Hours",
+      "text": "「系統設定」已經開啟。打開開關後，macOS 會要求輸入密碼或使用 Touch ID。",
+      "listScreenAndAudio": "螢幕與系統錄音",
+      "listScreen": "螢幕錄製",
+      "imageLabel": "macOS 列表示意圖：Missing Hours 的開關被打開",
+      "help": "沒有作用？<reopen>重新開啟頁面</reopen>或<add>將應用程式加入列表</add>"
+    },
+    "m3": {
+      "title": "快速重新啟動",
+      "quitReopen": "結束並重新開啟",
+      "later": "稍後",
+      "text": "macOS 現在會顯示這個視窗。按一下「{{button}}」就可以開始了。",
+      "dialogText": "「Missing Hours」結束後才能存取螢幕。",
+      "imageLabel": "macOS 對話框示意圖，「{{button}}」按鈕被醒目標示",
+      "help": "沒有看到視窗？<relaunch>手動重新啟動</relaunch>"
+    },
+    "m1b": {
+      "title": "需要你再次授權",
+      "text": "macOS 會定期確認 Missing Hours 是否可以繼續讀取視窗標題。在你更新授權之前，不會記錄任何內容。",
+      "kept": "你先前的項目會保留。",
+      "button": "更新授權"
+    }
   }
 }

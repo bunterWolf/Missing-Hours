@@ -40,6 +40,9 @@ one before making related changes, and **keep it in sync** when behavior changes
 | Stable release process | `docs/RELEASE-PROZESS.md` |
 | Beta release process | `docs/BETA-RELEASE-PROZESS.md` |
 | Microsoft Store package (MSIX), Partner Center steps (incl. updating Store listings via import), Store-specific behavior | `docs/MICROSOFT-STORE.md` |
+| Mac App Store and signed Mac download: sandbox analysis, permissions, App Review rules, implementation status, open tests | `docs/MAC-APP-STORE.md` |
+| How testers try the two Mac test builds (sandbox and normal) on a real Mac | `docs/MAC-TEST-ANLEITUNG.md` |
+| Onboarding design (Claude Design canvas, not Figma): screens O1-O3, M1-M3, M1b, prototype, tokens | `docs/design/onboarding/` |
 | Privacy policy (linked from the Store listing; keep in sync with what is recorded) | `PRIVACY.md` |
 | Marketing: positioning, target groups, messaging, what may and may not be claimed (basis for website, Store texts, README) | `docs/MARKETING-STRATEGIE.md` |
 | Coding pattern preferences (original) | `.cursor/rules/coding-pattern-preferences.mdc` |
@@ -56,7 +59,7 @@ Main process / renderer process architecture connected via Electron IPC.
 
 | Module | Responsibility |
 | --- | --- |
-| `src/main/main.ts` | App entry: windows, IPC handlers, auto-update, auto-launch, app-icon resolution; wires up store + heartbeat manager. In the Microsoft Store build (`isWindowsStore`) auto-update and auto-launch are off (Store updates, package startup task) |
+| `src/main/main.ts` | App entry: windows, IPC handlers, auto-update, auto-launch, app-icon resolution; wires up store + heartbeat manager. In the Microsoft Store build auto-update and auto-launch are off (Store updates, package startup task); the Mac App Store build has no own updater and uses login items (variants in `variant.ts`, autostart in `autoLaunch.ts`) |
 | `src/main/appIcon.ts` | Reads an app's icon from its Windows executable (`app.getFileIcon` cannot load PNG icon frames in the Chromium sandbox and returns the generic icon) and derives its brand color; no icon or no brand color falls back to the default event style (`--event-default`) |
 | `src/store/ActivityStore.ts` | Core: stores/persists heartbeats, triggers aggregation, cleanup, settings; `markSuspend` remembers a system sleep for the absence rule |
 | `src/store/HeartbeatManager.ts` | Emits a heartbeat at :15 and :45 each minute (every 30s), collects data from watchers, supports pause/resume |
@@ -64,12 +67,21 @@ Main process / renderer process architecture connected via Electron IPC.
 | `src/watchers/ActiveWindowWatcher.ts` | Current active window/app (via `active-win`) |
 | `src/watchers/InactivityWatcher.ts` | `active` / `may_be_inactive` / `inactive` based on input since last heartbeats |
 | `src/store/AbsenceBackfill.ts` | Rule 7: on an `inactive` heartbeat, `backfillAbsence` walks back across days and converts `may_be_inactive` to `inactive` until the last `active` heartbeat or a gap > `MAX_HEARTBEAT_GAP_MS` (app not running / PC asleep); also `findLastActiveTimestamp`, `ABSENCE_THRESHOLD_MS` |
+| `src/store/Onboarding.ts` | Pure onboarding rules: `migrateExistingUser` (existing users skip it), `resolveStart` (which screen at start), `o3Action`, `mayRecord` (nothing is recorded before the onboarding is completed and, on macOS, the screen permission is granted) |
+| `src/store/ScreenPermissionMonitor.ts` | macOS: 3 heartbeats in a row with "screen recording missing" (~90 s) block recording until the helper reports normally again; the caller shows M1b |
+| `src/main/onboardingIpc.ts` | Onboarding decision at start, IPC channels of the onboarding screens, `--onboarding=<screen>` preview (only with `--mock-data`) |
+| `src/main/screenPermission.ts` | macOS Screen Recording permission: query, request (via `desktopCapturer`, no image), open System Settings, relaunch |
+| `src/main/windowMode.ts` | Fixed onboarding window (380 × 478) versus the normal window (437 × 549, min 387 × 360) |
+| `src/main/variant.ts` / `autoLaunch.ts` | Build variant (Microsoft Store, Mac App Store, download) and autostart (login items on macOS, `auto-launch` on Windows) |
+| `src/main/smokeTest.ts` | `--smoke-test`: self-test of a packaged Mac build on CI (temp userData, no window, nothing recorded) |
+| `scripts/mac-adhoc-sign.mjs` / `scripts/mac-after-pack.cjs` / `.github/workflows/mac-test-build.yml` | Ad-hoc signature (also of the Mac download ZIPs in every release, via the electron-builder `afterPack` hook) and CI test builds of both Mac variants (sandbox and normal, arm64 and x64) for testers, until there is an Apple account |
 | `src/store/UserDataMigration.ts` | The app was called Workmory before: on start, `migrateLegacyUserData` copies `settings.json` and the activity store from the old `Workmory` userData folder once, never overwriting; on failure `main.ts` keeps using the old folder |
 | `src/store/ActivityPersistence.ts` | JSON persistence in `app.getPath('userData')` |
 | `src/store/ActivityIpc.ts` | IPC bridge between store and renderer; tells the renderer about new data via `activity-data-updated` |
 | `src/i18n/` | i18next setup (`index.js`); UI language from the Windows display languages and the format locale with the system region (`languages.js`; `--lang=<locale>` overrides both); date/time patterns (`formats.js`); durations (`duration.js`); `locales.test.js` checks every language for completeness |
 | `src/locales/` | One JSON file per UI language (12); `en.json` is the reference. See "Multilingual" |
 | `src/components/{ui,window,toolbar,timeline,footer,settings}/`, `src/renderer/` | React UI (title bar, toolbar, timeline, footer, settings view), one folder per area; Figma node id in each file header |
+| `src/components/onboarding/` | Onboarding screens (O1-O3, M1-M3, M1b); from the Claude Design canvas in `docs/design/onboarding/`, not from Figma |
 
 **Aggregation rules are subtle** (fixed time boundaries, "at least half the interval must have
 heartbeats", type priority `inactive > appWindow`, merging of consecutive identical blocks). The
@@ -98,7 +110,7 @@ src/
   main/        # Electron main process (TypeScript)
   store/       # ActivityStore, aggregation, persistence, IPC, settings (TypeScript, tested)
   watchers/    # Active-window / inactivity watchers (TypeScript)
-  components/  # React components (plain JS) + per-component CSS, by area: ui/ window/ toolbar/ timeline/ footer/ settings/ (+ App.js shell)
+  components/  # React components (plain JS) + per-component CSS, by area: ui/ window/ toolbar/ timeline/ footer/ settings/ onboarding/ (+ App.js shell)
   renderer/    # Renderer entry (index.html / index.js)
   i18n/        # i18next setup, language detection, date/time/duration formats, completeness tests
   locales/     # One JSON file per UI language (12)
@@ -120,6 +132,7 @@ scripts/       # Mock-data generation, screenshots (lib/ shared by both screensh
 | `npm run test:watch` | Jest in watch mode |
 | `npm run build` | `npm test` → `tsc` → webpack (build gate) |
 | `npm run dist:win` / `dist:mac` | Build platform installers |
+| `npm run dist:mac-test` | Unsigned test builds of both Mac variants (sandbox and normal, arm64 and x64) after `npm run build`; CI then signs them ad hoc (`scripts/mac-adhoc-sign.mjs`), see `docs/MAC-APP-STORE.md` |
 | `npm run dist:store` | Build the Microsoft Store package (MSIX/AppX) |
 | `npm run screenshots` | Build, then screenshot the app with sample data in every language and fail on cut-off, wrapping or covered texts (`node scripts/screenshots.js de ja` for some languages; needs a build) |
 | `npm run store-screenshots` | Build, then make the Microsoft Store images (3840 × 2160) and `listing.md` per language from the real app with the demo day, plus the folders for "Import listings" in Partner Center (CSV + 1920 × 1080 images, 4 languages each; `store/partner-center.js`); fails on cut-off texts or titles (`node scripts/store-screenshots.js de` for some languages; needs a build and the demo day's programs installed). Updating the Store listings: `docs/MICROSOFT-STORE.md` "Store-Einträge per Import aktualisieren" — the human picks each folder in Partner Center's file dialog, an agent can't |

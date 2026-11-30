@@ -1,6 +1,6 @@
 {
   "name": "missing-hours",
-  "version": "1.2.0",
+  "version": "1.3.1",
   "description": "Productivity Tracker",
   "license": "GPL-3.0-only",
   "repository": {
@@ -19,6 +19,7 @@
     "dist": "npm run build && electron-builder",
     "dist:win": "npm run build && electron-builder --win",
     "dist:mac": "npm run build && electron-builder --mac",
+    "dist:mac-test": "electron-builder --mac dir --arm64 --x64 --publish never -c.directories.output=release/mac-test/normal && electron-builder --mac mas --arm64 --x64 --publish never -c.directories.output=release/mac-test/sandbox -c.mas.appId=com.electron.workmory.sandboxtest -c.productName=\"Missing Hours Sandbox-Test\" -c.mac.extendInfo.ElectronTeamID=MHPROBE000",
     "dist:store": "npm run build && electron-builder --win appx",
     "generate:mock": "ts-node scripts/generate-mock-data.ts",
     "icons": "node scripts/generate-icons.js",
@@ -78,6 +79,7 @@
   },
   "build": {
     "appId": "com.electron.workmory",
+    "afterPack": "scripts/mac-after-pack.cjs",
     "productName": "Missing Hours",
     "files": [
       "dist/**/*",
@@ -111,6 +113,10 @@
       "hardenedRuntime": false,
       "gatekeeperAssess": false,
       "identity": null
+    },
+    "mas": {
+      "entitlements": "resources/entitlements.mas.plist",
+      "entitlementsInherit": "resources/entitlements.mas.inherit.plist"
     },
     "win": {
       "icon": "resources/icon.ico",
@@ -203,9 +209,9 @@
     "electron-reload": "^2.0.0-alpha.1",
     "html-webpack-plugin": "^5.6.3",
     "jest": "^30.4.2",
+    "mini-css-extract-plugin": "^2.10.2",
     "playwright-core": "1.64.1",
     "standard-version": "^9.5.0",
-    "style-loader": "^3.3.3",
     "ts-jest": "^29.4.11",
     "ts-loader": "^9.5.2",
     "ts-node": "^10.9.2",

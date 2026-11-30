@@ -21,6 +21,26 @@ const CHECKED_TEXT = [
   '.wm-setting-row-title',
   '.wm-settings-website',
   '.wm-settings-version',
+  // Onboarding (buttons are covered by .wm-button-label): help lines, captions and the labels in the
+  // pictures stay on one line. M2's help line may wrap (WRAPPING_TEXT).
+  '.wm-onboarding-help:not(.wm-onboarding-help--wrapping)',
+  '.wm-onboarding-caption',
+  '.wm-illustration-event .wm-timeline-event-title',
+  '.wm-illustration-axis',
+  '.wm-illustration-window-title',
+  '.wm-illustration-row-name',
+  '.wm-illustration-dialog-button',
+];
+
+// Onboarding texts that may break over several lines: the design wraps headings and body texts, M2's
+// help line, Apple's list name on M2 (cannot be shortened) and the text in the macOS dialog sketch.
+// findWrappingTextProblems checks that they are neither cut off, nor outside the window, nor covered.
+const WRAPPING_TEXT = [
+  '.wm-onboarding-title',
+  '.wm-onboarding-text',
+  '.wm-onboarding-help--wrapping',
+  '.wm-illustration-list-title',
+  '.wm-illustration-dialog-text',
 ];
 
 // Runs in the page: texts that are cut off, wrap onto a second line, stick out of the window, or
@@ -28,14 +48,25 @@ const CHECKED_TEXT = [
 // is only a fraction of a pixel too wide, which scrollWidth/clientWidth (whole pixels) miss.
 function findLayoutProblems(selectors) {
   const problems = [];
+  // The boxes of the text itself (not of elements inside it, such as a dot next to a label). Inside each
+  // function: page.evaluate serializes only that function.
+  function textNodeRects(el) {
+    const rects = [];
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.textContent.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      rects.push(...range.getClientRects());
+    }
+    return rects.filter((r) => r.width > 0);
+  }
   const describe = (el) => `${el.className.split(' ')[0]} "${el.textContent.trim()}"`;
   // Measured with the ellipsis switched off: an ellipsized text reports only its visible part.
   const textRects = (el) => {
     const { textOverflow } = el.style;
     el.style.textOverflow = 'clip';
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    const rects = [...range.getClientRects()].filter((r) => r.width > 0);
+    const rects = textNodeRects(el);
     el.style.textOverflow = textOverflow;
     return rects;
   };
@@ -100,4 +131,60 @@ function findLayoutProblems(selectors) {
   return problems;
 }
 
-module.exports = { CHECKED_TEXT, findLayoutProblems };
+// Runs in the page: texts that may wrap (WRAPPING_TEXT) but must show completely: every line inside the
+// window, inside its clipping container, not sticking out of its own box (a long word) and not under
+// another element. The scrolling onboarding body counts as cut off (it must never need to scroll).
+function findWrappingTextProblems(selectors) {
+  const problems = [];
+  // The boxes of the text itself (not of elements inside it, such as a dot next to a label). Inside each
+  // function: page.evaluate serializes only that function.
+  function textNodeRects(el) {
+    const rects = [];
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.textContent.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      rects.push(...range.getClientRects());
+    }
+    return rects.filter((r) => r.width > 0);
+  }
+  const describe = (el) => `${el.className.split(' ')[0]} "${el.textContent.trim()}"`;
+  for (const el of document.querySelectorAll(selectors.join(','))) {
+    if (!el.textContent.trim() || getComputedStyle(el).visibility !== 'visible') continue;
+    const rects = textNodeRects(el);
+    if (!rects.length) continue;
+    const box = el.getBoundingClientRect();
+
+    if (rects.some((r) => r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1)) {
+      problems.push(`outside the window: ${describe(el)}`);
+    }
+    if (rects.some((r) => r.right > box.right + 0.5 || r.left < box.left - 0.5)) {
+      problems.push(`sticks out of its box: ${describe(el)}`);
+    }
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (getComputedStyle(p).overflowY === 'visible' && getComputedStyle(p).overflowX === 'visible') continue;
+      const pr = p.getBoundingClientRect();
+      if (p.scrollHeight > p.clientHeight + 1 || rects.some((r) => r.bottom > pr.bottom + 0.5 || r.top < pr.top - 0.5)) {
+        problems.push(`cut off by its container: ${describe(el)}`);
+      }
+      break;
+    }
+    for (const r of rects) {
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      if (x < 0 || x > innerWidth || y < 0 || y > innerHeight) continue;
+      const hit = document.elementFromPoint(x, y);
+      if (hit && !el.contains(hit)) {
+        problems.push(`covered by ${hit.className.split(' ')[0] || hit.tagName}: ${describe(el)}`);
+        break;
+      }
+    }
+  }
+  if (document.documentElement.scrollWidth > innerWidth + 1) problems.push('page scrolls horizontally');
+  return problems;
+}
+
+module.exports = {
+  CHECKED_TEXT, WRAPPING_TEXT, findLayoutProblems, findWrappingTextProblems,
+};

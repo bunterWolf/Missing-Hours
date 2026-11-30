@@ -46,6 +46,19 @@ jobs:
           done
           exit 1
 
+      # The Mac ZIPs must carry the ad-hoc signature (scripts/mac-after-pack.cjs): Apple silicon Macs
+      # refuse to start an unsigned app ("damaged"). Checked on the ZIP itself, as users download it.
+      - name: Check the Mac signature in the ZIPs
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for zip in release/*/Missing-Hours-*-mac-*.zip; do
+            dir=$(mktemp -d)
+            ditto -x -k "$zip" "$dir"
+            codesign --verify --deep --strict --verbose=2 "$dir/Missing Hours.app"
+          done
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:

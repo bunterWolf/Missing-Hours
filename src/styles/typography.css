@@ -37,3 +37,25 @@
 .text-xl-default.tnum {
   font-variant-numeric: tabular-nums;
 }
+
+/* Claude Design, not in Figma yet (onboarding titles and body text). No text-box trim: the canvas
+   measures its spacing between full line boxes, and these texts wrap over several lines. */
+.text-xl-title,
+.text-l-body {
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+/* Canvas style "h3": 20/26, 600 */
+.text-xl-title {
+  font-size: var(--size-xl);
+  font-weight: 600;
+  line-height: 26px;
+  letter-spacing: -0.2px;
+}
+
+/* Canvas body text 14/21; weight 500 like every app text (Inter 400 is not bundled) */
+.text-l-body {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+}
