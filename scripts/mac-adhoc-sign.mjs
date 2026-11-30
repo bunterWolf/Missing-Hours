@@ -3,7 +3,7 @@
 //   without entitlements: the download variant (no sandbox)
 //   with both: the Mac App Store variant (resources/entitlements.mas.plist, resources/entitlements.mas.inherit.plist)
 // electron-builder does not sign these builds (identity: null). Order as in the proven probe
-// (spikes/mac-sandbox-probe/build.mjs on spike/mac-sandbox): every loose Mach-O file, then the nested
+// (spikes/mac-sandbox-probe/build.mjs on spike/mac-sandbox): every loose Mach-O file (deepest first), then the nested
 // bundles from the inside out, last the app with the parent entitlements; then codesign --verify.
 // Ad hoc ("-") needs no account, but Gatekeeper blocks the app until the quarantine flag is removed
 // (docs/MAC-TEST-ANLEITUNG.md).
@@ -69,9 +69,14 @@ const executable = execFileSync('plutil', ['-extract', 'CFBundleExecutable', 'ra
   .trim();
 const mainExe = path.join(appPath, 'Contents', 'MacOS', executable);
 
+// Deepest first, files as well as bundles: a framework's own binary (Versions/A/Electron Framework) is only
+// signed once its helpers (Versions/A/Helpers/*) are, otherwise codesign stops with "code object is not
+// signed at all" (x64 Electron comes unsigned, arm64 linker-signed).
+const deepestFirst = (a, b) => b.split(path.sep).length - a.split(path.sep).length;
 const { files, bundles } = walk(path.join(appPath, 'Contents'));
+files.sort(deepestFirst);
+bundles.sort(deepestFirst);
 for (const file of files) if (file !== mainExe) sign(file, childEntitlements);
-bundles.sort((a, b) => b.split(path.sep).length - a.split(path.sep).length); // deepest first
 for (const bundle of bundles) sign(bundle, childEntitlements);
 sign(appPath, entitlements); // also signs the main executable
 
