@@ -45,6 +45,19 @@ describe('ActivityPersistence', () => {
     expect(persistence.loadData()).toEqual(storeData());
   });
 
+  test('keeps the previous data when a save fails halfway', () => {
+    const persistence = new ActivityPersistence(file);
+    persistence.saveData(storeData());
+    const newer = storeData();
+    newer.days['2026-11-26'] = { heartbeats: [] };
+    jest.spyOn(fs, 'writeSync').mockImplementation(() => { throw new Error('power loss'); });
+
+    persistence.saveData(newer);
+    jest.restoreAllMocks();
+
+    expect(persistence.loadData()).toEqual(storeData());
+  });
+
   test('loads indented files of older versions', () => {
     fs.writeFileSync(file, JSON.stringify(storeData(), null, 2), 'utf8');
 
