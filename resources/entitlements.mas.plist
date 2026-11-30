@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Mac App Store variant, the app itself (docs/MAC-APP-STORE.md, spec 5.2). App Sandbox, and the app group
+  Electron needs for its processes: <ElectronTeamID>.<bundle ID>. No network.client: the app sends nothing.
+  MHPROBE000 is the placeholder team ID of the test builds (no Apple account yet), with their bundle ID
+  com.electron.workmory.sandboxtest. The real App Store build replaces both with the real team ID and appId.
+-->
+<plist version="1.0">
+<dict>
+  <key>com.apple.security.app-sandbox</key>
+  <true/>
+  <key>com.apple.security.application-groups</key>
+  <array>
+    <string>MHPROBE000.com.electron.workmory.sandboxtest</string>
+  </array>
+</dict>
+</plist>

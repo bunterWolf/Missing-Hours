@@ -25,11 +25,25 @@ import { ScreenPermissionMonitor } from '../store/ScreenPermissionMonitor';
 import { applyOnboardingAtStartup, OnboardingController, parseOnboardingPreview, registerOnboardingIpc } from './onboardingIpc';
 import { getScreenAccess, openScreenRecordingSettings, relaunchApp, requestScreenAccess } from './screenPermission';
 import { setOnboardingWindowMode, windowSizeOptions } from './windowMode';
+import ActiveWindowWatcher from '../watchers/ActiveWindowWatcher';
+import { createSmokeTestUserDataDir, formatSmokeTestReport, isSmokeTest, runSmokeTest } from './smokeTest';
+
+// Self-test of a packaged build (CI only, see smokeTest.ts). First of all a temp userData folder, so nothing
+// below (legacy migration, instance lock, settings, data) ever reads or writes the real data folder.
+const smokeTest = isSmokeTest(process.argv);
+if (smokeTest) app.setPath('userData', createSmokeTestUserDataDir());
 
 // Build variant: Microsoft Store (MSIX) and Mac App Store builds get updates from their Store; autostart is
 // the MSIX startup task (see resources/appx-extensions.xml) or, on macOS, the login items.
 const variant = buildVariant(process);
 let autoLauncher: AutoLauncher | null = null;
+const newAutoLauncher = (): AutoLauncher =>
+  createAutoLauncher(variant, {
+    setLoginItemSettings: (settings) => app.setLoginItemSettings(settings),
+    getLoginItemSettings: () => app.getLoginItemSettings(),
+    AutoLaunch,
+    exePath: app.getPath('exe'),
+  });
 
 // Initialize @electron/remote
 remoteMain.initialize();
@@ -86,7 +100,7 @@ const mockDataFile = useMockData
 // Not with mock data: such a run must not take a snapshot of the real data, because the migration runs
 // only once and a later real start would then miss what the old version tracked in the meantime.
 const legacyUserDataDir = path.join(app.getPath('appData'), LEGACY_USER_DATA_DIR_NAME);
-if (!useMockData) {
+if (!useMockData && !smokeTest) {
   try {
     const migrated = migrateLegacyUserData(legacyUserDataDir, app.getPath('userData'));
     if (migrated.length > 0) console.log(`Copied ${migrated.join(', ')} from ${legacyUserDataDir}`);
@@ -96,8 +110,8 @@ if (!useMockData) {
   }
 }
 
-// Prüfe, ob bereits eine Instanz läuft
-const gotTheLock = app.requestSingleInstanceLock();
+// Prüfe, ob bereits eine Instanz läuft (der Selbsttest nimmt die Sperre nicht: er öffnet kein Fenster)
+const gotTheLock = smokeTest || app.requestSingleInstanceLock();
 
 if (!gotTheLock) {
   console.log('Eine andere Instanz der App läuft bereits. Beende diese Instanz.');
@@ -315,12 +329,7 @@ async function initializeTracking(startScreen: OnboardingScreen | null, settings
       console.log("HeartbeatManager initialized.");
 
       // Bring the system's autostart entry in line with the saved setting (the Microsoft Store package does nothing)
-      autoLauncher = createAutoLauncher(variant, {
-        setLoginItemSettings: (settings) => app.setLoginItemSettings(settings),
-        getLoginItemSettings: () => app.getLoginItemSettings(),
-        AutoLaunch,
-        exePath: app.getPath('exe'),
-      });
+      autoLauncher = newAutoLauncher();
       try {
         await autoLauncher.sync(activityStore.getSettingsManager().getAutoLaunchEnabled());
       } catch (error) {
@@ -591,9 +600,30 @@ function initAutoUpdater() {
   });
 }
 
+// --smoke-test: one window query, the permission and the login items, printed between markers, then quit.
+// No window, no onboarding, no ActivityStore, no heartbeat.
+async function runSmokeTestAndQuit(): Promise<void> {
+  try {
+    const report = await runSmokeTest({
+      isMacAppStore: variant.isMacAppStore,
+      watcher: new ActiveWindowWatcher(),
+      getScreenAccess: () => getScreenAccess(process.platform),
+      loginItems: variant.usesLoginItems
+        ? { launcher: newAutoLauncher(), read: () => app.getLoginItemSettings() }
+        : null,
+    });
+    console.log(formatSmokeTestReport(report));
+    app.quit();
+  } catch (error) {
+    console.error('Smoke test failed:', error);
+    app.exit(1);
+  }
+}
+
 // App is ready to start
 app.whenReady().then(async () => {
   console.log("App ready.");
+  if (smokeTest) return runSmokeTestAndQuit();
   if (!gotTheLock) return; // a second instance is quitting; it must not write settings or data
   // The app's one SettingsManager: reads settings.json from the final userData folder (after the legacy
   // migration above) and is handed to the ActivityStore, so the onboarding values in memory are the ones
