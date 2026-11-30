@@ -90,3 +90,6 @@
 /* Icons are hidden until the group is hovered */
 .wm-titlebar-light-icon { width: 8px; height: 8px; opacity: 0; transition: opacity var(--wm-titlebar-transition); }
 .wm-titlebar-lights:hover .wm-titlebar-light-icon { opacity: 1; }
+/* Off during the onboarding (fixed window size), grey like a disabled macOS light */
+.wm-titlebar-light-max:disabled { background: var(--line-strong); cursor: default; }
+.wm-titlebar-lights:hover .wm-titlebar-light:disabled .wm-titlebar-light-icon { opacity: 0; }

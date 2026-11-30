@@ -210,7 +210,62 @@ Kontrast mindestens 4,5:1 beträgt. Prüfwerte:
 | Explorer #f5c133 | #f2e7ce / #614900 | #342a13 / #ebce8c |
 | Standard #737373 | #e8e8e8 / #4d4d4d | #2b2b2b / #d1d1d1 |
 
-## 6. Update-Checkliste (Figma hat sich geändert)
+## 6. Onboarding (Claude Design, nicht in Figma)
+
+Das Onboarding kommt von der Claude-Design-Leinwand (`docs/design/onboarding/`, README dort), nicht aus
+Figma. Es nutzt die Tokens, Textstile und Komponenten der App; was fehlte, steht unten als neu und muss in
+Figma nachgezogen werden. Die Kommentare im CSS nennen statt Figma-Node-IDs den Leinwand-Screen
+(`canvas O2`, `canvas .w2 .bd`). Ablauf: Spec `docs/superpowers/specs/2026-11-29-mac-app-store-onboarding-design.md` §5.4–5.7.
+
+| Screen | Datei (`src/components/onboarding/`) | Klassen |
+|---|---|---|
+| Hülle aller Screens (Inhalt, Fußzeile mit Punkten und Knopf oder Hilfezeile, Fußnote) | `OnboardingStep.js`, `Onboarding.css` | `wm-onboarding`, `wm-onboarding-body`, `wm-onboarding-heading`, `wm-onboarding-title`, `wm-onboarding-text`, `wm-onboarding-caption`, `wm-onboarding-footer`, `wm-onboarding-dots`, `wm-onboarding-dot`, `wm-onboarding-help`, `wm-onboarding-footnote`, `wm-onboarding-link` |
+| Ablauf, Zustand aus dem Hauptprozess (`useOnboarding`) | `Onboarding.js` | |
+| O1 Was die App tut (Start-Animation: `wm-onboarding--intro`, `wm-onboarding-intro-icon`) | `IntroSteps.js` → `IntroWelcome` | Timeline-Ausschnitt `wm-illustration-timeline`, `wm-illustration-axis`, darin die echten Klassen `wm-timeline-event*` |
+| O2 Was erfasst wird | `IntroSteps.js` → `IntroRecorded` | `wm-illustration-window*`, `wm-onboarding-figure` |
+| O3 Wo es bleibt (Knopf „Tracking starten“ oder „Weiter“) | `IntroSteps.js` → `IntroLocal` | `wm-illustration-laptop`, `wm-onboarding-footnote` |
+| M1 / M1b Freigabe | `PermissionSteps.js` → `PermissionRequest` | `wm-onboarding-icon`, `wm-onboarding-body--icon` |
+| M2 Einschalten (Skizze der macOS-Liste) | `PermissionSteps.js` → `PermissionEnable` | `wm-illustration-panel`, `wm-illustration-list*`, `wm-illustration-row*`, `wm-illustration-switch*`, `wm-illustration-cursor` |
+| M3 Neustart (Skizze des macOS-Dialogs) | `PermissionSteps.js` → `PermissionRestart` | `wm-illustration-dialog*` |
+| Bilder | `Illustrations.js`, `Illustrations.css` (O1–O3), `MacosSketches.css` (M2, M3) | `wm-illustration-*` |
+| Schwarzer Pill-Knopf | `ui/Button` mit `variant="primary"` | `wm-button--primary` |
+| Titelleiste ohne Einstellungsknopf, grüne Ampel aus | `window/WindowTitleBar` (`showSettings={false}`, `canMaximize={false}`, `platform`) | `wm-titlebar-light-max:disabled` |
+
+**Variablen der Leinwand → Tokens** (Spec §5.6):
+
+| Leinwand | Token | Hinweis |
+|---|---|---|
+| `bg-canvas` | `--surface` | Flächen der Bilder |
+| `bg-surface` | `--surface-2` | Fenster des Onboardings, Fenster- und Dialog-Skizze |
+| `bg-muted`, `border-subtle` | `--line-3` | graue Inhaltszeilen (O2), „Später“ (M3), Linie unter der Fenster-Titelleiste |
+| `ink`, `ink-muted`, `ink-disabled` | `--ink`, `--ink-3`, `--ink-4` | |
+| `primary` / `on-primary` | `--ink` / `--surface-2` | `wm-button--primary` |
+| `cat-blue-*`, `cat-green-*` | Event-Palette (`eventColors.js`) aus den Markenfarben `#2980e7` / `#21a366` | Beispieleinträge sehen aus wie echte Einträge |
+| Abstände 4 … 24 | `--size-xs` … `--size-xxl` | |
+
+**Neue Tokens** (`tokens.css`, Block „Claude Design, noch nicht in Figma“):
+
+| Token | Light | Dark | Verwendung |
+|---|---|---|---|
+| `--line-strong` | #d1d1d1 | #3a3a3a | Seitenpunkte, Schalter aus, Platzhalter-Icons und Fensterknöpfe der Skizzen, grüne Ampel aus |
+| `--guide` | #1a66d9 | #2a74e0 | Blau nur in den macOS-Skizzen (Schalter an, markierter Knopf) |
+| `--on-guide` | #ffffff | gleich | Text auf `--guide`, Knopf der Schalter |
+| `--sketch-cursor` / `--sketch-cursor-outline` | #0a0a0a / #ffffff | gleich | Mauszeiger in M2 (macOS zeichnet ihn in beiden Modi dunkel) |
+| `--shadow-window` | `0 0 0 1px #0000000f, 0 12px 32px #0000001a` | `0 0 0 1px #ffffff14, 0 12px 32px #00000080` | Fenster- und Dialog-Skizze |
+
+**Neue Textstile** (`typography.css`, ohne `text-box`-Trim, weil die Leinwand mit ganzen Zeilenboxen misst
+und die Texte umbrechen):
+
+| Leinwand | Klasse | Definition |
+|---|---|---|
+| `h3` / `.t` (Titel) | `.text-xl-title` | Inter 600, `--size-xl`, line-height 26px, letter-spacing −0.2px |
+| `.s` (Text) | `.text-l-body` | Inter 500, 14px, line-height 21px (die Leinwand hat 400; die App bündelt nur 500/600) |
+
+Kleine Texte (Hilfezeilen, „Nie: …“, Achse, Skizzen) nutzen die vorhandenen `.text-m-default` /
+`.text-m-primary` (12px statt 11–13px auf der Leinwand). Maße ohne Token stehen als benannte Konstanten
+oben in `Onboarding.css`, `Illustrations.css` und `MacosSketches.css`.
+
+## 7. Update-Checkliste (Figma hat sich geändert)
 
 1. **Variable geändert** → Zeile in `src/styles/tokens.css` anpassen (beide Modi). Bei `Surface 2` zusätzlich
    `SURFACE_2` in `src/main/main.ts`.

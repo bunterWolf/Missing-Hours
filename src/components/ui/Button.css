@@ -56,3 +56,19 @@
   padding: 0 var(--size-xs);
   white-space: nowrap;
 }
+
+/* Primary (Claude Design, onboarding canvas ".bp"): the one strong action of a view, a pill in --ink
+   (inverted in dark mode). Hover and pressed use the same state layer as above. */
+.wm-button--primary {
+  padding: var(--size-s) var(--size-m); /* + label padding --size-xs = 16px each side, as on the canvas */
+  background: var(--ink);
+  color: var(--surface-2);
+}
+.wm-button--primary:disabled {
+  background: var(--ink-4);
+  color: var(--surface-2);
+}
+.wm-button--primary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}

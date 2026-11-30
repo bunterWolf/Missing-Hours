@@ -53,5 +53,58 @@
     "time": "{{time, time}}",
     "durationHoursMinutes": "{{hours}}h {{minutes}}m",
     "durationMinutes": "{{minutes}}m"
+  },
+  "onboarding": {
+    "pageOf": "Page {{current}} of {{total}}",
+    "next": "Next",
+    "startTracking": "Start Tracking",
+    "o1": {
+      "title": "Glad you’re trying Missing Hours",
+      "text": "The app keeps track of what you work on by itself. In the evening, you see where your hours went.",
+      "imageLabel": "Excerpt of the Missing Hours timeline",
+      "sampleDocument": "Proposal Miller & Co.docx",
+      "sampleSheet": "Hours Q4.xlsx"
+    },
+    "o2": {
+      "title": "What’s recorded – and what never is",
+      "text": "The app in front and its window title. Usually that’s the name of the document, the subject of an email, or the web page.",
+      "sampleWindowTitle": "Proposal Miller & Co.docx – Word",
+      "imageLabel": "A window with its title “{{title}}” highlighted",
+      "never": "Never: keystrokes, screenshots, the contents of your files."
+    },
+    "o3": {
+      "title": "Stays on this computer",
+      "text": "Your data never leaves this computer. No account. Entries delete themselves after 30 days.",
+      "imageLabel": "Laptop with a lock",
+      "openSource": "Missing Hours is open source · <github>GitHub</github>"
+    },
+    "m1": {
+      "title": "We still need your permission",
+      "text": "To let Missing Hours read window titles, macOS needs the “Screen Recording” permission. Nothing is recorded.",
+      "button": "Grant Permission"
+    },
+    "m2": {
+      "title": "Turn on Missing Hours",
+      "text": "System Settings is already open. Turn on the switch, then macOS asks for your password or Touch ID.",
+      "listScreenAndAudio": "Screen & System Audio Recording",
+      "listScreen": "Screen Recording",
+      "imageLabel": "Sketch of the macOS list: the switch for Missing Hours is turned on",
+      "help": "Not working? <reopen>Open the page again</reopen> or <add>add the app to the list</add>"
+    },
+    "m3": {
+      "title": "Quick restart",
+      "quitReopen": "Quit & Reopen",
+      "later": "Later",
+      "text": "macOS now shows this window. Click “{{button}}” and you’re all set.",
+      "dialogText": "“Missing Hours” can’t access the screen until it’s quit.",
+      "imageLabel": "Sketch of the macOS dialog with the “{{button}}” button highlighted",
+      "help": "Didn’t see a window? <relaunch>Restart it yourself</relaunch>"
+    },
+    "m1b": {
+      "title": "We need your permission again",
+      "text": "macOS checks from time to time whether Missing Hours may keep reading window titles. Until you renew the permission, nothing is recorded.",
+      "kept": "Your existing entries are kept.",
+      "button": "Renew Permission"
+    }
   }
 }

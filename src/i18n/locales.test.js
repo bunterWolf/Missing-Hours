@@ -20,6 +20,10 @@ function flatten(object, prefix = '') {
 const placeholders = (value) =>
   [].concat(value).flatMap((text) => [...String(text).matchAll(/{{\s*([^,}\s]+)/g)].map((m) => m[1])).sort();
 
+// Named tags like <github>…</github> become links via react-i18next <Trans>; every language needs the same ones.
+const tags = (value) =>
+  [].concat(value).flatMap((text) => [...String(text).matchAll(/<(\/?)([A-Za-z0-9_]+)\s*(\/?)>/g)].map((m) => `${m[1]}${m[2]}${m[3]}`)).sort();
+
 const languages = Object.keys(locales);
 
 it('every supported language has a locale file and nothing else', () => {
@@ -52,6 +56,13 @@ describe.each(languages)('%s', (language) => {
     const differing = Object.keys(referenceLeaves)
       .filter((key) => key in leaves && key !== 'trackingPhrases')
       .filter((key) => placeholders(leaves[key]).join() !== placeholders(referenceLeaves[key]).join());
+    expect(differing).toEqual([]);
+  });
+
+  it('keeps the <tag> names of en', () => {
+    const differing = Object.keys(referenceLeaves)
+      .filter((key) => key in leaves)
+      .filter((key) => tags(leaves[key]).join() !== tags(referenceLeaves[key]).join());
     expect(differing).toEqual([]);
   });
 

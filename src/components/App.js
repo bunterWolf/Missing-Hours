@@ -5,6 +5,7 @@ import Timeline from './timeline/Timeline';
 import Footer from './footer/Footer';
 import SettingsView from './settings/SettingsView';
 import WindowTitleBar from './window/WindowTitleBar';
+import Onboarding, { useOnboarding } from './onboarding/Onboarding';
 import { ipcRenderer } from 'electron';
 import i18n from '../i18n';
 import { formatDuration as formatDurationIn } from '../i18n/duration';
@@ -38,6 +39,13 @@ const App = () => {
   const [aggregationInterval, setAggregationInterval] = useState(15);
   // Which view fills the window below the title bar: the day timeline or the settings.
   const [view, setView] = useState('day'); // 'day' | 'settings'
+  // The onboarding replaces both while it runs ('onboarding'); afterwards recording may have started.
+  const onboarding = useOnboarding(() => {
+    setView('day');
+    ipcRenderer.invoke('get-tracking-status').then(setIsTracking, (error) => console.error('Error reading tracking status:', error));
+  });
+  // Nothing below the title bar until the main process said whether the onboarding shows.
+  const shownView = !onboarding.checked ? null : onboarding.state ? 'onboarding' : view;
 
   // Duration in milliseconds as the UI shows it, in the UI language
   const formatDuration = (ms) => formatDurationIn(ms, i18n.t);
@@ -202,14 +210,23 @@ const App = () => {
   return (
     <I18nextProvider i18n={i18n}>
       <div className="wm-app">
-        <WindowTitleBar
-          isSettingsOpen={view === 'settings'}
-          onToggleSettings={() => setView(view === 'settings' ? 'day' : 'settings')}
-        />
+        {shownView === 'onboarding' && (
+          <>
+            <WindowTitleBar showSettings={false} canMaximize={false} platform={onboarding.state.platform} />
+            <Onboarding state={onboarding.state} update={onboarding.update} finish={onboarding.finish} />
+          </>
+        )}
 
-        {view === 'settings' ? (
-          <SettingsView onBack={() => setView('day')} />
-        ) : (
+        {(shownView === 'day' || shownView === 'settings') && (
+          <WindowTitleBar
+            isSettingsOpen={view === 'settings'}
+            onToggleSettings={() => setView(view === 'settings' ? 'day' : 'settings')}
+          />
+        )}
+
+        {shownView === 'settings' && <SettingsView onBack={() => setView('day')} />}
+
+        {shownView === 'day' && (
           <>
             <Toolbar
               selectedDate={selectedDate}

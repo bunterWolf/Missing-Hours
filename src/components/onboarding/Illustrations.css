@@ -1,0 +1,162 @@
+/* Claude Design: onboarding canvas (docs/design/onboarding/onboarding-screens.dc.html), not in Figma.
+   Pictures of O1-O3 (the macOS sketches of M2 and M3: MacosSketches.css). Sizes the app has no token
+   for are named here, with the canvas screen they come from. */
+.wm-illustration-timeline,
+.wm-illustration-window,
+.wm-illustration-laptop {
+  --wm-illustration-window-radius: 10px;      /* canvas O2 window */
+  --wm-illustration-glyph-radius: 4px;        /* canvas O1 .ec .ic */
+  --wm-illustration-glyph-size: 12px;         /* canvas O1 glyph */
+  --wm-illustration-glyph-stroke: 1.6px;      /* canvas O1 glyph */
+  --wm-illustration-dot-size: 3px;            /* canvas O1 axis dot */
+  --wm-illustration-axis-gap: 6px;            /* canvas O1 axis label to dot */
+  --wm-illustration-hour-height: 64px;        /* canvas O1, 1h entry */
+  --wm-illustration-half-hour-height: 36px;   /* canvas O1, 30m entry */
+  --wm-illustration-event-header: 32px;       /* = --tl-event-header-max-height (TimelineEvent.css) */
+}
+
+/* ---- O1: timeline excerpt ---- */
+.wm-illustration-timeline {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  grid-template-rows: var(--wm-illustration-hour-height) var(--wm-illustration-half-hour-height);
+  gap: var(--size-xs) var(--size-s);
+  padding: var(--size-m) var(--size-m) var(--size-m) var(--size-xs);
+  border-radius: var(--size-m);
+  background: var(--surface);
+}
+.wm-illustration-axis {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--wm-illustration-axis-gap);
+  height: var(--wm-illustration-event-header);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.wm-illustration-axis-dot {
+  flex: none;
+  width: var(--wm-illustration-dot-size);
+  height: var(--wm-illustration-dot-size);
+  border-radius: 50%;
+  background: var(--ink-4);
+}
+/* The real entry is positioned absolutely in the timeline; here it fills its grid cell. */
+.wm-illustration-event { position: relative; min-width: 0; }
+.wm-illustration-event .wm-timeline-event { top: 0; bottom: 0; }
+
+.wm-illustration-glyph {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--app-icon-size);
+  height: var(--app-icon-size);
+  border-radius: var(--wm-illustration-glyph-radius);
+  background: var(--ink-3);
+  color: var(--surface-2);
+}
+.wm-illustration-glyph svg {
+  width: var(--wm-illustration-glyph-size);
+  height: var(--wm-illustration-glyph-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--wm-illustration-glyph-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- O2: window with its title highlighted ---- */
+.wm-illustration-window {
+  --wm-illustration-window-bar: 32px;         /* canvas O2 title bar */
+  --wm-illustration-small-glyph: 14px;        /* canvas O2 */
+  --wm-illustration-small-glyph-svg: 10px;    /* canvas O2 */
+  --wm-illustration-mark-pad-y: 5px;          /* canvas O2 mark: 16px line + 2px padding, here around trimmed text */
+  --wm-illustration-mark-pad-x: 5px;          /* canvas O2 mark */
+  --wm-illustration-control-size: 8px;        /* canvas O2 window buttons */
+  --wm-illustration-control-stroke: 1.2px;    /* canvas O2 window buttons */
+  --wm-illustration-line-height: 7px;         /* canvas O2 gray content lines */
+  --wm-illustration-content-pad: 14px;        /* canvas O2 */
+
+  overflow: hidden;
+  border-radius: var(--wm-illustration-window-radius);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-window);
+}
+.wm-illustration-window-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--size-s);
+  height: var(--wm-illustration-window-bar);
+  padding: 0 var(--size-s);
+  border-bottom: 1px solid var(--line-3);
+}
+.wm-illustration-glyph--small {
+  width: var(--wm-illustration-small-glyph);
+  height: var(--wm-illustration-small-glyph);
+  border-radius: calc(var(--wm-illustration-glyph-radius) - 1px);
+}
+.wm-illustration-glyph--small svg {
+  width: var(--wm-illustration-small-glyph-svg);
+  height: var(--wm-illustration-small-glyph-svg);
+}
+.wm-illustration-window-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: var(--wm-illustration-mark-pad-y) var(--wm-illustration-mark-pad-x);
+  border-radius: var(--wm-illustration-glyph-radius);
+  background: var(--event-background);
+  color: var(--ink-2);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+.wm-illustration-window-controls {
+  flex: none;
+  display: flex;
+  gap: calc(var(--size-xs) + 2px);
+  margin-left: auto;
+}
+.wm-illustration-window-controls i {
+  display: block;
+  width: var(--wm-illustration-control-size);
+  height: var(--wm-illustration-control-size);
+  border: var(--wm-illustration-control-stroke) solid var(--line-strong);
+  border-radius: 2px;
+}
+.wm-illustration-window-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-s);
+  padding: var(--wm-illustration-content-pad) var(--wm-illustration-content-pad) var(--size-l);
+}
+.wm-illustration-window-content i {
+  display: block;
+  height: var(--wm-illustration-line-height);
+  border-radius: var(--size-xs);
+  background: var(--line-3);
+}
+.wm-illustration-window-content i:nth-child(1) { width: 92%; }
+.wm-illustration-window-content i:nth-child(2) { width: 78%; }
+.wm-illustration-window-content i:nth-child(3) { width: 85%; }
+
+/* ---- O3: laptop with lock ---- */
+.wm-illustration-laptop {
+  --wm-illustration-laptop-width: 88px;       /* canvas O3 */
+  --wm-illustration-laptop-height: 68px;      /* canvas O3 */
+  --wm-illustration-laptop-stroke: 1.6px;     /* canvas O3, in viewBox units */
+
+  display: flex;
+  padding: var(--size-xs) 0;
+}
+.wm-illustration-laptop svg {
+  width: var(--wm-illustration-laptop-width);
+  height: var(--wm-illustration-laptop-height);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: var(--wm-illustration-laptop-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

@@ -57,3 +57,22 @@
   --size-xxl: 24px;
   --app-icon-size: 16px;
 }
+
+/* Claude Design, noch nicht in Figma: the onboarding (docs/design/onboarding/claude-design-tokens.json,
+   names there in the comments). Light here, dark below. Listed in docs/design/figma-map.md. */
+:root {
+  --line-strong: #d1d1d1;            /* border-strong: page dots, switch track, outlines in the sketches */
+  --guide: #1a66d9;                  /* blue only in the macOS sketches (switch, highlighted button) */
+  --on-guide: #ffffff;               /* text on --guide, switch knob */
+  --sketch-cursor: #0a0a0a;          /* mouse pointer in the M2 sketch: macOS draws it dark in both modes */
+  --sketch-cursor-outline: #ffffff;
+  --shadow-window: 0 0 0 1px #0000000f, 0 12px 32px #0000001a; /* shadow-window: window and dialog sketches */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --line-strong: #3a3a3a;
+    --guide: #2a74e0;                /* a bit lighter for the dark surface; white text keeps 4.5:1 */
+    --shadow-window: 0 0 0 1px #ffffff14, 0 12px 32px #00000080;
+  }
+}

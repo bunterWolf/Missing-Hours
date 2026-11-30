@@ -1,0 +1,169 @@
+/* Claude Design: onboarding canvas, window ".w2" (docs/design/onboarding/onboarding-screens.dc.html),
+   motion from intro-prototype.dc.html. Not in Figma; sizes without a token are named here. */
+.wm-onboarding {
+  --wm-onboarding-pad-x: 32px;              /* canvas .w2 .bd / .ft2 */
+  --wm-onboarding-gap: 22px;                /* canvas .w2 .bd */
+  --wm-onboarding-icon-gap: 20px;           /* canvas M1, M1b */
+  --wm-onboarding-figure-gap: 14px;         /* canvas O2: window to "Never" line */
+  --wm-onboarding-footer-pad-bottom: 26px;  /* canvas .w2 .ft2 */
+  --wm-onboarding-footer-min-height: 36px;  /* canvas .w2 .ft2 (= button height) */
+  --wm-onboarding-footnote-pad-bottom: 16px; /* canvas O3 */
+  --wm-onboarding-icon-size: 44px;          /* canvas O1, M1 */
+  --wm-onboarding-icon-radius: 10px;        /* canvas O1, M1 */
+  --wm-onboarding-dot: 6px;                 /* canvas .dots */
+  --wm-onboarding-link-offset: 2px;         /* canvas .help a */
+
+  /* Motion (canvas intro prototype) */
+  --wm-onboarding-slide-duration: 0.32s;
+  --wm-onboarding-slide-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --wm-onboarding-slide-distance: 10px;
+  --wm-onboarding-slide-footer-delay: 0.06s;
+  --wm-onboarding-icon-duration: 1.5s;
+  --wm-onboarding-icon-ease: cubic-bezier(0.65, 0, 0.25, 1);
+  --wm-onboarding-icon-scale: 1.9;
+  --wm-onboarding-fade-duration: 0.5s;
+  --wm-onboarding-fade-distance: 6px;
+
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.wm-onboarding-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: var(--wm-onboarding-gap);
+  padding: 0 var(--wm-onboarding-pad-x);
+}
+.wm-onboarding-body--icon { gap: var(--wm-onboarding-icon-gap); }
+
+.wm-onboarding-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-s);
+}
+.wm-onboarding-icon {
+  display: block;
+  width: var(--wm-onboarding-icon-size);
+  height: var(--wm-onboarding-icon-size);
+  border-radius: var(--wm-onboarding-icon-radius);
+}
+.wm-onboarding-intro-icon {
+  display: flex;
+  width: max-content;
+  margin-bottom: var(--size-s);
+}
+.wm-onboarding-title { color: var(--ink); }
+.wm-onboarding-text { color: var(--ink-3); }
+.wm-onboarding-figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-onboarding-figure-gap);
+}
+.wm-onboarding-caption { color: var(--ink-3); }
+
+/* ---- Footer: page dots and button, or a help line ---- */
+.wm-onboarding-footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-m);
+  min-height: var(--wm-onboarding-footer-min-height);
+  padding: 0 var(--wm-onboarding-pad-x) var(--wm-onboarding-footer-pad-bottom);
+}
+.wm-onboarding-footer--above-footnote { padding-bottom: var(--size-xl); }
+.wm-onboarding-dots {
+  display: flex;
+  gap: var(--wm-onboarding-dot);
+}
+.wm-onboarding-dot {
+  width: var(--wm-onboarding-dot);
+  height: var(--wm-onboarding-dot);
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+.wm-onboarding-dot--current { background: var(--ink); }
+
+.wm-onboarding-help { color: var(--ink-3); }
+.wm-onboarding-footnote {
+  flex: none;
+  padding: 0 var(--wm-onboarding-pad-x) var(--wm-onboarding-footnote-pad-bottom);
+  text-align: center;
+}
+/* Links in help lines are buttons: they ask the main process, nothing is navigated. */
+.wm-onboarding-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: var(--wm-onboarding-link-offset);
+  cursor: pointer;
+}
+.wm-onboarding-link:hover { color: var(--ink); }
+.wm-onboarding-link:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: var(--wm-onboarding-link-offset);
+}
+
+/* ---- Motion ---- */
+/* Every screen after O1 slides in; the footer a moment later. */
+.wm-onboarding--slide .wm-onboarding-body,
+.wm-onboarding--slide .wm-onboarding-footer,
+.wm-onboarding--slide .wm-onboarding-footnote {
+  animation: wm-onboarding-slide-in var(--wm-onboarding-slide-duration) var(--wm-onboarding-slide-ease) both;
+}
+.wm-onboarding--slide .wm-onboarding-footer,
+.wm-onboarding--slide .wm-onboarding-footnote { animation-delay: var(--wm-onboarding-slide-footer-delay); }
+@keyframes wm-onboarding-slide-in {
+  from { opacity: 0; transform: translateX(var(--wm-onboarding-slide-distance)); }
+  to { opacity: 1; transform: none; }
+}
+
+/* O1 at the start: the icon appears large in the middle of the window and moves to its place
+   (start offset measured in IntroSteps.js), then title, text, picture and footer fade in. */
+.wm-onboarding-intro-icon--moving {
+  --wm-onboarding-icon-from: translate(var(--wm-onboarding-icon-from-x), var(--wm-onboarding-icon-from-y)) scale(var(--wm-onboarding-icon-scale));
+  animation: wm-onboarding-icon var(--wm-onboarding-icon-duration) var(--wm-onboarding-icon-ease) both;
+}
+@keyframes wm-onboarding-icon {
+  0% { opacity: 0; transform: var(--wm-onboarding-icon-from); }
+  18% { opacity: 1; transform: var(--wm-onboarding-icon-from); }
+  55% { transform: var(--wm-onboarding-icon-from); }
+  100% { opacity: 1; transform: none; }
+}
+.wm-onboarding--intro .wm-onboarding-title,
+.wm-onboarding--intro .wm-onboarding-text,
+.wm-onboarding--intro .wm-onboarding-body > :nth-child(2),
+.wm-onboarding--intro .wm-onboarding-footer {
+  animation: wm-onboarding-fade-up var(--wm-onboarding-fade-duration) ease-out both;
+}
+/* Delays of the canvas .in-1 to .in-4 */
+.wm-onboarding--intro .wm-onboarding-title { animation-delay: 1.35s; }
+.wm-onboarding--intro .wm-onboarding-text { animation-delay: 1.55s; }
+.wm-onboarding--intro .wm-onboarding-body > :nth-child(2) { animation-delay: 1.8s; }
+.wm-onboarding--intro .wm-onboarding-footer { animation-delay: 2s; }
+@keyframes wm-onboarding-fade-up {
+  from { opacity: 0; transform: translateY(var(--wm-onboarding-fade-distance)); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wm-onboarding--slide .wm-onboarding-body,
+  .wm-onboarding--slide .wm-onboarding-footer,
+  .wm-onboarding--slide .wm-onboarding-footnote,
+  .wm-onboarding-intro-icon--moving,
+  .wm-onboarding--intro .wm-onboarding-title,
+  .wm-onboarding--intro .wm-onboarding-text,
+  .wm-onboarding--intro .wm-onboarding-body > :nth-child(2),
+  .wm-onboarding--intro .wm-onboarding-footer { animation: none; }
+}

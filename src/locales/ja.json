@@ -53,5 +53,58 @@
     "time": "{{time, time}}",
     "durationHoursMinutes": "{{hours}}時間{{minutes}}分",
     "durationMinutes": "{{minutes}}分"
+  },
+  "onboarding": {
+    "pageOf": "{{total}} ページ中 {{current}} ページ",
+    "next": "次へ",
+    "startTracking": "記録を開始",
+    "o1": {
+      "title": "Missing Hours をお試しいただきありがとうございます",
+      "text": "作業内容をアプリが自動で記録します。一日の終わりに、時間をどこに使ったかがわかります。",
+      "imageLabel": "Missing Hours のタイムラインの一部",
+      "sampleDocument": "提案書_Miller & Co.docx",
+      "sampleSheet": "作業時間_Q4.xlsx"
+    },
+    "o2": {
+      "title": "記録するもの、決して記録しないもの",
+      "text": "前面にあるアプリと、そのウィンドウのタイトルです。たいていは文書名、メールの件名、Web ページの名前です。",
+      "sampleWindowTitle": "提案書_Miller & Co.docx – Word",
+      "imageLabel": "タイトル「{{title}}」が強調表示されたウィンドウ",
+      "never": "記録しないもの：キー入力、スクリーンショット、ファイルの内容。"
+    },
+    "o3": {
+      "title": "このコンピューターの中だけに",
+      "text": "データがこのコンピューターの外に出ることはありません。アカウントも不要です。記録は 30 日後に自動で削除されます。",
+      "imageLabel": "鍵の付いたノートパソコン",
+      "openSource": "Missing Hours はオープンソースです · <github>GitHub</github>"
+    },
+    "m1": {
+      "title": "アクセスの許可が必要です",
+      "text": "Missing Hours がウィンドウのタイトルを読み取るには、macOS の「画面収録」の許可が必要です。画面が録画されることはありません。",
+      "button": "許可する"
+    },
+    "m2": {
+      "title": "Missing Hours をオンにする",
+      "text": "システム設定はすでに開いています。スイッチをオンにすると、macOS がパスワードまたは Touch ID を求めます。",
+      "listScreenAndAudio": "画面収録とシステムオーディオ録音",
+      "listScreen": "画面収録",
+      "imageLabel": "macOS のリストの図：Missing Hours のスイッチがオンになる",
+      "help": "うまくいかない場合は <reopen>ページを再度開く</reopen> か <add>アプリをリストに追加</add>"
+    },
+    "m3": {
+      "title": "再起動します",
+      "quitReopen": "終了して再度開く",
+      "later": "後で",
+      "text": "macOS にこのウィンドウが表示されます。「{{button}}」をクリックすれば準備完了です。",
+      "dialogText": "“Missing Hours”は、終了するまで画面にアクセスできません。",
+      "imageLabel": "「{{button}}」ボタンが強調表示された macOS のダイアログの図",
+      "help": "ウィンドウが表示されない場合は <relaunch>手動で再起動</relaunch>"
+    },
+    "m1b": {
+      "title": "もう一度アクセスの許可が必要です",
+      "text": "macOS は、Missing Hours がウィンドウのタイトルを引き続き読み取ってよいかを定期的に確認します。許可を更新するまで、何も記録されません。",
+      "kept": "これまでの記録はそのまま残ります。",
+      "button": "許可を更新"
+    }
   }
 }
