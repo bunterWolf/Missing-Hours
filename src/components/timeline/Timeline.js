@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { getHourHeight, getTimeRange, getGridMarks, getEventGeometry, getScrollTarget } from './timelineGeometry';
 import TimelineHourGrid from './TimelineHourGrid';
 import TimelineEvent from './TimelineEvent';
+import SelectionSum from './SelectionSum';
+import { EMPTY_SELECTION, isSelectable, pruneSelection, selectOnly, selectionKey, selectionSummary, toggleBlock } from './blockSelection';
 import { toLocalDateKey } from '../dateKey';
 import './Timeline.css';
 
@@ -28,6 +30,8 @@ const Timeline = ({
   const scrolledDateRef = useRef(null);
   // Scroll viewport height; short days grow their range to fill it (see getTimeRange).
   const [viewportHeight, setViewportHeight] = useState(0);
+  // Selected blocks (keys from blockSelection.js); the sum shows at the bottom while any is selected.
+  const [selection, setSelection] = useState(EMPTY_SELECTION);
 
   // Format hour for the gutter labels (locale-aware)
   const formatHour = (hour) => {
@@ -74,6 +78,27 @@ const Timeline = ({
 
   const timelineEvents = activityData?.aggregated?.timelineOverview || [];
   const isToday = displayedDate === toLocalDateKey();
+
+  // Another day or another zoom shows other blocks: start without a selection.
+  useEffect(() => {
+    setSelection(EMPTY_SELECTION);
+  }, [displayedDate, aggregationInterval]);
+
+  // New data can merge or split blocks; a block that is gone is no longer selected.
+  useEffect(() => {
+    setSelection((current) => pruneSelection(current, timelineEvents));
+  }, [activityData]);
+
+  const hasSelection = selection.size > 0;
+  // Escape clears the selection.
+  useEffect(() => {
+    if (!hasSelection) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setSelection(EMPTY_SELECTION);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [hasSelection]);
 
   const hasContent = timelineEvents.length > 0 || currentTrackingBlock !== null;
 
@@ -138,28 +163,44 @@ const Timeline = ({
     );
   }
 
+  const { count: selectedCount, duration: selectedDuration } = selectionSummary(selection, timelineEvents);
+
   return (
-    <div ref={scrollRef} className="wm-timeline">
-      <div className="wm-timeline-content" style={{ height: totalHeight }}>
-        <TimelineHourGrid marks={gridMarks} formatHour={formatHour} />
-        <div className="wm-timeline-lane">
-          {timelineEvents.map((event, index) => (
-            <TimelineEvent
-              key={event.id != null ? event.id : index}
-              event={event}
-              geometry={getEventGeometry(event, startMin, pxPerMin)}
-              formatDuration={formatDuration}
-            />
-          ))}
-          {currentTrackingBlock && (
-            <TimelineEvent
-              event={currentTrackingBlock}
-              geometry={trackingGeometry}
-              formatDuration={formatDuration}
-            />
-          )}
+    <div className="wm-timeline-frame">
+      <div ref={scrollRef} className="wm-timeline">
+        <div className="wm-timeline-content" style={{ height: totalHeight }}>
+          <TimelineHourGrid marks={gridMarks} formatHour={formatHour} />
+          <div className="wm-timeline-lane">
+            {timelineEvents.map((event, index) => {
+              const key = selectionKey(event);
+              const selectable = isSelectable(event);
+              return (
+                <TimelineEvent
+                  key={event.id != null ? event.id : index}
+                  event={event}
+                  geometry={getEventGeometry(event, startMin, pxPerMin)}
+                  formatDuration={formatDuration}
+                  isSelected={selectable && selection.has(key)}
+                  onToggle={selectable ? () => setSelection((current) => toggleBlock(current, key)) : undefined}
+                  onSelectOnly={selectable ? () => setSelection(selectOnly(key)) : undefined}
+                />
+              );
+            })}
+            {currentTrackingBlock && (
+              <TimelineEvent
+                event={currentTrackingBlock}
+                geometry={trackingGeometry}
+                formatDuration={formatDuration}
+              />
+            )}
+          </div>
         </div>
       </div>
+      <SelectionSum
+        count={selectedCount}
+        duration={formatDuration(selectedDuration)}
+        onClear={() => setSelection(EMPTY_SELECTION)}
+      />
     </div>
   );
 };

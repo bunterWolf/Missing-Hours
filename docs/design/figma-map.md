@@ -265,6 +265,24 @@ Kleine Texte (Hilfezeilen, „Nie: …“, Achse, Skizzen) nutzen die vorhandene
 `.text-m-primary` (12px statt 11–13px auf der Leinwand). Maße ohne Token stehen als benannte Konstanten
 oben in `Onboarding.css`, `Illustrations.css` und `MacosSketches.css`.
 
+## 6b. Blöcke auswählen (Claude Design, nicht in Figma)
+
+Vom Artboard „Auswahl Kalkulation · Klick-Dummy“ auf der Claude-Design-Leinwand (dasselbe Artefakt wie die
+App-Entwürfe); die Texte der Pille sind Variante B aus „Auswahl-Pille · Text-Varianten“. Das Artboard
+„Auswahl · Festgelegt“ zeigt den Rahmen noch außen, der Klick-Dummy gilt.
+
+| Leinwand | Datei (`src/components/`) | Klassen |
+|---|---|---|
+| Block, wählbar (`button.ev`, `.is-sel`, `.is-press`) | `timeline/TimelineEvent.js`, `TimelineEvent.css` | `wm-timeline-event.is-selectable`, `.is-selected`, `.is-pressed` |
+| Summen-Pille (`.pill`, `.pill-l`, `.pill-sep`, `.pill-x`) | `timeline/SelectionSum.js`, `SelectionSum.css` | `wm-selection-sum`, `-label`, `-total`, `-separator`, `-clear` |
+| Auswahl-Logik und Summe | `timeline/blockSelection.js` (Tests: `blockSelection.test.js`) | |
+| × in der Pille | `ui/Icon` (`close`, 14 px) | `wm-icon` |
+
+Farben: Rahmen 2 px in der Textfarbe des Blocks (`currentColor`) innerhalb des 1-px-Rands in `--surface`;
+gedrückt 20 % Weiß über dem Hintergrund (`--tl-event-pressed-overlay`); Pille `--ink` mit Text in
+`--surface-2` (im Dark Mode also hell, wie `wm-button--primary`), Beschriftung 62 %, Trennstrich 18 %.
+Maße ohne Token stehen als benannte Konstanten oben in `TimelineEvent.css` und `SelectionSum.css`.
+
 ## 7. Update-Checkliste (Figma hat sich geändert)
 
 1. **Variable geändert** → Zeile in `src/styles/tokens.css` anpassen (beide Modi). Bei `Surface 2` zusätzlich

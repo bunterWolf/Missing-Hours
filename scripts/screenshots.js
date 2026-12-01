@@ -1,10 +1,10 @@
 // Layout check in every UI language: starts the built app with sample data (--mock-data) once per
 // language, in that language's typical region (the Store package language, e.g. en-US: 12-hour
-// clock), takes screenshots of today, the sample day (tracking and paused), the open zoom choice, a
-// long day (longest date label of the language, long footer values) and the settings (also as in
-// the Microsoft Store package) in light and dark, plus every onboarding screen (one app start each),
-// and reports UI texts that are cut off, wrap, or are covered (the onboarding headings and body
-// texts may wrap, see WRAPPING_TEXT).
+// clock), takes screenshots of today, the sample day (tracking, two blocks selected, paused), the
+// open zoom choice, a long day (longest date label of the language, long footer values) and the
+// settings (also as in the Microsoft Store package) in light and dark, plus every onboarding screen
+// (one app start each), and reports UI texts that are cut off, wrap, or are covered (the onboarding
+// headings and body texts may wrap, see WRAPPING_TEXT).
 // Run via `npm run screenshots` (builds first); `node scripts/screenshots.js de ja` checks only some
 // languages.
 //
@@ -126,6 +126,16 @@ async function checkLanguage(language, report) {
       await page.emulateMedia({ colorScheme: theme });
 
       await shoot(page, language, 'day', theme, report);
+
+      // Two selected blocks and their sum at the bottom (reduced motion: the pill shows at once).
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await page.click('.wm-timeline-event.is-selectable >> nth=0');
+      await page.click('.wm-timeline-event.is-selectable >> nth=1');
+      await page.waitForSelector('.wm-selection-sum.is-shown');
+      await shoot(page, language, 'selection', theme, report);
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('.wm-selection-sum:not(.is-shown)', { state: 'attached' });
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'no-preference' });
 
       // Paused (in mock data mode the button only switches a flag), then tracking again.
       await page.click('.wm-tracking-button');

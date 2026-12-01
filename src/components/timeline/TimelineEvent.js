@@ -1,5 +1,6 @@
 // Figma: .Event-Master 2007:199 (variants: Inactive 84653:1247, Tracking 84722:2213)
-import React, { useMemo } from 'react';
+// Selection (pressed, selected): Claude Design canvas, artboard "Auswahl Kalkulation · Klick-Dummy"
+import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import TrackingDot from '../ui/TrackingDot';
 import TrackingStatusText from './TrackingStatusText';
@@ -26,7 +27,10 @@ function getAppPalette(iconColor) {
 
 // One timeline block. App windows (and legacy Teams meetings) get colors computed from the
 // app's hue; inactive and the running block use --surface.
-export default function TimelineEvent({ event, geometry, formatDuration }) {
+// With onToggle the block is a button that can be selected: pressing lightens it, and the click
+// only counts when the mouse is released on the same block (moving off cancels it). A
+// double-click selects only this block. Keyboard: Enter or Space toggles it.
+export default function TimelineEvent({ event, geometry, formatDuration, isSelected = false, onToggle, onSelectOnly }) {
   const { t } = useTranslation();
   const isTracking = event.type === 'tracking';
   const isInactive = event.type === 'inactive';
@@ -40,6 +44,7 @@ export default function TimelineEvent({ event, geometry, formatDuration }) {
     () => (isApp ? getAppPalette(iconData?.color) : null),
     [isApp, iconData, colorScheme]
   );
+  const [isPressed, setIsPressed] = useState(false);
 
   const style = { top: geometry.top, height: geometry.height };
   let variant;
@@ -60,22 +65,46 @@ export default function TimelineEvent({ event, geometry, formatDuration }) {
       : (event.data?.title || event.data?.app || '');
   }
 
+  const content = (
+    <span className="wm-timeline-event-inner">
+      <span className="wm-timeline-event-header">
+        <span className="wm-timeline-event-title-group">
+          {isTracking && <TrackingDot />}
+          {isApp && iconData?.dataUrl && <img src={iconData.dataUrl} alt="" className="wm-timeline-event-icon" />}
+          {isTracking
+            ? <TrackingStatusText />
+            : <span className="wm-timeline-event-title text-m-primary">{title}</span>}
+        </span>
+        {!isTracking && (
+          <span className="wm-timeline-event-duration text-m-primary tnum">{formatDuration(event.duration)}</span>
+        )}
+      </span>
+    </span>
+  );
+
+  const className = `wm-timeline-event wm-timeline-event--${variant}`;
+  if (!onToggle) {
+    return <div className={className} style={style}>{content}</div>;
+  }
+
+  const release = () => setIsPressed(false);
   return (
-    <div className={`wm-timeline-event wm-timeline-event--${variant}`} style={style}>
-      <div className="wm-timeline-event-inner">
-        <div className="wm-timeline-event-header">
-          <div className="wm-timeline-event-title-group">
-            {isTracking && <TrackingDot />}
-            {isApp && iconData?.dataUrl && <img src={iconData.dataUrl} alt="" className="wm-timeline-event-icon" />}
-            {isTracking
-              ? <TrackingStatusText />
-              : <span className="wm-timeline-event-title text-m-primary">{title}</span>}
-          </div>
-          {!isTracking && (
-            <span className="wm-timeline-event-duration text-m-primary tnum">{formatDuration(event.duration)}</span>
-          )}
-        </div>
-      </div>
-    </div>
+    <button
+      type="button"
+      className={className + ' is-selectable' + (isSelected ? ' is-selected' : '') + (isPressed ? ' is-pressed' : '')}
+      style={style}
+      aria-pressed={isSelected}
+      onPointerDown={(e) => { if (e.button === 0) setIsPressed(true); }}
+      onPointerLeave={release}
+      onPointerCancel={release}
+      onClick={(e) => {
+        // detail 0: Enter or Space. A mouse click counts only while the press is still on the block.
+        if (e.detail === 0 || isPressed) onToggle();
+        release();
+      }}
+      onDoubleClick={onSelectOnly}
+    >
+      {content}
+    </button>
   );
 }
