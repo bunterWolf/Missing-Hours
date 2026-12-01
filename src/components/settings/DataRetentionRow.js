@@ -111,10 +111,8 @@ export default function DataRetentionRow({ onError }) {
 
   const handleKeyDown = (event) => {
     if (event.key === 'Enter') commitDays(); // the field keeps the focus, as in the design
-    if (event.key === 'Escape') {
-      showSaved(saved);
-      event.currentTarget.blur();
-    }
+    // Back to the saved value; the field keeps the focus (a blur here would still see the typed text)
+    if (event.key === 'Escape') showSaved(saved);
   };
 
   if (!saved) return null;
