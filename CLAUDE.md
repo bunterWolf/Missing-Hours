@@ -67,11 +67,13 @@ Main process / renderer process architecture connected via Electron IPC.
 | `src/watchers/ActiveWindowWatcher.ts` | Current active window/app (via `active-win`) |
 | `src/watchers/InactivityWatcher.ts` | `active` / `may_be_inactive` / `inactive` based on input since last heartbeats |
 | `src/store/AbsenceBackfill.ts` | Rule 7: on an `inactive` heartbeat, `backfillAbsence` walks back across days and converts `may_be_inactive` to `inactive` until the last `active` heartbeat or a gap > `MAX_HEARTBEAT_GAP_MS` (app not running / PC asleep); also `findLastActiveTimestamp`, `ABSENCE_THRESHOLD_MS` |
+| `src/store/DataRetention.ts` | Automatic deletion of older days (settings: on/off, 1 to 999 days, default on with 30): `datesToDelete` keeps the last N calendar days, today included; `ActivityStore.cleanupOldData` applies it at start and on a day change (once per calendar day), `previewDataRetention` / `setDataRetention` back the question before deleting in `settings/DataRetentionRow` |
 | `src/store/Onboarding.ts` | Pure onboarding rules: `migrateExistingUser` (existing users skip it), `resolveStart` (which screen at start), `o3Action`, `mayRecord` (nothing is recorded before the onboarding is completed and, on macOS, the screen permission is granted) |
 | `src/store/ScreenPermissionMonitor.ts` | macOS: 3 heartbeats in a row with "screen recording missing" (~90 s) block recording until the helper reports normally again; the caller shows M1b |
 | `src/main/onboardingIpc.ts` | Onboarding decision at start, IPC channels of the onboarding screens, `--onboarding=<screen>` preview (only with `--mock-data`) |
 | `src/main/screenPermission.ts` | macOS Screen Recording permission: query, request (via `desktopCapturer`, no image), open System Settings, relaunch |
 | `src/main/windowMode.ts` | Fixed onboarding window (380 × 478) versus the normal window (437 × 549, min 387 × 360) |
+| `src/main/startupTask.ts` | Microsoft Store package: reads whether the package's startup task is on (registry), for the autostart sentence in the settings |
 | `src/main/variant.ts` / `autoLaunch.ts` | Build variant (Microsoft Store, Mac App Store, download) and autostart (login items on macOS, `auto-launch` on Windows) |
 | `src/main/smokeTest.ts` | `--smoke-test`: self-test of a packaged Mac build on CI (temp userData, no window, nothing recorded) |
 | `scripts/mac-adhoc-sign.mjs` / `.github/workflows/mac-test-build.yml` | Ad-hoc signature and CI test builds of both Mac variants (sandbox and normal, arm64 and x64) for testers, until there is an Apple account |

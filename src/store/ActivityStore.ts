@@ -8,6 +8,7 @@ import { IntervalScheduler } from './IntervalScheduler';
 import { AggregationManager } from './AggregationManager';
 import { SettingsManager } from './SettingsManager';
 import { toLocalDateKey } from './dateKey';
+import { DataRetention, datesToDelete } from './DataRetention';
 import { ABSENCE_THRESHOLD_MS, ACTIVE_WINDOW_MS, backfillAbsence, findLastActiveTimestamp } from './AbsenceBackfill';
 
 // ---- TYPE DEFINITIONS ----
@@ -172,7 +173,6 @@ class ActivityStore {
            console.log(`[Store] No valid data loaded, ActivityState initialized with defaults.`);
        }
        this.timelineGenerator.setAggregationInterval(this.activityState.getAggregationInterval());
-       this.cleanupOldData();
     }
 
     this.aggregationManager = new AggregationManager(this.timelineGenerator, this.activityState);
@@ -185,6 +185,8 @@ class ActivityStore {
 
     this.ipcHandler = new ActivityIpc(this);
     this.ipcHandler.registerHandlers();
+
+    this.cleanupOldData();
 
     console.log(`ActivityStore initialized. Aggregation interval: ${this.activityState.getAggregationInterval()} minutes.`);
   }
@@ -370,6 +372,8 @@ class ActivityStore {
       }
       this.currentDayKey = newDateKey;
       // AggregationManager handles its cache internally, no need to clear here.
+      // The app often runs for days: apply the automatic deletion on the new day too.
+      this.cleanupOldData();
   }
 
   private updateHeartbeats(timestamp: number, heartbeatData: HeartbeatData): void {
@@ -459,71 +463,59 @@ class ActivityStore {
   }
 
   /**
-   * Checks for and removes data older than 30 days.
-   * Delegates deletion to ActivityState and cache clearing to AggregationManager if needed.
-   * Updates the last cleanup timestamp in ActivityState and saves data.
-   * Runs at most once per day.
+   * Automatic deletion of older days, as set in the settings ("Ältere Tracking-Daten automatisch löschen",
+   * rules in DataRetention.ts). Runs at start and on a day change, at most once per calendar day.
    * Does nothing if using mock data.
    */
   cleanupOldData(): void {
-    // Guard clause: Using mock data
     if (this.options.useMockData) {
       return;
     }
 
-    const now = Date.now();
-    const oneDayMs = 24 * 60 * 60 * 1000;
-
-    // Guard clause: Already cleaned up within the last day
-    if (this.activityState.getLastCleanupTime() > (now - oneDayMs)) {
+    // Already cleaned up today
+    if (this.getDateKey(this.activityState.getLastCleanupTime()) === this.getDateKey(Date.now())) {
       return;
     }
 
-    console.log('[Store] Running cleanup check for data older than 30 days...');
-    const thirtyDaysAgoTimestamp = now - (30 * oneDayMs);
-    const datesToDelete: string[] = this.getDatesOlderThan(thirtyDaysAgoTimestamp);
-
-    // Guard clause: No dates to delete
-    if (datesToDelete.length === 0) {
-        console.log('[Store] No old data found to clean up.');
-        // Still update cleanup time even if nothing was deleted
-        this.activityState.updateLastCleanupTime();
-        this.saveToDisk(); 
-        return;
-    }
-
-    // Perform deletion
-    console.log(`[Store] Cleaning up ${datesToDelete.length} days of old data: ${datesToDelete.join(', ')}`);
-    const todayKey = this.getDateKey(Date.now());
-    datesToDelete.forEach(dateKey => {
-      this.activityState.deleteDay(dateKey);
-      // Clear aggregation cache only if today's data is deleted
-      if (dateKey === todayKey) {
-          this.aggregationManager.clearCache();
-      }
-    });
-
-    // Update cleanup time and save
-    this.activityState.updateLastCleanupTime();
-    console.log("[Store] Saving data after cleanup check.");
-    this.saveToDisk();
+    this.deleteDays(this.previewDataRetention(this.settingsManager.getDataRetention()));
   }
 
-  // Helper for cleanupOldData
-  // Compares the local midnight of each dateKey with the threshold timestamp (local days).
-  private getDatesOlderThan(timestampThreshold: number): string[] {
-      const datesToDelete: string[] = [];
-      for (const dateKey of this.activityState.getAvailableDates()) {
-          try {
-              const dateTimestamp = new Date(dateKey + 'T00:00:00').getTime();
-              if (!isNaN(dateTimestamp) && dateTimestamp < timestampThreshold) {
-                  datesToDelete.push(dateKey);
-              }
-          } catch (e) {
-              console.warn(`[Store] Invalid date key encountered during cleanup check: ${dateKey}`, e);
-          }
-      }
-      return datesToDelete;
+  /**
+   * The stored days (YYYY-MM-DD, oldest first) that the given setting would delete now.
+   * The settings ask before saving a setting that deletes days.
+   */
+  previewDataRetention(retention: DataRetention): string[] {
+    return datesToDelete(this.activityState.getAvailableDates(), retention, Date.now());
+  }
+
+  /**
+   * Saves the automatic deletion setting and applies it right away (the user confirmed the deletion
+   * in the settings). Returns false for an invalid setting; then nothing is saved or deleted.
+   */
+  setDataRetention(retention: DataRetention): boolean {
+    if (!this.settingsManager.setDataRetention(retention)) {
+      return false;
+    }
+    if (!this.options.useMockData) {
+      this.deleteDays(this.previewDataRetention(retention));
+    }
+    return true;
+  }
+
+  // Deletes the given days, records the cleanup time, saves, and tells the renderer.
+  private deleteDays(dates: string[]): void {
+    if (dates.length > 0) {
+      console.log(`[Store] Deleting ${dates.length} days of old data: ${dates.join(', ')}`);
+    }
+    dates.forEach(dateKey => this.activityState.deleteDay(dateKey));
+    if (dates.includes(this.getDateKey(Date.now()))) {
+      this.aggregationManager.clearCache();
+    }
+    this.activityState.updateLastCleanupTime();
+    this.saveToDisk();
+    if (dates.length > 0) {
+      this.ipcHandler.notifyDaysDeleted(dates);
+    }
   }
 
   /**

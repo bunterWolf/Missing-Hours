@@ -3,7 +3,7 @@
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import locales from '../locales';
-import { formatDate } from './formats';
+import { formatDate, formatDateRange } from './formats';
 import { formatLocale, resolveLanguage } from './languages';
 
 const remote = require('electron').remote || require('@electron/remote');
@@ -46,6 +46,9 @@ i18next
     interpolation: {
       escapeValue: false, // React escapes
       format(value, format, lng) {
+        if (Array.isArray(value) && value.length === 2 && value.every((date) => date instanceof Date)) {
+          return formatDateRange(format, value, formatLocale(lng, systemLocale)) ?? value;
+        }
         if (!(value instanceof Date)) return value;
         return formatDate(format, value, formatLocale(lng, systemLocale)) ?? value;
       },

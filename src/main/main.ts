@@ -20,6 +20,7 @@ import { deriveIconColor, ExeIcon, readExeIcon } from './appIcon';
 import { buildVariant } from './variant';
 import { hasRecordedDays } from '../store/ActivityFileProbe';
 import { AutoLauncher, createAutoLauncher } from './autoLaunch';
+import { readStartupTaskEnabled } from './startupTask';
 import { LEGACY_USER_DATA_DIR_NAME, migrateLegacyUserData } from '../store/UserDataMigration';
 import { mayRecord, OnboardingScreen } from '../store/Onboarding';
 import { ScreenPermissionMonitor } from '../store/ScreenPermissionMonitor';
@@ -460,7 +461,8 @@ function registerIpcHandlers(): void { // Add return type void
     return {
       allowPrerelease: settingsManager.getAllowPrerelease(),
       isWindowsStore: variant.isWindowsStore,
-      isMacAppStore: variant.isMacAppStore
+      isMacAppStore: variant.isMacAppStore,
+      isMac: process.platform === 'darwin' // autostart text names the Mac
     };
   });
   
@@ -509,6 +511,11 @@ function registerIpcHandlers(): void { // Add return type void
       return { enabled: false, error: 'Activity store not initialized' };
     }
     
+    // Microsoft Store: Windows switches the package's startup task, the app only shows its state
+    if (variant.isWindowsStore) {
+      return { enabled: await readStartupTaskEnabled() };
+    }
+
     const settingsManager = activityStore.getSettingsManager();
     const enabled = settingsManager.getAutoLaunchEnabled();
     

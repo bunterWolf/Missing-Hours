@@ -381,6 +381,81 @@ describe('ActivityStore Aufräumen', () => {
   });
 });
 
+describe('ActivityStore automatisches Löschen nach Einstellung', () => {
+  const realNow = Date.now;
+  const os = require('os');
+  const { SettingsManager } = require('./SettingsManager');
+  let dir: string;
+  let store: ActivityStore;
+  let settings: any;
+  const days = (...keys: string[]) => Object.fromEntries(keys.map((key) => [key, { heartbeats: [] }]));
+
+  beforeEach(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-retention-'));
+    Date.now = () => new Date('2026-12-07T09:00:00').getTime();
+    settings = new SettingsManager();
+    jest.spyOn(settings, 'setDataRetention').mockImplementation(function (this: any, r: any) {
+      // Same validation, without writing the settings file of the test machine.
+      if (!Number.isInteger(r.days) || r.days < 1 || r.days > 999) return false;
+      this.settings.dataRetentionEnabled = r.enabled;
+      this.settings.dataRetentionDays = r.days;
+      return true;
+    });
+    store = new ActivityStore({ useMockData: false, storagePath: path.join(dir, 'store.json'), settingsManager: settings });
+    (store as any).activityState.setData({ version: 1, startTime: 0, lastCleanup: 0, aggregationInterval: 15, days: days('2026-11-07', '2026-11-08', '2026-11-30', '2026-12-01', '2026-12-07') });
+  });
+
+  afterEach(() => {
+    Date.now = realNow;
+    store.cleanup();
+    jest.restoreAllMocks();
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  test('previews without deleting', () => {
+    expect(store.previewDataRetention({ enabled: true, days: 7 })).toEqual(['2026-11-07', '2026-11-08', '2026-11-30']);
+    expect(store.getAvailableDates()).toHaveLength(5);
+  });
+
+  test('a shorter setting deletes right away and is saved', () => {
+    expect(store.setDataRetention({ enabled: true, days: 7 })).toBe(true);
+    expect(store.getAvailableDates()).toEqual(['2026-12-01', '2026-12-07']);
+    expect(settings.getDataRetention()).toEqual({ enabled: true, days: 7 });
+  });
+
+  test('turned off, nothing is deleted, also not by the daily cleanup', () => {
+    store.setDataRetention({ enabled: false, days: 1 });
+    (store as any).activityState.setData({ ...(store as any).activityState.getFullStoreData(), lastCleanup: 0 });
+    store.cleanupOldData();
+    expect(store.getAvailableDates()).toHaveLength(5);
+  });
+
+  test('an invalid setting deletes nothing and is not saved', () => {
+    expect(store.setDataRetention({ enabled: true, days: 0 })).toBe(false);
+    expect(store.getAvailableDates()).toHaveLength(5);
+    expect(settings.getDataRetention()).toEqual({ enabled: true, days: 30 });
+  });
+
+  test('the daily cleanup uses the saved number of days, once per calendar day', () => {
+    settings.setDataRetention({ enabled: true, days: 7 });
+    (store as any).activityState.setData({ ...(store as any).activityState.getFullStoreData(), lastCleanup: new Date('2026-12-07T08:00:00').getTime() });
+    store.cleanupOldData();
+    expect(store.getAvailableDates()).toHaveLength(5); // already ran today
+    (store as any).activityState.setData({ ...(store as any).activityState.getFullStoreData(), lastCleanup: new Date('2026-12-06T23:00:00').getTime() });
+    store.cleanupOldData();
+    expect(store.getAvailableDates()).toEqual(['2026-12-01', '2026-12-07']);
+  });
+
+  test('the day change while tracking runs the cleanup', () => {
+    settings.setDataRetention({ enabled: true, days: 30 });
+    (store as any).activityState.setData({ ...(store as any).activityState.getFullStoreData(), lastCleanup: new Date('2026-12-07T08:00:00').getTime() });
+    store.startTracking();
+    Date.now = () => new Date('2026-12-08T00:00:15').getTime(); // 30 days now start on 9 November
+    store.addHeartbeat({ userActivity: 'active', appWindow: { app: 'Word', title: 'Demo' } });
+    expect(store.getAvailableDates()).toEqual(['2026-11-30', '2026-12-01', '2026-12-07', '2026-12-08']);
+  });
+});
+
 // Store screenshots load their own sample day: --mock-data --mock-data-file=<path> (see main.ts).
 describe('ActivityStore mock data from a given file', () => {
   const os = require('os');

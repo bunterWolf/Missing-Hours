@@ -1,7 +1,8 @@
 import { ipcMain, BrowserWindow, IpcMainInvokeEvent, IpcMainEvent } from 'electron';
 import ActivityStore from './ActivityStore'; // Import ActivityStore to use its methods
 import { DayData } from './ActivityStore';
-import { AggregationIntervalMinutes } from './TimelineGenerator'; 
+import { AggregationIntervalMinutes } from './TimelineGenerator';
+import { DataRetention } from './DataRetention';
 
 /**
  * Handles IPC communication related to the ActivityStore.
@@ -51,6 +52,20 @@ export class ActivityIpc {
              }
         });
 
+        // Automatic deletion of older days (settings). The renderer previews which stored days a new
+        // setting deletes and asks before it saves such a setting.
+        ipcMain.handle('get-data-retention', (): DataRetention => {
+            return this.activityStore.getSettingsManager().getDataRetention();
+        });
+
+        ipcMain.handle('preview-data-retention', (event: IpcMainInvokeEvent, retention: DataRetention): string[] => {
+            return this.activityStore.previewDataRetention(retention);
+        });
+
+        ipcMain.handle('set-data-retention', (event: IpcMainInvokeEvent, retention: DataRetention): { success: boolean } => {
+            return { success: this.activityStore.setDataRetention(retention) };
+        });
+
         // Note: start/pause tracking are still handled via ipcMain.on as they don't return values directly
         ipcMain.on('start-tracking', (event: IpcMainEvent): void => {
             this.activityStore.startTracking();
@@ -78,6 +93,22 @@ export class ActivityIpc {
                     window.webContents.send('activity-data-updated', dateKey);
                 } catch (sendError) {
                     console.warn(`[IPC] Failed to send activity-data-updated to window ${window.id}:`, sendError);
+                }
+            }
+        });
+    }
+
+    /**
+     * Tells all renderer windows that stored days were deleted, so the day navigation drops them.
+     * @param dateKeys The deleted days (YYYY-MM-DD).
+     */
+    notifyDaysDeleted(dateKeys: string[]): void {
+        BrowserWindow.getAllWindows().forEach((window: BrowserWindow) => {
+            if (window && !window.isDestroyed() && window.webContents) {
+                try {
+                    window.webContents.send('activity-days-deleted', dateKeys);
+                } catch (sendError) {
+                    console.warn(`[IPC] Failed to send activity-days-deleted to window ${window.id}:`, sendError);
                 }
             }
         });
@@ -112,6 +143,9 @@ export class ActivityIpc {
         ipcMain.removeHandler('get-available-dates');
         ipcMain.removeHandler('get-aggregation-interval'); // Remove new handler
         ipcMain.removeHandler('set-aggregation-interval'); // Remove new handler
+        ipcMain.removeHandler('get-data-retention');
+        ipcMain.removeHandler('preview-data-retention');
+        ipcMain.removeHandler('set-data-retention');
         // Ensure listeners for 'on' events are also removed
         ipcMain.removeAllListeners('start-tracking');
         ipcMain.removeAllListeners('pause-tracking');

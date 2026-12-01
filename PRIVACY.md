@@ -27,7 +27,8 @@ Hast du in einer älteren Version einen eigenen Speicherort gewählt (zum Beispi
 wie OneDrive oder Dropbox), liegen die Daten weiterhin dort. Für diesen Dienst gelten dann dessen Bedingungen.
 
 **Wie lange die Daten bleiben**
-Missing Hours löscht aufgezeichnete Tage automatisch nach 30 Tagen. Wenn du die Microsoft-Store-Version
+Missing Hours löscht aufgezeichnete Tage automatisch nach 30 Tagen. In den Einstellungen kannst du die Zahl der
+Tage ändern oder das automatische Löschen ausschalten; dann bleiben die Daten, bis du es wieder einschaltest. Wenn du die Microsoft-Store-Version
 deinstallierst, kann Windows ihre Daten im Standard-Speicherort mit entfernen.
 
 **Internetverbindungen: nur für Updates**
@@ -76,7 +77,8 @@ If you chose your own storage location in an older version (for example a synced
 Dropbox), the data stays there, and that service's terms apply.
 
 **How long the data is kept**
-Missing Hours deletes recorded days automatically after 30 days. When you uninstall the Microsoft Store version,
+Missing Hours deletes recorded days automatically after 30 days. In the settings you can change the number of
+days or turn the automatic deletion off; then the data stays until you turn it on again. When you uninstall the Microsoft Store version,
 Windows may also remove its data in the default storage location.
 
 **Internet connections: only for updates**

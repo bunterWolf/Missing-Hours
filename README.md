@@ -23,7 +23,7 @@ timesheet or bill your hours without ever starting a stopwatch. Everything stays
 - **Daily timeline**: your day in blocks of 15, 10 or 5 minutes, with your programs' icons and colors;
   consecutive identical blocks are merged.
 - **Day summary**: active, inactive and tracked time at a glance.
-- **Last 30 days**: browse back through previous days; older days are deleted automatically.
+- **Last 30 days**: browse back through previous days; older days are deleted automatically (the number of days can be changed or the deletion turned off in the settings).
 - **Pause with one click** when something is private.
 - **Runs in the background** and can start with Windows (a setting; the Microsoft Store version starts with
   Windows by default).
@@ -243,7 +243,7 @@ Beta testers need to opt-in to receive beta updates:
 Activity data is stored in the app's user data directory (on Windows `%APPDATA%\missing-hours`, on macOS
 `~/Library/Application Support/missing-hours`; the Microsoft Store version may use its package folder, see
 [docs/MICROSOFT-STORE.md](docs/MICROSOFT-STORE.md)). The location can no longer be changed in the settings; a
-folder chosen in an older version stays in use. Days older than 30 days are deleted automatically.
+folder chosen in an older version stays in use. Days older than 30 days are deleted automatically; the settings change the number of days or turn this off.
 
 ## License
 

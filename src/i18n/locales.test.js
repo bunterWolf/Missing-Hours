@@ -26,6 +26,21 @@ const tags = (value) =>
 
 const languages = Object.keys(locales);
 
+// Plural keys (i18next: key_one, key_other, …) differ by language: Japanese has only _other, Polish
+// also _few and _many. Keys are compared by their base name; each language needs the forms its
+// whole numbers up to 999 use (plus _other), and nothing else.
+const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
+const pluralBase = (key) => key.replace(PLURAL_SUFFIX, '');
+const baseKeys = (leaves) => [...new Set(Object.keys(leaves).map(pluralBase))].sort();
+const pluralForms = (language) => {
+  const rules = new Intl.PluralRules(language);
+  const forms = new Set(['other']);
+  for (let n = 0; n <= 999; n++) forms.add(rules.select(n));
+  return [...forms].sort();
+};
+// The en text a key is compared with: the same key, or for a plural form en's _other.
+const referenceKey = (key, referenceLeaves) => (key in referenceLeaves ? key : `${pluralBase(key)}_other`);
+
 it('every supported language has a locale file and nothing else', () => {
   const files = fs.readdirSync(LOCALES_DIR).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, ''));
   expect(files.sort()).toEqual([...SUPPORTED_LANGUAGES].sort());
@@ -42,7 +57,15 @@ describe.each(languages)('%s', (language) => {
   const referenceLeaves = flatten(reference);
 
   it('has exactly the keys of en', () => {
-    expect(Object.keys(leaves).sort()).toEqual(Object.keys(referenceLeaves).sort());
+    expect(baseKeys(leaves)).toEqual(baseKeys(referenceLeaves));
+  });
+
+  it('has exactly the plural forms of the language', () => {
+    const pluralBases = [...new Set(Object.keys(referenceLeaves).filter((key) => PLURAL_SUFFIX.test(key)).map(pluralBase))];
+    for (const base of pluralBases) {
+      const forms = Object.keys(leaves).filter((key) => pluralBase(key) === base && key !== base).map((key) => key.match(PLURAL_SUFFIX)[1]);
+      expect({ base, forms: forms.sort() }).toEqual({ base, forms: pluralForms(language) });
+    }
   });
 
   it('has no empty texts', () => {
@@ -53,9 +76,9 @@ describe.each(languages)('%s', (language) => {
   });
 
   it('keeps the placeholders of en', () => {
-    const differing = Object.keys(referenceLeaves)
-      .filter((key) => key in leaves && key !== 'trackingPhrases')
-      .filter((key) => placeholders(leaves[key]).join() !== placeholders(referenceLeaves[key]).join());
+    const differing = Object.keys(leaves)
+      .filter((key) => referenceKey(key, referenceLeaves) in referenceLeaves && key !== 'trackingPhrases')
+      .filter((key) => placeholders(leaves[key]).join() !== placeholders(referenceLeaves[referenceKey(key, referenceLeaves)]).join());
     expect(differing).toEqual([]);
   });
 

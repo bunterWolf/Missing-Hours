@@ -1,6 +1,7 @@
 import * as path from 'path';
 import * as fs from 'fs';
 import { app } from 'electron';
+import { DataRetention, DEFAULT_DATA_RETENTION, isValidRetentionDays } from './DataRetention';
 
 // Erscheinungsbild: 'system' folgt dem Betriebssystem (Electron nativeTheme.themeSource)
 export type ThemeMode = 'system' | 'light' | 'dark';
@@ -16,6 +17,8 @@ export interface AppSettings {
   themeMode: ThemeMode;
   onboardingIntroDone: boolean; // O1-O3 einmal ganz durchgeklickt
   onboardingCompleted: boolean; // Onboarding fertig (Windows: nach O3, Mac: Freigabe war da)
+  dataRetentionEnabled: boolean; // Ältere Tracking-Daten automatisch löschen
+  dataRetentionDays: number; // ... nach so vielen Tagen (heute mitgezählt), siehe DataRetention.ts
 }
 
 /**
@@ -38,7 +41,9 @@ export class SettingsManager {
       autoLaunchEnabled: false, // Standard: Auto-Start deaktiviert
       themeMode: 'system',
       onboardingIntroDone: false,
-      onboardingCompleted: false
+      onboardingCompleted: false,
+      dataRetentionEnabled: DEFAULT_DATA_RETENTION.enabled,
+      dataRetentionDays: DEFAULT_DATA_RETENTION.days
     };
 
     // Lade Einstellungen aus der Datei, wenn sie existiert
@@ -89,6 +94,14 @@ export class SettingsManager {
           }
           if (typeof parsedSettings.onboardingCompleted === 'boolean') {
             this.settings.onboardingCompleted = parsedSettings.onboardingCompleted;
+          }
+
+          // Automatisches Löschen: ein ungültiger Wert fällt auf den Standard zurück (30 Tage)
+          if (typeof parsedSettings.dataRetentionEnabled === 'boolean') {
+            this.settings.dataRetentionEnabled = parsedSettings.dataRetentionEnabled;
+          }
+          if (isValidRetentionDays(parsedSettings.dataRetentionDays)) {
+            this.settings.dataRetentionDays = parsedSettings.dataRetentionDays;
           }
         }
         
@@ -198,6 +211,20 @@ export class SettingsManager {
     this.settings.onboardingIntroDone = flags.introDone;
     this.settings.onboardingCompleted = flags.completed;
     this.saveSettings();
+  }
+
+  /** Automatisches Löschen älterer Tage: an/aus und wie viele Tage bleiben. */
+  getDataRetention(): DataRetention {
+    return { enabled: this.settings.dataRetentionEnabled, days: this.settings.dataRetentionDays };
+  }
+
+  /** Speichert das automatische Löschen; ungültige Tage werden abgelehnt (false). */
+  setDataRetention(retention: DataRetention): boolean {
+    if (typeof retention.enabled !== 'boolean' || !isValidRetentionDays(retention.days)) return false;
+    this.settings.dataRetentionEnabled = retention.enabled;
+    this.settings.dataRetentionDays = retention.days;
+    this.saveSettings();
+    return true;
   }
 
   /** Existierte settings.json beim Laden? (bestehender Nutzer) */
