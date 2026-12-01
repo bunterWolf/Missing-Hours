@@ -48,7 +48,7 @@
   "themeLight": "Claro",
   "themeDark": "Escuro",
   "errorChangingTheme": "Erro ao alterar a aparência",
-  "dataRetention": "Apagar automaticamente dados de rastreamento antigos",
+  "dataRetention": "Apagar automaticamente dados antigos",
   "dataRetentionAfterDays_one": "Após {{days}} dia",
   "dataRetentionAfterDays_other": "Após {{days}} dias",
   "dataRetentionDaysLabel": "Dias",

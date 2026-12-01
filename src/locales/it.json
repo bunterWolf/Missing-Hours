@@ -48,7 +48,7 @@
   "themeLight": "Chiaro",
   "themeDark": "Scuro",
   "errorChangingTheme": "Errore durante la modifica dell'aspetto",
-  "dataRetention": "Elimina automaticamente i dati di tracciamento meno recenti",
+  "dataRetention": "Elimina automaticamente i dati più vecchi",
   "dataRetentionAfterDays_one": "Dopo {{days}} giorno",
   "dataRetentionAfterDays_other": "Dopo {{days}} giorni",
   "dataRetentionDaysLabel": "Giorni",

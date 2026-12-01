@@ -48,7 +48,7 @@
   "themeLight": "Clair",
   "themeDark": "Sombre",
   "errorChangingTheme": "Erreur lors de la modification de l'apparence",
-  "dataRetention": "Supprimer automatiquement les anciennes données de suivi",
+  "dataRetention": "Effacer automatiquement les anciennes données",
   "dataRetentionAfterDays_one": "Après {{days}} jour",
   "dataRetentionAfterDays_other": "Après {{days}} jours",
   "dataRetentionDaysLabel": "Jours",
