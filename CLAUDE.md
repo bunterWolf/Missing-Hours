@@ -37,6 +37,7 @@ one before making related changes, and **keep it in sync** when behavior changes
 | --- | --- |
 | Architecture, data model, aggregation/priority/merge rules | `docs/Engineering Design Dokument.md` |
 | What the app *must* do (user-facing requirements) | `docs/User Requirements.md` |
+| Setup, mock data, builds, icons, Store and README images | `docs/DEVELOPMENT.md` |
 | Stable release process | `docs/RELEASE-PROZESS.md` |
 | Beta release process | `docs/BETA-RELEASE-PROZESS.md` |
 | Microsoft Store package (MSIX), Partner Center steps (incl. updating Store listings via import), Store-specific behavior | `docs/MICROSOFT-STORE.md` |
@@ -76,7 +77,7 @@ Main process / renderer process architecture connected via Electron IPC.
 | `src/main/startupTask.ts` | Microsoft Store package: reads whether the package's startup task is on (registry), for the autostart sentence in the settings |
 | `src/main/variant.ts` / `autoLaunch.ts` | Build variant (Microsoft Store, Mac App Store, download) and autostart (login items on macOS, `auto-launch` on Windows) |
 | `src/main/smokeTest.ts` | `--smoke-test`: self-test of a packaged Mac build on CI (temp userData, no window, nothing recorded) |
-| `scripts/mac-adhoc-sign.mjs` / `.github/workflows/mac-test-build.yml` | Ad-hoc signature and CI test builds of both Mac variants (sandbox and normal, arm64 and x64) for testers, until there is an Apple account |
+| `scripts/mac-adhoc-sign.mjs` / `scripts/mac-after-pack.cjs` / `.github/workflows/mac-test-build.yml` | Ad-hoc signature (also of the Mac download ZIPs in every release, via the electron-builder `afterPack` hook) and CI test builds of both Mac variants (sandbox and normal, arm64 and x64) for testers, until there is an Apple account |
 | `src/store/UserDataMigration.ts` | The app was called Workmory before: on start, `migrateLegacyUserData` copies `settings.json` and the activity store from the old `Workmory` userData folder once, never overwriting; on failure `main.ts` keeps using the old folder |
 | `src/store/ActivityPersistence.ts` | JSON persistence in `app.getPath('userData')` |
 | `src/store/ActivityIpc.ts` | IPC bridge between store and renderer; tells the renderer about new data via `activity-data-updated` |
@@ -142,7 +143,7 @@ scripts/       # Mock-data generation, screenshots (lib/ shared by both screensh
 | `npm run release` | Stable release (version, changelog, tag, push → GitHub Actions) |
 | `npm run release:beta` | Beta pre-release from a `beta` branch |
 
-Mock data exists **only** for development/testing via the `--mock-data` flag. See README §"Using Mock Data".
+Mock data exists **only** for development/testing via the `--mock-data` flag. See `docs/DEVELOPMENT.md` §"Using Mock Data".
 
 ## Conventions & invariants
 
