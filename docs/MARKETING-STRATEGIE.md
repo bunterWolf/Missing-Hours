@@ -394,15 +394,16 @@ der eine kostenlose, private App baut.
 - [ ] Store-Eintrag live, mit überarbeiteten Texten und Screenshots in 12 Sprachen
 - [ ] Website live (mindestens DE und EN, dann die übrigen Sprachen)
 - [x] Platzhalter-Link in den Einstellungen durch `www.missing-hours.app` ersetzt (2026-11-19)
-- [x] README aktualisieren (2026-11-19); offen: Store-Badge einfügen, sobald der Eintrag live ist, und ein
-      Screenshot der Tagesansicht
+- [x] README aktualisieren (2026-11-19); Store-Badge, Screenshots, „Für wen“ und „Was sie nicht kann“
+      ergänzt (2026-11-30); offen: README-Bilder auf Windows mit echten Programmsymbolen neu erzeugen
+      ([DEVELOPMENT.md](DEVELOPMENT.md), „README Images“)
 - [x] GitHub-Repository-Beschreibung und Topics aktualisiert (2026-11-19)
 - [x] Lizenz entschieden: GPL-3.0 (2026-11-30, vorher PolyForm Shield 1.0.0; Abschnitt 10)
 - [x] Englischer Teil von PRIVACY.md an den deutschen angeglichen (2026-11-19)
 - [x] Store-Texte in 12 Sprachen um „kostenlos“, Einstiegsfrage, Suchbegriffe und Screenshot-Überschriften
       ergänzt (2026-11-19, [MICROSOFT-STORE.md](MICROSOFT-STORE.md)); Muttersprachler-Prüfung offen
 - [x] Vorzeigbare Beispieldaten für Screenshots: Beispieltag einer Beraterin mit echten Programmsymbolen,
-      Store-Bilder in 12 Sprachen per `npm run store-screenshots` (2026-11-20); offen: Screenshot fürs README
+      Store-Bilder in 12 Sprachen per `npm run store-screenshots` (2026-11-20); Screenshots fürs README (2026-11-30)
 
 ### Phase 1: Launch (2–4 Wochen)
 

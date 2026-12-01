@@ -54,6 +54,35 @@ nächste Beta von einer alten Version aus.
 **Nach einem stabilen Release** zählen die nächsten Betas von der stabilen Version aus weiter (aus
 `1.0.0` wird zum Beispiel `1.0.1-beta.0`, mit `feat`-Commits `1.1.0-beta.0`).
 
+## Release-Notes schreiben
+
+Der Workflow erstellt das Release ohne Text. Den Text danach auf GitHub eintragen (Release bearbeiten oder
+`gh release edit v<version> --notes-file notes.md`), auch bei Betas. Die Release-Seite ist für viele die erste
+Begegnung mit der App, darum für Menschen schreiben, nicht für Entwickler:
+
+- Englisch, kurz, aus Sicht der Nutzer: was ist neu, was ist behoben. Keine Commit-Hashes, keine internen
+  Namen (Komponenten, Dateien). Nur versprechen, was die App wirklich tut
+  ([MARKETING-STRATEGIE.md](MARKETING-STRATEGIE.md), Abschnitt 1).
+- Bei einem stabilen Release alles seit dem letzten stabilen Release zusammenfassen (die Betas eingeschlossen).
+- Am Ende immer der Block „Download“, damit niemand die falsche Datei nimmt.
+
+Vorlage:
+
+```markdown
+### New
+* …
+
+### Fixed
+* …
+
+### Download
+* **Windows 10 and 11:** [Microsoft Store](https://apps.microsoft.com/detail/9P2JR2B30DG4) (recommended), or `Missing-Hours-Setup-<version>-win-x64.exe` below. Both update themselves.
+* **macOS 12 and newer (experimental):** `Missing-Hours-<version>-mac-arm64.zip` (Apple silicon) or `…-mac-x64.zip` (Intel). Only signed ad hoc: after moving the app to "Applications", run `xattr -dr com.apple.quarantine "/Applications/Missing Hours.app"` once. No automatic updates yet.
+* The `.blockmap` and `latest*.yml` files are for the automatic updates; you don't need them.
+
+Full details: [CHANGELOG.md](https://github.com/bunterWolf/Missing-Hours/blob/main/CHANGELOG.md)
+```
+
 ## Technische Details
 
 ### Workflow (`.github/workflows/release.yml`)
