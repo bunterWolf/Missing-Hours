@@ -13,7 +13,6 @@ Free, automatic time tracking for your PC. No account, no cloud, no telemetry.</
 
 <p align="center">
   <a href="https://github.com/bunterWolf/Missing-Hours/releases/latest"><img src="https://img.shields.io/github/v/release/bunterWolf/Missing-Hours?label=version" alt="Latest version"></a>
-  <a href="https://github.com/bunterWolf/Missing-Hours/releases"><img src="https://img.shields.io/github/downloads/bunterWolf/Missing-Hours/total?label=downloads" alt="Downloads on GitHub"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/macOS-experimental-lightgrey" alt="macOS: experimental">
   <img src="https://img.shields.io/badge/languages-12-555" alt="12 languages">
