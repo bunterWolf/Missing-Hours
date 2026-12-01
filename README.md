@@ -41,7 +41,7 @@ timesheet or bill your hours without ever starting a stopwatch. Everything stays
 - It goes online only for updates: the installer version asks GitHub for new versions, the Microsoft Store
   version is updated by the Store. Fonts and icons come from your computer, nothing is loaded from the internet.
 - It sees which window is open, not what you type. No keystrokes, no screenshots.
-- The source code is public, so you can check all of this yourself.
+- Missing Hours is open source, so you can check all of this yourself.
 
 Details in the [privacy policy](PRIVACY.md).
 
@@ -249,7 +249,12 @@ folder chosen in an older version stays in use. Days older than 30 days are dele
 
 ## License
 
-Missing Hours is free to use for everyone, privately and at work. The source code is available under the
-[PolyForm Shield License 1.0.0](LICENSE.md): you may use, study and change it, but not use it to offer a product
-that competes with Missing Hours, for example by selling or publishing a copy of the app. The name
-"Missing Hours" and the app icon are not licensed for other products.
+Copyright (C) 2025-2026 Sebastian Wolf
+
+Missing Hours is free and open source software under the [GNU General Public License v3.0](LICENSE)
+(GPL-3.0-only). You may use, study, change and share it, privately and at work. If you publish a changed
+version, it must be under the GPL-3.0 too, with its source code.
+
+The license covers the code, not the name: as allowed by section 7(e) of the GPL-3.0, it grants no rights
+to "Missing Hours" or the app icon as the name or logo of another product. A changed version you publish
+needs its own name and icon.

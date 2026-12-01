@@ -268,5 +268,3 @@ Ergebnisse hier eintragen, dann entscheiden, ob der Store-Weg sich lohnt.
   Texte (`fr`, `pl`, `pt-BR`, `ja`). `m3.dialogText` ist nicht Apples genauer Wortlaut.
 - Apple-Entwicklerkonto, echte Signatur und Notarisierung (die Test-Builds sind nur ad hoc signiert),
   Einreichung im App Store und Prüfnotizen für App Review (Begründung der Bildschirmaufnahme).
-- `LICENSE.md` und `docs/MARKETING-STRATEGIE.md` sagen noch „PolyForm Shield“ und „nie Open Source“, das
-  Onboarding sagt „Open Source“. Der Nutzer zieht beides selbst nach.
