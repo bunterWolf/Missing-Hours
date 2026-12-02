@@ -2,6 +2,41 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.4.0-beta.0](https://github.com/bunterWolf/Missing-Hours/compare/v1.3.1...v1.4.0-beta.0) (2026-12-02)
+
+
+### Features
+
+* new onboarding with autostart step O4 per distribution channel ([a4cba70](https://github.com/bunterWolf/Missing-Hours/commit/a4cba706ce261f1636db38d01f9fc9d8697f002e))
+* select timeline blocks and show their total duration ([c56d724](https://github.com/bunterWolf/Missing-Hours/commit/c56d72428fa56d5dc4f694394519bf66d35d83a6))
+* settings per build and automatic deletion of older data ([cbab0dc](https://github.com/bunterWolf/Missing-Hours/commit/cbab0dc7a98057be60ce6e21047e6f7b51d482fd))
+
+
+### Bug Fixes
+
+* Escape in the day field keeps the saved value ([4df8710](https://github.com/bunterWolf/Missing-Hours/commit/4df8710556599106d9c9c1b5e0d5f848ebbb35ad))
+* O3 names the Mac on macOS ([2fb9bd9](https://github.com/bunterWolf/Missing-Hours/commit/2fb9bd96db439df00505679649c320e29614d2a8))
+* save the activity data and settings atomically ([e816bc3](https://github.com/bunterWolf/Missing-Hours/commit/e816bc3e911d8b003a43fc250ff0e108637eb678))
+* shorter title for the automatic deletion in es, fr, it and pt-BR ([56baa4c](https://github.com/bunterWolf/Missing-Hours/commit/56baa4c67cb3ea455487414ef04bea081f256bd2))
+
+
+### Maintenance
+
+* license Missing Hours under GPL-3.0 ([97e5332](https://github.com/bunterWolf/Missing-Hours/commit/97e53323dc020f809b7c63c769a7e47d82d1ecc7))
+
+
+### Tests
+
+* simulate the failing settings write on the atomic temp file ([b752066](https://github.com/bunterWolf/Missing-Hours/commit/b75206665247ab8989c067b1adc54838c604ea46))
+
+
+### Documentation
+
+* drop outdated license note from Mac App Store doc ([3aaa2c9](https://github.com/bunterWolf/Missing-Hours/commit/3aaa2c9112fe646960267a24d0acb82cfdcfe221))
+* drop the download badge, it counts the update checks ([1cd839b](https://github.com/bunterWolf/Missing-Hours/commit/1cd839b6953178700059c52bb7a7b45245e0801b))
+* marketing-friendly README with screenshots, Store badge and download table ([5942597](https://github.com/bunterWolf/Missing-Hours/commit/5942597df75dadfb0184a51b053d1083064e265c))
+* README images with the real program icons ([31cb01d](https://github.com/bunterWolf/Missing-Hours/commit/31cb01db2508681bf7d92e19025eca05bd579a12))
+
 ### [1.3.1](https://github.com/bunterWolf/Missing-Hours/compare/v1.3.1-beta.0...v1.3.1) (2026-11-30)
 
 ### [1.3.1-beta.0](https://github.com/bunterWolf/Missing-Hours/compare/v1.3.0...v1.3.1-beta.0) (2026-11-30)
