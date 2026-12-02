@@ -26,6 +26,7 @@
 
 ### Onboarding & Permission
 - The user must see, before anything is recorded, what the application does, what it records (program and window title, never keystrokes, clicks or screen content) and that the data stays on their computer, and must agree explicitly (start tracking) before recording begins.
+- The user must be asked during the onboarding whether the application should start with the computer (autostart), and the answer must be applied. In the Microsoft Store package, where Windows starts the application already, the user must be told so and where to turn it off.
 - The user who already uses the application must not see the onboarding after an update, and recording must not stop because of it.
 - On macOS, the user must be guided through granting the "Screen Recording" permission (needed to read window titles; no image is recorded), and nothing is recorded until it is granted.
 - On macOS, the user must be told when macOS takes the permission away and be led back to granting it. Their earlier entries stay.

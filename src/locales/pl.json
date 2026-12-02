@@ -76,32 +76,41 @@
     "startTracking": "Rozpocznij rejestrowanie",
     "o1": {
       "title": "Fajnie, że wypróbowujesz Missing Hours",
-      "text": "Aplikacja sama zapamiętuje, nad czym pracujesz. Wieczorem zobaczysz, gdzie podziały się twoje godziny.",
-      "imageLabel": "Fragment osi czasu Missing Hours",
-      "sampleDocument": "Oferta Miller & Co",
-      "sampleSheet": "Godziny Q4"
+      "text": "Od teraz zawsze wiesz, nad czym pracujesz. A wpisywanie godzin staje się proste."
     },
     "o2": {
-      "title": "Co jest rejestrowane – a co nigdy",
-      "text": "Aplikacja na pierwszym planie i tytuł jej okna. Zwykle to nazwa dokumentu, temat wiadomości e-mail lub strona internetowa.",
-      "sampleWindowTitle": "Oferta Miller & Co.docx – Word",
+      "title": "Co jest rejestrowane",
+      "text": "Tylko dwa teksty: nazwa aplikacji, której używasz, i tytuł jej aktywnego okna. Nic więcej.",
+      "sampleWindowTitle": "Kalkulacja Miller & Co.xlsx – Excel",
       "imageLabel": "Okno z wyróżnionym tytułem „{{title}}”",
-      "never": "Nigdy: wciskane klawisze, zrzuty ekranu, treść plików."
+      "never": "To, co piszesz, co widać na ekranie i co zawierają Twoje pliki, pozostaje poza zasięgiem."
     },
     "o3": {
-      "title": "Zostaje na tym komputerze",
-      "text": "Twoje dane nigdy nie opuszczają tego komputera. Bez konta. Wpisy usuwają się same po 30 dniach.",
+      "title": "Wszystko zostaje tylko na Twoim PC",
+      "text": "Missing Hours nigdzie nie wysyła Twoich danych. Jedyne połączenie z internetem to sprawdzanie aktualizacji.",
       "imageLabel": "Laptop z kłódką",
-      "openSource": "Missing Hours: open source · <github>GitHub</github>"
+      "retention": "Domyślnie zapisy są usuwane po 30 dniach."
+    },
+    "o4": {
+      "titlePc": "Najlepiej uruchamiać<br/>razem z komputerem",
+      "titleMac": "Najlepiej uruchamiać<br/>razem z Makiem",
+      "text": "Missing Hours pomoże Ci pamiętać tylko wtedy, gdy nie zapomnisz go uruchomić. Z autostartem nie musisz o tym pamiętać.",
+      "useAutostart": "Używaj autostartu",
+      "skipAutostart": "Dalej bez autostartu",
+      "changeLater": "Możesz to zmienić w każdej chwili w Ustawieniach.",
+      "storeTitle": "Uruchamia się<br/>razem z komputerem",
+      "storeText": "Missing Hours pomoże Ci pamiętać tylko wtedy, gdy działa. Żebyś nie musiał o tym myśleć, uruchamia się automatycznie z systemem Windows.",
+      "storeHint": "Możesz to wyłączyć w każdej chwili w „Aplikacje autostartu”: <open>Otwórz Ustawienia systemu Windows</open>"
     },
     "m1": {
-      "title": "Potrzebujemy jeszcze twojej zgody",
-      "text": "Aby Missing Hours mogło odczytywać tytuły okien, macOS wymaga uprawnienia „Nagrywanie ekranu”. Nic przy tym nie jest nagrywane.",
+      "title": "macOS potrzebuje Twojej zgody",
+      "text": "Aby Missing Hours mogło odczytywać tytuły okien, macOS wymaga uprawnienia „Nagrywanie ekranu”.",
+      "detail": "macOS udostępnia tytuły okien tylko z tym uprawnieniem. W zasadzie pozwala ono na więcej, ale Missing Hours odczytuje wyłącznie dwa wymienione teksty. Kod źródłowy jest otwarty i można go sprawdzić w każdej chwili.",
       "button": "Udziel zgody"
     },
     "m2": {
-      "title": "Włącz Missing Hours",
-      "text": "Ustawienia systemowe są już otwarte. Przestaw przełącznik, a macOS poprosi o hasło lub Touch ID.",
+      "title": "Teraz zezwól w Ustawieniach systemowych",
+      "text": "Ustawienia systemowe są już otwarte. Przestaw przełącznik i potwierdź hasłem lub Touch ID.",
       "listScreenAndAudio": "Nagrywanie ekranu i dźwięku systemowego",
       "listScreen": "Nagrywanie ekranu",
       "imageLabel": "Szkic listy macOS: przełącznik przy Missing Hours zostaje włączony",
@@ -111,14 +120,14 @@
       "title": "Szybki restart",
       "quitReopen": "Zakończ i otwórz ponownie",
       "later": "Później",
-      "text": "macOS pokazuje teraz to okno. Kliknij „{{button}}” i gotowe.",
+      "text": "macOS stosuje uprawnienie dopiero po ponownym uruchomieniu. Kliknij „{{button}}” i gotowe.",
       "dialogText": "„Missing Hours” uzyska dostęp do ekranu dopiero po zakończeniu.",
       "imageLabel": "Szkic okna dialogowego macOS z wyróżnionym przyciskiem „{{button}}”",
       "help": "Nie widzisz okna? <relaunch>Uruchom ponownie samodzielnie</relaunch>"
     },
     "m1b": {
-      "title": "Potrzebujemy ponownie twojej zgody",
-      "text": "macOS co jakiś czas pyta, czy Missing Hours może dalej odczytywać tytuły okien. Dopóki nie odnowisz zgody, nic nie jest rejestrowane.",
+      "title": "Zezwól jeszcze raz",
+      "text": "macOS co jakiś czas pyta, czy Missing Hours może dalej odczytywać tytuły okien. Dopóki się nie zgodzisz, w Twoim dniu brakuje wpisów.",
       "kept": "Twoje dotychczasowe wpisy zostają zachowane.",
       "button": "Odnów zgodę"
     }

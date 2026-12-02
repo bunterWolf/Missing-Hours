@@ -4,7 +4,6 @@ import {
   registerOnboardingIpc,
   OnboardingDeps,
   OnboardingSettings,
-  SOURCE_CODE_URL,
 } from './onboardingIpc';
 import { mayRecord, OnboardingScreen, ScreenAccess } from '../store/Onboarding';
 import type { SettingsManager } from '../store/SettingsManager';
@@ -31,6 +30,7 @@ function setup(overrides: Partial<OnboardingDeps> = {}, screenAccess: ScreenAcce
   const deps: OnboardingDeps = {
     ipcMain: { handle: (channel, listener) => { handlers.set(channel, listener); } },
     platform: 'win32',
+    isWindowsStore: false,
     systemVersion: '10.0.26200',
     preview: null,
     startScreen: 'o1',
@@ -39,7 +39,7 @@ function setup(overrides: Partial<OnboardingDeps> = {}, screenAccess: ScreenAcce
     requestScreenAccess: jest.fn(async () => {}),
     openScreenRecordingSettings: jest.fn(async () => {}),
     relaunchApp: jest.fn(),
-    openExternal: jest.fn(async () => {}),
+    setAutoLaunch: jest.fn(async () => {}),
     startRecording: jest.fn(() => true),
     setWindowMode: jest.fn(),
     send: jest.fn(),
@@ -56,7 +56,7 @@ function setup(overrides: Partial<OnboardingDeps> = {}, screenAccess: ScreenAcce
 
 const ALL_CHANNELS = [
   'get-onboarding-state', 'onboarding-intro-done', 'onboarding-start-tracking', 'screen-permission-request',
-  'screen-permission-open-settings', 'screen-permission-status', 'app-relaunch', 'open-source-code',
+  'screen-permission-open-settings', 'screen-permission-status', 'app-relaunch',
 ];
 
 describe('registerOnboardingIpc', () => {
@@ -106,14 +106,57 @@ describe('registerOnboardingIpc', () => {
     expect(await invoke('onboarding-intro-done')).toBe('startTracking');
   });
 
-  test('get-onboarding-state reports the start screen, platform, o3 action and list name', async () => {
+  test('intro-done switches autostart to the answer on O4, before the intro counts as done', async () => {
+    const { invoke, deps, settings } = setup();
+    const order: string[] = [];
+    (deps.setAutoLaunch as jest.Mock).mockImplementation(async () => { order.push('autostart'); });
+    settings.setOnboardingIntroDone.mockImplementation(() => { order.push('introDone'); });
+    expect(await invoke('onboarding-intro-done', { autostart: true })).toBe('startTracking');
+    expect(deps.setAutoLaunch).toHaveBeenCalledWith(true);
+    expect(order).toEqual(['autostart', 'introDone']);
+    await invoke('onboarding-intro-done', { autostart: false });
+    expect(deps.setAutoLaunch).toHaveBeenLastCalledWith(false);
+  });
+
+  test('intro-done on the Mac switches autostart too, then continues to the permission', async () => {
+    const { invoke, deps } = setup({ platform: 'darwin' }, 'denied');
+    expect(await invoke('onboarding-intro-done', { autostart: true })).toBe('continueToPermission');
+    expect(deps.setAutoLaunch).toHaveBeenCalledWith(true);
+  });
+
+  test('intro-done without an answer leaves autostart alone', async () => {
+    const { invoke, deps } = setup();
+    await invoke('onboarding-intro-done');
+    await invoke('onboarding-intro-done', { autostart: 'yes' });
+    expect(deps.setAutoLaunch).not.toHaveBeenCalled();
+  });
+
+  test('the Microsoft Store package never switches autostart (Windows owns its startup task)', async () => {
+    const { invoke, deps } = setup({ isWindowsStore: true });
+    expect(await invoke('onboarding-intro-done', { autostart: false })).toBe('startTracking');
+    expect(deps.setAutoLaunch).not.toHaveBeenCalled();
+  });
+
+  test('a failed autostart switch does not stop the onboarding', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const { invoke, settings } = setup({ setAutoLaunch: jest.fn(async () => { throw new Error('no'); }) });
+    expect(await invoke('onboarding-intro-done', { autostart: true })).toBe('startTracking');
+    expect(settings.setOnboardingIntroDone).toHaveBeenCalledWith(true);
+    error.mockRestore();
+  });
+
+  test('get-onboarding-state reports the start screen, platform, O4 variant and list name', async () => {
     const { invoke } = setup({ platform: 'darwin', systemVersion: '15.1.0', startScreen: 'm1' }, 'denied');
     expect(await invoke('get-onboarding-state')).toEqual({
-      screen: 'm1', platform: 'darwin', o3Action: 'continueToPermission', macosListName: 'screenAndSystemAudio',
+      screen: 'm1', platform: 'darwin', autostart: 'choice', macosListName: 'screenAndSystemAudio',
     });
     const older = setup({ platform: 'darwin', systemVersion: '14.6.1', startScreen: null });
     expect(await older.invoke('get-onboarding-state')).toEqual({
-      screen: null, platform: 'darwin', o3Action: 'startTracking', macosListName: 'screen',
+      screen: null, platform: 'darwin', autostart: 'choice', macosListName: 'screen',
+    });
+    const store = setup({ isWindowsStore: true, startScreen: 'o4' });
+    expect(await store.invoke('get-onboarding-state')).toEqual({
+      screen: 'o4', platform: 'win32', autostart: 'store', macosListName: 'screen',
     });
   });
 
@@ -138,19 +181,19 @@ describe('registerOnboardingIpc', () => {
   });
 
   test('preview mode has no side effects', async () => {
-    const preview = { screen: 'm2' as OnboardingScreen, platform: 'darwin' as NodeJS.Platform };
+    const preview = { screen: 'm2' as OnboardingScreen, platform: 'darwin' as NodeJS.Platform, isWindowsStore: false };
     const { invoke, settings, deps } = setup({ preview, startScreen: 'm2' }, 'granted');
     expect(await invoke('get-onboarding-state')).toEqual({
-      screen: 'm2', platform: 'darwin', o3Action: 'continueToPermission', macosListName: 'screenAndSystemAudio',
+      screen: 'm2', platform: 'darwin', autostart: 'choice', macosListName: 'screenAndSystemAudio',
     });
-    expect(await invoke('onboarding-intro-done')).toBe('continueToPermission');
+    expect(await invoke('onboarding-intro-done', { autostart: true })).toBe('continueToPermission');
     expect(await invoke('onboarding-start-tracking')).toBe(false); // the Mac preview has no permission
     await invoke('screen-permission-request');
     await invoke('screen-permission-open-settings');
     expect(await invoke('screen-permission-status')).toBe('not-determined');
     await invoke('app-relaunch');
-    await invoke('open-source-code');
 
+    expect(deps.setAutoLaunch).not.toHaveBeenCalled();
     expect(settings.setOnboardingIntroDone).not.toHaveBeenCalled();
     expect(settings.setOnboardingCompleted).not.toHaveBeenCalled();
     expect(deps.requestScreenAccess).not.toHaveBeenCalled();
@@ -161,7 +204,7 @@ describe('registerOnboardingIpc', () => {
   });
 
   test('mock data without an onboarding flag shows the timeline and has no side effects', async () => {
-    const preview = { screen: null, platform: 'win32' as NodeJS.Platform };
+    const preview = { screen: null, platform: 'win32' as NodeJS.Platform, isWindowsStore: false };
     const { invoke, settings, deps } = setup({ preview, startScreen: null });
     expect((await invoke('get-onboarding-state') as { screen: unknown }).screen).toBe(null);
     await invoke('onboarding-intro-done');
@@ -171,13 +214,6 @@ describe('registerOnboardingIpc', () => {
     expect(deps.startRecording).not.toHaveBeenCalled();
     await invoke('app-relaunch');
     expect(deps.relaunchApp).not.toHaveBeenCalled();
-  });
-
-  test('open-source-code opens the GitHub page', async () => {
-    const { invoke, deps } = setup();
-    await invoke('open-source-code');
-    expect(SOURCE_CODE_URL).toBe('https://github.com/bunterWolf/Missing-Hours');
-    expect(deps.openExternal).toHaveBeenCalledWith('https://github.com/bunterWolf/Missing-Hours');
   });
 
   test('show m1b turns the onboarding window on and tells the renderer; done switches back', () => {
@@ -271,18 +307,23 @@ describe('parseOnboardingPreview', () => {
   });
 
   test('mock data alone is a preview of the timeline', () => {
-    expect(parseOnboardingPreview(['electron', '.', '--mock-data'], true, 'win32')).toEqual({ screen: null, platform: 'win32' });
+    expect(parseOnboardingPreview(['electron', '.', '--mock-data'], true, 'win32')).toEqual({ screen: null, platform: 'win32', isWindowsStore: false });
   });
 
   test('reads the screen and the platform', () => {
     expect(parseOnboardingPreview(['--mock-data', '--onboarding=m2', '--onboarding-platform=darwin'], true, 'win32'))
-      .toEqual({ screen: 'm2', platform: 'darwin' });
+      .toEqual({ screen: 'm2', platform: 'darwin', isWindowsStore: false });
+  });
+
+  test('store previews the Microsoft Store package on Windows', () => {
+    expect(parseOnboardingPreview(['--mock-data', '--onboarding=o4', '--onboarding-platform=store'], true, 'darwin'))
+      .toEqual({ screen: 'o4', platform: 'win32', isWindowsStore: true });
   });
 
   test('ignores unknown values', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     expect(parseOnboardingPreview(['--mock-data', '--onboarding=x9', '--onboarding-platform=linux'], true, 'win32'))
-      .toEqual({ screen: null, platform: 'win32' });
+      .toEqual({ screen: null, platform: 'win32', isWindowsStore: false });
     warn.mockRestore();
   });
 });

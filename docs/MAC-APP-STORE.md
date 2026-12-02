@@ -183,7 +183,7 @@ Spec: `docs/superpowers/specs/2026-11-29-mac-app-store-onboarding-design.md`. Al
 | Sandbox | nein | ja (`resources/entitlements.mas.plist`, Kinder: `entitlements.mas.inherit.plist`, kein `network.client`) |
 | Eigene Updates (`electron-updater`) | ja | **nein**, die Einstellungen blenden Updates und Beta aus |
 | Autostart | `app.setLoginItemSettings` (`src/main/autoLaunch.ts`), Standard aus | ebenso |
-| Onboarding O1–O3, Freigabe M1–M3, M1b | ja | ja |
+| Onboarding O1–O4 (O4 Autostart), Freigabe M1–M3, M1b | ja | ja |
 
 Google Fonts werden auf allen Plattformen nicht mehr geladen (Inter ist gebündelt).
 
@@ -194,8 +194,10 @@ ruft mit `{ accessibilityPermission: false }` auf und meldet fehlende Bildschirm
 
 **Onboarding** (`src/store/Onboarding.ts` entscheidet, `src/main/onboardingIpc.ts` verdrahtet,
 `src/components/onboarding/` zeigt):
-- Neue Nutzer sehen O1–O3 (alle Plattformen), auf dem Mac danach M1 (Freigabe öffnen), M2 (einschalten),
-  M3 (Neustart). Ist die Freigabe bei O3 schon da, startet der Knopf „Tracking starten“ die Aufzeichnung ohne
+- Neue Nutzer sehen O1–O4 (alle Plattformen), auf dem Mac danach M1 (Freigabe öffnen), M2 (einschalten),
+  M3 (Neustart). O4 fragt nach dem Autostart: „Autostart verwenden“ oder „Weiter ohne Autostart“, gleich
+  groß, nur die Farbe unterscheidet sie. Das ist die Zustimmung nach 2.4.5 (iii); ohne sie bleibt der
+  Autostart aus. Ist die Freigabe bei O4 schon da, startet jeder der beiden Knöpfe die Aufzeichnung ohne
   Neustart. Vor der Zustimmung entsteht kein Heartbeat (`mayRecord`), mit `--mock-data` nie.
 - **Bestehende Nutzer** (`settings.json` oder Aktivitätsdaten vorhanden) überspringen das Onboarding, damit
   ein Update keine Aufzeichnung anhält. Auf dem Mac bekommen sie nur `onboardingIntroDone`; ohne Freigabe
@@ -210,8 +212,8 @@ ruft mit `{ accessibilityPermission: false }` auf und meldet fehlende Bildschirm
   Folge (etwa 90 s) mit „Bildschirmaufnahme fehlt“ gilt sie als weg. Dann werden keine Heartbeats mehr
   gespeichert (die Zeit sieht aus wie „App lief nicht“), das Fenster kommt nach vorn mit M1b „Freigabe
   erneuern“. Meldet das Hilfsprogramm wieder ein Ergebnis, geht es von selbst weiter, ohne Neustart.
-- Vorschau ohne Aufzeichnung: `--mock-data --onboarding=<o1|o2|o3|m1|m2|m3|m1b>` (optional
-  `--onboarding-platform=darwin|win32`). Design-Vorlage: `docs/design/onboarding/`.
+- Vorschau ohne Aufzeichnung: `--mock-data --onboarding=<o1|o2|o3|o4|m1|m2|m3|m1b>` (optional
+  `--onboarding-platform=darwin|win32|store`). Design-Vorlage: `docs/design/onboarding/`.
 
 **Test-Builds** (`.github/workflows/mac-test-build.yml`, bei Push auf `feat/mac-app-store` und von Hand):
 Sandbox-Test (Bundle-ID `com.electron.workmory.sandboxtest`, Platzhalter-Team-ID `MHPROBE000`) und Normal,

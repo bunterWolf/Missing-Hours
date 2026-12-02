@@ -21,23 +21,21 @@ const CHECKED_TEXT = [
   '.wm-setting-row-title',
   '.wm-settings-website',
   '.wm-settings-version',
-  // Onboarding (buttons are covered by .wm-button-label): help lines, captions and the labels in the
-  // pictures stay on one line. M2's help line may wrap (WRAPPING_TEXT).
+  // Onboarding (buttons are covered by .wm-button-label): help lines and the labels in the pictures
+  // stay on one line. M2's help line and the captions may wrap (WRAPPING_TEXT).
   '.wm-onboarding-help:not(.wm-onboarding-help--wrapping)',
-  '.wm-onboarding-caption',
-  '.wm-illustration-event .wm-timeline-event-title',
-  '.wm-illustration-axis',
   '.wm-illustration-window-title',
   '.wm-illustration-row-name',
   '.wm-illustration-dialog-button',
 ];
 
-// Onboarding texts that may break over several lines: the design wraps headings and body texts, M2's
-// help line, Apple's list name on M2 (cannot be shortened) and the text in the macOS dialog sketch.
+// Onboarding texts that may break over several lines: the design wraps headings, body texts and
+// captions, M2's help line, Apple's list name on M2 (cannot be shortened) and the text in the macOS dialog sketch.
 // findWrappingTextProblems checks that they are neither cut off, nor outside the window, nor covered.
 const WRAPPING_TEXT = [
   '.wm-onboarding-title',
   '.wm-onboarding-text',
+  '.wm-onboarding-caption',
   '.wm-onboarding-help--wrapping',
   '.wm-illustration-list-title',
   '.wm-illustration-dialog-text',

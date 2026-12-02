@@ -1,11 +1,11 @@
 // Claude Design: onboarding canvas, window ".w2" (docs/design/onboarding/onboarding-screens.dc.html)
 // One onboarding screen: the content in the middle, below it the footer with page dots and button
-// (or a help line), on O3 a footnote under it. Motion as in intro-prototype.dc.html.
+// (or a help line). Motion as in the canvas click dummy ("Onboarding · kompletter Ablauf").
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '../ui/Button';
 
-const INTRO_PAGES = 3;
+const INTRO_PAGES = 4; // O1-O4
 
 function PageDots({ page }) {
   const { t } = useTranslation();
@@ -18,34 +18,39 @@ function PageDots({ page }) {
   );
 }
 
-// The button stays disabled while its action runs, so a double click does not run it twice.
-function ActionButton({ label, onClick }) {
+// [busy, run]: run(action) marks the screen busy until the action is done, so the buttons stay
+// disabled meanwhile and a double click does not run an action twice.
+export function useBusy() {
   const [busy, setBusy] = useState(false);
   const mounted = useRef(true);
   useEffect(() => () => { mounted.current = false; }, []);
-  const run = async () => {
+  const run = async (action) => {
     setBusy(true);
     try {
-      await onClick();
+      await action();
     } finally {
       if (mounted.current) setBusy(false);
     }
   };
-  return <Button variant="primary" label={label} onClick={run} disabled={busy} />;
+  return [busy, run];
+}
+
+function ActionButton({ label, onClick }) {
+  const [busy, run] = useBusy();
+  return <Button variant="primary" label={label} onClick={() => run(onClick)} disabled={busy} />;
 }
 
 // motion: 'intro' (O1 at the start: texts fade in one after another, see IntroSteps) or 'slide'.
-// page: 1-3 shows the page dots. action: { label, onClick } for the button. help: a line instead of it.
-export default function OnboardingStep({ motion = 'slide', bodyClassName = '', page, action, help, footnote, children }) {
+// page: 1-4 shows the page dots. action: { label, onClick } for the button. help: a line instead of it.
+export default function OnboardingStep({ motion = 'slide', bodyClassName = '', page, action, help, children }) {
   return (
     <div className={`wm-onboarding wm-onboarding--${motion}`}>
       <div className={`wm-onboarding-body ${bodyClassName}`.trim()}>{children}</div>
-      <div className={`wm-onboarding-footer${footnote ? ' wm-onboarding-footer--above-footnote' : ''}`}>
+      <div className="wm-onboarding-footer">
         {page ? <PageDots page={page} /> : action && <span />}
         {action && <ActionButton label={action.label} onClick={action.onClick} />}
         {help}
       </div>
-      {footnote}
     </div>
   );
 }
@@ -62,9 +67,9 @@ export function StepHeading({ title, text, before }) {
 }
 
 // A link inside a help line: a real button that triggers IPC (no href, nothing is navigated).
-export function HelpLink({ onClick, children }) {
+export function HelpLink({ onClick, className = '', children }) {
   return (
-    <button type="button" className="wm-onboarding-link" onClick={onClick}>
+    <button type="button" className={`wm-onboarding-link ${className}`.trim()} onClick={onClick}>
       {children}
     </button>
   );

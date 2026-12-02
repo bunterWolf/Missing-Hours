@@ -72,32 +72,41 @@
     "startTracking": "Avvia la registrazione",
     "o1": {
       "title": "Che bello che provi Missing Hours",
-      "text": "L’app ricorda da sola a cosa lavori. La sera vedi dove sono finite le tue ore.",
-      "imageLabel": "Estratto della timeline di Missing Hours",
-      "sampleDocument": "Offerta Miller & Co",
-      "sampleSheet": "Ore Q4"
+      "text": "D’ora in poi sai sempre su cosa hai lavorato. E inserire le tue ore diventa semplicissimo."
     },
     "o2": {
-      "title": "Cosa viene registrato – e cosa mai",
-      "text": "L’app in primo piano e il titolo della sua finestra. Di solito è il nome del documento, l’oggetto di un’email o la pagina web.",
-      "sampleWindowTitle": "Offerta Miller & Co.docx – Word",
+      "title": "Cosa viene registrato",
+      "text": "Solo due testi: il nome dell’app che stai usando e il titolo della sua finestra attiva. Nient’altro.",
+      "sampleWindowTitle": "Preventivo Miller & Co.xlsx – Excel",
       "imageLabel": "Una finestra con il titolo «{{title}}» evidenziato",
-      "never": "Mai: tastiera, screenshot, contenuto dei tuoi file."
+      "never": "Ciò che digiti, ciò che appare sullo schermo e il contenuto dei tuoi file restano fuori."
     },
     "o3": {
-      "title": "Resta su questo computer",
-      "text": "I tuoi dati non lasciano mai questo computer. Nessun account. Le voci si cancellano da sole dopo 30 giorni.",
+      "title": "Tutto resta solo sul tuo PC",
+      "text": "Missing Hours non invia i tuoi dati da nessuna parte. L’unica connessione online serve a cercare aggiornamenti.",
       "imageLabel": "Portatile con lucchetto",
-      "openSource": "Missing Hours è open source · <github>GitHub</github>"
+      "retention": "Per impostazione predefinita, le registrazioni vengono eliminate dopo 30 giorni."
+    },
+    "o4": {
+      "titlePc": "Meglio avviarlo<br/>insieme al PC",
+      "titleMac": "Meglio avviarlo<br/>insieme al Mac",
+      "text": "Missing Hours può aiutarti a ricordare solo se ti ricordi di avviarlo. Con l’avvio automatico non serve più.",
+      "useAutostart": "Usa avvio automatico",
+      "skipAutostart": "Continua senza avvio automatico",
+      "changeLater": "Puoi cambiarlo in qualsiasi momento nelle Impostazioni.",
+      "storeTitle": "Si avvia subito<br/>con il tuo PC",
+      "storeText": "Missing Hours può aiutarti a ricordare solo mentre è aperto. Così non devi pensarci: si avvia automaticamente con Windows.",
+      "storeHint": "Puoi disattivarlo in qualsiasi momento in «App di avvio»: <open>Apri Impostazioni di Windows</open>"
     },
     "m1": {
-      "title": "Ci serve ancora il tuo permesso",
-      "text": "Perché Missing Hours possa leggere i titoli delle finestre, macOS richiede il permesso «Registrazione schermo». Non viene registrato nulla.",
+      "title": "macOS ha bisogno del tuo consenso",
+      "text": "Perché Missing Hours possa leggere i titoli delle finestre, macOS richiede il permesso «Registrazione schermo».",
+      "detail": "macOS fornisce i titoli delle finestre solo con questo permesso. In linea di principio consente di più, ma Missing Hours legge solo i due testi indicati. Il codice sorgente è aperto e verificabile in qualsiasi momento.",
       "button": "Concedi permesso"
     },
     "m2": {
-      "title": "Attiva Missing Hours",
-      "text": "Impostazioni di Sistema è già aperto. Attiva l’interruttore, poi macOS ti chiede la password o Touch ID.",
+      "title": "Ora consentilo in Impostazioni di Sistema",
+      "text": "Impostazioni di Sistema è già aperto. Attiva l’interruttore e conferma con la password o Touch ID.",
       "listScreenAndAudio": "Registrazione schermo e audio di sistema",
       "listScreen": "Registrazione schermo",
       "imageLabel": "Schizzo dell’elenco di macOS: l’interruttore di Missing Hours si attiva",
@@ -107,14 +116,14 @@
       "title": "Riavvio veloce",
       "quitReopen": "Esci e riapri",
       "later": "Più tardi",
-      "text": "Ora macOS mostra questa finestra. Fai clic su «{{button}}» e si parte.",
+      "text": "macOS applica il permesso solo dopo un riavvio. Fai clic su «{{button}}» e si parte.",
       "dialogText": "«Missing Hours» può accedere allo schermo solo dopo essere stata chiusa.",
       "imageLabel": "Schizzo della finestra di dialogo di macOS con il pulsante «{{button}}» evidenziato",
       "help": "Nessuna finestra? <relaunch>Riavvia l’app</relaunch>"
     },
     "m1b": {
-      "title": "Ci serve di nuovo il tuo permesso",
-      "text": "macOS chiede periodicamente se Missing Hours può continuare a leggere i titoli delle finestre. Finché non rinnovi il permesso, non viene registrato nulla.",
+      "title": "Consentilo ancora una volta",
+      "text": "macOS chiede ogni tanto se Missing Hours può continuare a leggere i titoli delle finestre. Finché non acconsenti, alla tua giornata mancano le voci.",
       "kept": "Le voci registrate finora restano.",
       "button": "Rinnova permesso"
     }

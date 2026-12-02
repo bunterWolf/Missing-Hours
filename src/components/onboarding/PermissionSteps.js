@@ -2,21 +2,24 @@
 import React, { useEffect, useRef } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import OnboardingStep, { HelpLink, StepHeading } from './OnboardingStep';
-import { AppIcon, MacosDialogSketch, MacosListSketch } from './Illustrations';
+import { LogoMark, MacosDialogSketch, MacosListSketch } from './Illustrations';
 import { advancesOnPoll } from './permissionPoll';
 
 // While M2 is open, how often to ask whether the switch was turned on.
 const STATUS_POLL_MS = 2000;
 
-// M1 (first time) and M1b (macOS took the permission away): why the permission is needed.
+// M1 (first time) and M1b (macOS took the permission away): why the permission is needed. M1 explains
+// in small print why macOS asks for more than the app reads; M1b shows the logo and that nothing is lost.
 export function PermissionRequest({ renew, onRequest }) {
   const { t } = useTranslation();
   const keys = renew ? 'onboarding.m1b' : 'onboarding.m1';
   return (
     <OnboardingStep bodyClassName="wm-onboarding-body--icon" action={{ label: t(`${keys}.button`), onClick: onRequest }}>
-      <AppIcon className="wm-onboarding-icon" />
+      {renew && <LogoMark className="wm-onboarding-logo" />}
       <StepHeading title={t(`${keys}.title`)} text={t(`${keys}.text`)} />
-      {renew && <p className="wm-onboarding-caption text-m-default">{t('onboarding.m1b.kept')}</p>}
+      {renew
+        ? <p className="wm-onboarding-caption text-m-default">{t('onboarding.m1b.kept')}</p>
+        : <p className="wm-onboarding-caption wm-onboarding-caption--small">{t('onboarding.m1.detail')}</p>}
     </OnboardingStep>
   );
 }

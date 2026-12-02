@@ -333,17 +333,19 @@ Rules for changes are in CLAUDE.md, section "Multilingual".
 
 New users see an onboarding before anything is recorded (App Review guideline 2.5.14 asks for explicit consent; it also fits the app's privacy promise). It is part of the main window (view `'onboarding'` next to `'day'` and `'settings'`, `src/components/onboarding/`), with a fixed content size of 380 x 478 (`windowMode.ts`); afterwards the normal window (437 x 549, minimum 387 x 360) returns.
 
-**Screens.** O1 what the app does, O2 what is recorded, O3 where the data stays (all platforms). On macOS then M1 "open permission", M2 "switch it on", M3 "restart", and M1b "renew permission" (permission taken back later). All texts exist in the 12 languages (`onboarding.*`).
+**Screens.** O1 what the app does, O2 what is recorded, O3 where the data stays, O4 autostart (all platforms). On macOS then M1 "open permission", M2 "switch it on", M3 "restart", and M1b "renew permission" (permission taken back later). All texts exist in the 12 languages (`onboarding.*`).
 
 ```
-New user, Windows:  O1 > O2 > O3 [start tracking] > timeline (recording starts)
-New user, macOS:    O1 > O2 > O3 [continue] > M1 > M2 > M3 > restart > timeline
-macOS, permission already granted at O3:  O3 [start tracking] > timeline (no restart)
+New user, Windows download:  O1 > O2 > O3 > O4 [use autostart | continue without] > timeline (recording starts)
+New user, Microsoft Store:   O1 > O2 > O3 > O4 [start tracking] > timeline (recording starts)
+New user, macOS:             O1 > O2 > O3 > O4 [use autostart | continue without] > M1 > M2 > M3 > restart > timeline
+macOS, permission already granted at O4:  O4 [either button] > timeline (no restart)
 macOS, completed once, permission missing: M1b > M2 > M3
 ```
 
 **Rules** (pure functions in `src/store/Onboarding.ts`, wired up in `src/main/onboardingIpc.ts`; tested):
-- State in `settings.json`: `onboardingIntroDone` (O1-O3 seen) and `onboardingCompleted` (Windows: after O3; macOS: first start with the permission granted).
+- State in `settings.json`: `onboardingIntroDone` (O1-O4 seen) and `onboardingCompleted` (Windows: after O4; macOS: first start with the permission granted).
+- **O4 autostart** (`autostartStep`): the Windows download and both Mac builds ask with two equal buttons, "use autostart" and "continue without" (only the color differs). The answer is saved as `autoLaunchEnabled` and switched in the system right away (`auto-launch` on Windows, login items on macOS), before the intro counts as done; a failure is logged and does not stop the onboarding. The buttons are the user's consent to autostart that the Mac App Store requires (guideline 2.4.5 iii) and, like "start tracking", the consent to recording. The Microsoft Store package cannot switch its startup task (Windows turns it on with the package), so its O4 only says that it starts with Windows, links to the "Startup apps" settings page and has the "start tracking" button.
 - **Existing users skip it.** If `settings.json` or activity data exist and the fields were never saved, both flags become `true` (on macOS only `introDone`: `completed` means "the permission was there once"). An update must never stop recording for someone who already uses the app.
 - **Recording starts only if** `onboardingCompleted` and, on macOS, the permission is granted (`mayRecord`); never with `--mock-data`. Before that no heartbeat exists.
 - macOS permission: `getMediaAccessStatus('screen')` at start (`src/main/screenPermission.ts`); "open permission" asks via `desktopCapturer.getSources` (size 0 x 0, no image, result discarded) and opens System Settings; M2 polls every 2 s and moves on when the permission is reported or the window comes back to the front; M3 restarts the app.
@@ -449,7 +451,7 @@ npm run dev:mock
 - Die Anwendung lädt einen vordefinierten Datensatz aus `public/mock-data.json` anstatt echte Aktivitäten zu verfolgen.
 - Die Mock-Daten enthalten Beispieldaten für feste Testtage (z.B. `2024-01-01`, `2024-01-02`).
 - Tracking-Kontrollen werden deaktiviert.
-- Es gibt kein Onboarding. Mit `--onboarding=<o1|o2|o3|m1|m2|m3|m1b>` (und optional `--onboarding-platform=darwin|win32`) zeigt die App genau diesen Screen in der festen Onboarding-Größe, ohne Einstellungen zu ändern, eine Freigabe anzufragen oder die Systemeinstellungen zu öffnen. Das Flag wirkt nur zusammen mit `--mock-data` (`npm run screenshots` nutzt es).
+- Es gibt kein Onboarding. Mit `--onboarding=<o1|o2|o3|o4|m1|m2|m3|m1b>` (und optional `--onboarding-platform=darwin|win32|store`, `store` = O4 des Microsoft-Store-Pakets) zeigt die App genau diesen Screen in der festen Onboarding-Größe, ohne Einstellungen zu ändern, eine Freigabe anzufragen oder die Systemeinstellungen zu öffnen. Das Flag wirkt nur zusammen mit `--mock-data` (`npm run screenshots` nutzt es).
 - Die UI zeigt durch visuelle Indikatoren an, dass Mock-Daten verwendet werden.
 - Mock-Daten werden nicht auf der Festplatte gespeichert.
 - Events werden nicht aufgezeichnet.

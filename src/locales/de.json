@@ -72,32 +72,41 @@
     "startTracking": "Tracking starten",
     "o1": {
       "title": "Schön, dass du Missing Hours ausprobierst",
-      "text": "Die App merkt sich von selbst, woran du arbeitest. Am Abend siehst du, wo deine Stunden geblieben sind.",
-      "imageLabel": "Ausschnitt der Missing-Hours-Timeline",
-      "sampleDocument": "Angebot Miller & Co",
-      "sampleSheet": "Stunden Q4"
+      "text": "Ab jetzt weißt du jederzeit, woran du gearbeitet hast. Und deine Stunden einzutragen wird ganz entspannt."
     },
     "o2": {
-      "title": "Was erfasst wird – und was nie",
-      "text": "Die App, die gerade vorn ist, und ihr Fenstertitel. Meist ist das der Name des Dokuments, der Betreff einer Mail oder die Webseite.",
-      "sampleWindowTitle": "Angebot Miller & Co.docx – Word",
+      "title": "Was getrackt wird",
+      "text": "Nur zwei Texte: der Name der App, die du gerade nutzt, und der Titel ihres aktiven Fensters. Sonst nichts.",
+      "sampleWindowTitle": "Kalkulation Miller & Co.xlsx – Excel",
       "imageLabel": "Ein Fenster, dessen Titel „{{title}}“ markiert ist",
-      "never": "Nie: Tastatur, Screenshots, Inhalte deiner Dateien."
+      "never": "Was du tippst, was auf deinem Bildschirm zu sehen ist und was in deinen Dateien steht, bleibt außen vor."
     },
     "o3": {
-      "title": "Bleibt auf diesem Rechner",
-      "text": "Deine Daten verlassen diesen Rechner nie. Kein Konto. Einträge löschen sich nach 30 Tagen von selbst.",
+      "title": "Alles ist und bleibt nur auf deinem PC",
+      "text": "Missing Hours schickt deine Daten nirgendwohin. Die einzige Onlineverbindung ist das Prüfen auf App-Updates.",
       "imageLabel": "Laptop mit Schloss",
-      "openSource": "Missing Hours ist Open Source · <github>GitHub</github>"
+      "retention": "Aufzeichnungen werden standardmäßig nach 30 Tagen gelöscht."
+    },
+    "o4": {
+      "titlePc": "Am besten direkt <br/>mit dem PC starten",
+      "titleMac": "Am besten direkt <br/>mit dem Mac starten",
+      "text": "Missing Hours kann dir nur beim Erinnern helfen, wenn du daran denkst es zu starten. Mit Autostart fällt auch das weg.",
+      "useAutostart": "Autostart verwenden",
+      "skipAutostart": "Weiter ohne Autostart",
+      "changeLater": "Ändern kannst du das jederzeit in den Einstellungen.",
+      "storeTitle": "Startet direkt <br/>mit deinem PC",
+      "storeText": "Missing Hours kann dir nur beim Erinnern helfen, wenn es läuft. Damit du nicht daran denken musst, startet es automatisch mit Windows.",
+      "storeHint": "Ausschalten kannst du das jederzeit unter „Autostart-Apps“: <open>Windows-Einstellungen öffnen</open>"
     },
     "m1": {
-      "title": "Wir brauchen noch deine Freigabe",
-      "text": "Damit Missing Hours die Fenstertitel lesen darf, braucht es in macOS die Freigabe „Bildschirmaufnahme“. Aufgenommen wird dabei nichts.",
+      "title": "macOS braucht deine Zustimmung",
+      "text": "Damit Missing Hours die Fenstertitel lesen darf, braucht es in macOS die Freigabe „Bildschirmaufnahme“.",
+      "detail": "macOS stellt Fenstertitel nur mit dieser Freigabe bereit. Sie erlaubt grundsätzlich mehr, Missing Hours liest aber ausschließlich die beiden genannten Texte. Der Quellcode ist offen und jederzeit nachprüfbar.",
       "button": "Freigabe öffnen"
     },
     "m2": {
-      "title": "Missing Hours einschalten",
-      "text": "Die Systemeinstellungen sind schon offen. Schalter umlegen, dann will macOS dein Passwort oder Touch ID.",
+      "title": "Jetzt in den Systemeinstellungen erlauben",
+      "text": "Die Systemeinstellungen sind schon offen. Leg den Schalter um und bestätige mit Passwort oder Touch ID.",
       "listScreenAndAudio": "Bildschirm- & Systemaudioaufnahme",
       "listScreen": "Bildschirmaufnahme",
       "imageLabel": "Skizze der macOS-Liste: Schalter bei Missing Hours wird eingeschaltet",
@@ -107,14 +116,14 @@
       "title": "Kurz neu starten",
       "quitReopen": "Beenden & erneut öffnen",
       "later": "Später",
-      "text": "macOS zeigt jetzt dieses Fenster. Ein Klick auf „{{button}}“, dann geht’s los.",
+      "text": "Erst nach einem Neustart übernimmt macOS die Freigabe. Klick auf „{{button}}“, dann geht’s los.",
       "dialogText": "„Missing Hours“ kann erst nach dem Beenden auf den Bildschirm zugreifen.",
       "imageLabel": "Skizze des macOS-Dialogs mit markiertem Knopf „{{button}}“",
       "help": "Kein Fenster gesehen? <relaunch>Selbst neu starten</relaunch>"
     },
     "m1b": {
-      "title": "Wir brauchen erneut deine Freigabe",
-      "text": "macOS fragt regelmäßig nach, ob Missing Hours die Fenstertitel weiter lesen darf. Bis du die Freigabe erneuerst, wird nichts aufgezeichnet.",
+      "title": "Bitte noch einmal freigeben",
+      "text": "macOS fragt ab und zu nach, ob Missing Hours die Fenstertitel weiter lesen darf. Bis du zustimmst, fehlen deinem Tag die Einträge.",
       "kept": "Deine bisherigen Einträge bleiben erhalten.",
       "button": "Freigabe erneuern"
     }
