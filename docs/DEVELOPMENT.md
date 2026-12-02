@@ -38,7 +38,7 @@ When using mock data:
 - No actual activity will be tracked.
 - Tracking controls will be disabled.
 - Mock data will not be saved to disk.
-- There is no onboarding. To look at one of its screens (`o1`, `o2`, `o3`, `m1`, `m2`, `m3`, `m1b`), add `--onboarding=<screen>` (and `--onboarding-platform=darwin` for the Mac texts); nothing is saved or requested.
+- There is no onboarding. To look at one of its screens (`o1`, `o2`, `o3`, `o4`, `m1`, `m2`, `m3`, `m1b`), add `--onboarding=<screen>` (and `--onboarding-platform=darwin` for the Mac texts, `--onboarding-platform=store` for O4 of the Microsoft Store package); nothing is saved or requested.
 
 This is useful for:
 - UI development without waiting for real data

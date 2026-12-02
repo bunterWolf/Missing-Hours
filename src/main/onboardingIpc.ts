@@ -1,18 +1,19 @@
 // The onboarding in the main process (spec 5.4, 5.5): the decision at start, the IPC channels of the
 // onboarding screens and the preview with --mock-data. No Electron import, so tests pass stand-ins.
 import {
+  autostartStep,
+  introAction,
   migrateExistingUser,
-  o3Action,
   resolveStart,
+  AutostartStep,
   OnboardingFlags,
   OnboardingScreen,
   ScreenAccess,
 } from '../store/Onboarding';
 
-export const SOURCE_CODE_URL = 'https://github.com/bunterWolf/Missing-Hours';
-
-export const ONBOARDING_SCREENS: OnboardingScreen[] = ['o1', 'o2', 'o3', 'm1', 'm2', 'm3', 'm1b'];
-const PREVIEW_PLATFORMS: NodeJS.Platform[] = ['darwin', 'win32'];
+export const ONBOARDING_SCREENS: OnboardingScreen[] = ['o1', 'o2', 'o3', 'o4', 'm1', 'm2', 'm3', 'm1b'];
+// 'store' previews the Microsoft Store package (Windows with its startup task).
+const PREVIEW_PLATFORMS = ['darwin', 'win32', 'store'];
 
 /** The part of SettingsManager the onboarding reads and writes. */
 export interface OnboardingSettings {
@@ -32,18 +33,20 @@ export interface OnboardingStartSettings extends OnboardingSettings {
 export interface OnboardingPreview {
   screen: OnboardingScreen | null;
   platform: NodeJS.Platform;
+  isWindowsStore: boolean;
 }
 
 export interface OnboardingState {
   screen: OnboardingScreen | null;
   platform: NodeJS.Platform;
-  o3Action: 'startTracking' | 'continueToPermission';
+  autostart: AutostartStep; // which O4
   macosListName: 'screenAndSystemAudio' | 'screen';
 }
 
 export interface OnboardingDeps {
   ipcMain: { handle(channel: string, listener: (event: unknown, ...args: any[]) => unknown): void };
   platform: NodeJS.Platform;
+  isWindowsStore: boolean; // Microsoft Store package (variant.ts)
   systemVersion: string; // process.getSystemVersion(), for the name of the macOS list
   preview: OnboardingPreview | null;
   startScreen: OnboardingScreen | null; // decided at start (applyOnboardingAtStartup or the preview)
@@ -52,7 +55,7 @@ export interface OnboardingDeps {
   requestScreenAccess: () => Promise<void>;
   openScreenRecordingSettings: () => Promise<void>;
   relaunchApp: () => void;
-  openExternal: (url: string) => Promise<void>;
+  setAutoLaunch: (enabled: boolean) => Promise<void>; // saves the setting and switches the system entry
   startRecording: () => boolean; // true if recording runs now
   setWindowMode: (on: boolean) => void;
   send: (channel: string, ...args: unknown[]) => void; // to the renderer
@@ -94,7 +97,7 @@ export function applyOnboardingAtStartup(input: {
   return start;
 }
 
-/** `--onboarding=<screen>` and `--onboarding-platform=<darwin|win32>`, only together with --mock-data. */
+/** `--onboarding=<screen>` and `--onboarding-platform=<darwin|win32|store>`, only together with --mock-data. */
 export function parseOnboardingPreview(argv: string[], useMockData: boolean, platform: NodeJS.Platform): OnboardingPreview | null {
   if (!useMockData) return null;
   const value = (flag: string) => argv.find((arg) => arg.startsWith(`${flag}=`))?.slice(flag.length + 1);
@@ -103,12 +106,14 @@ export function parseOnboardingPreview(argv: string[], useMockData: boolean, pla
   if (screen !== undefined && !ONBOARDING_SCREENS.includes(screen as OnboardingScreen)) {
     console.warn(`Unknown --onboarding=${screen}, use one of ${ONBOARDING_SCREENS.join(', ')}`);
   }
-  if (previewPlatform !== undefined && !PREVIEW_PLATFORMS.includes(previewPlatform as NodeJS.Platform)) {
+  if (previewPlatform !== undefined && !PREVIEW_PLATFORMS.includes(previewPlatform)) {
     console.warn(`Unknown --onboarding-platform=${previewPlatform}, use one of ${PREVIEW_PLATFORMS.join(', ')}`);
   }
+  const known = previewPlatform !== undefined && PREVIEW_PLATFORMS.includes(previewPlatform);
   return {
     screen: ONBOARDING_SCREENS.includes(screen as OnboardingScreen) ? (screen as OnboardingScreen) : null,
-    platform: PREVIEW_PLATFORMS.includes(previewPlatform as NodeJS.Platform) ? (previewPlatform as NodeJS.Platform) : platform,
+    platform: !known ? platform : previewPlatform === 'store' ? 'win32' : (previewPlatform as NodeJS.Platform),
+    isWindowsStore: previewPlatform === 'store',
   };
 }
 
@@ -120,6 +125,7 @@ function macosListName(systemVersion: string): OnboardingState['macosListName'] 
 export function registerOnboardingIpc(deps: OnboardingDeps): OnboardingController {
   const { ipcMain, preview, settings } = deps;
   const platform = preview ? preview.platform : deps.platform;
+  const autostart = autostartStep(preview ? preview.isWindowsStore : deps.isWindowsStore);
   let screen = deps.startScreen;
 
   // The preview shows the Mac flow without the permission; its list name is the current macOS's,
@@ -133,22 +139,32 @@ export function registerOnboardingIpc(deps: OnboardingDeps): OnboardingControlle
   ipcMain.handle('get-onboarding-state', (): OnboardingState => ({
     screen,
     platform,
-    o3Action: o3Action(platform, screenAccess()),
+    autostart,
     macosListName: listName,
   }));
 
-  ipcMain.handle('onboarding-intro-done', () => {
+  // O4 is done. With the choice (not in the Microsoft Store package) it carries the user's answer;
+  // autostart is switched before anything else, and a failure does not stop the onboarding (the
+  // settings can switch it later).
+  ipcMain.handle('onboarding-intro-done', async (event: unknown, choice?: { autostart?: unknown }) => {
+    if (!preview && autostart === 'choice' && typeof choice?.autostart === 'boolean') {
+      try {
+        await deps.setAutoLaunch(choice.autostart);
+      } catch (error) {
+        console.error('Could not switch autostart from the onboarding:', error);
+      }
+    }
     if (!preview) settings.setOnboardingIntroDone(true);
-    const action = o3Action(platform, screenAccess());
+    const action = introAction(platform, screenAccess());
     if (action === 'continueToPermission') screen = 'm1';
     return action;
   });
 
-  // The user's explicit consent on O3. On the Mac only with the permission ("completed" means it was there).
+  // The user's explicit consent on O4. On the Mac only with the permission ("completed" means it was there).
   // The flags stay saved if recording does not start (store not initialized): the next start records.
   // The window then stays in the onboarding, so no timeline is shown that records nothing.
   ipcMain.handle('onboarding-start-tracking', (): boolean => {
-    if (o3Action(platform, screenAccess()) !== 'startTracking') return false;
+    if (introAction(platform, screenAccess()) !== 'startTracking') return false;
     if (!preview) {
       settings.setOnboardingIntroDone(true);
       settings.setOnboardingCompleted(true);
@@ -177,11 +193,6 @@ export function registerOnboardingIpc(deps: OnboardingDeps): OnboardingControlle
 
   ipcMain.handle('app-relaunch', (): void => {
     if (!preview) deps.relaunchApp();
-  });
-
-  // Fixed URL, nothing is sent with it (like open-website).
-  ipcMain.handle('open-source-code', async (): Promise<void> => {
-    await deps.openExternal(SOURCE_CODE_URL);
   });
 
   return {

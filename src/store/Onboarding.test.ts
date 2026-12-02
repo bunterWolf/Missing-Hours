@@ -1,7 +1,8 @@
 import {
   migrateExistingUser,
   resolveStart,
-  o3Action,
+  introAction,
+  autostartStep,
   mayRecord,
   OnboardingFlags,
   ScreenAccess,
@@ -70,16 +71,25 @@ describe('resolveStart', () => {
   });
 });
 
-describe('o3Action', () => {
+describe('introAction', () => {
   test('Windows always starts tracking', () => {
-    expect(o3Action('win32', 'denied')).toBe('startTracking');
+    expect(introAction('win32', 'denied')).toBe('startTracking');
   });
   test('Mac with permission starts tracking', () => {
-    expect(o3Action('darwin', 'granted')).toBe('startTracking');
+    expect(introAction('darwin', 'granted')).toBe('startTracking');
   });
   test('Mac without permission continues to the permission', () => {
-    expect(o3Action('darwin', 'denied')).toBe('continueToPermission');
-    expect(o3Action('darwin', 'not-determined')).toBe('continueToPermission');
+    expect(introAction('darwin', 'denied')).toBe('continueToPermission');
+    expect(introAction('darwin', 'not-determined')).toBe('continueToPermission');
+  });
+});
+
+describe('autostartStep', () => {
+  test('the Microsoft Store package only shows a hint', () => {
+    expect(autostartStep(true)).toBe('store');
+  });
+  test('every other build asks', () => {
+    expect(autostartStep(false)).toBe('choice');
   });
 });
 

@@ -221,15 +221,16 @@ Figma nachgezogen werden. Die Kommentare im CSS nennen statt Figma-Node-IDs den 
 
 | Screen | Datei (`src/components/onboarding/`) | Klassen |
 |---|---|---|
-| Hülle aller Screens (Inhalt, Fußzeile mit Punkten und Knopf oder Hilfezeile, Fußnote) | `OnboardingStep.js`, `Onboarding.css` | `wm-onboarding`, `wm-onboarding-body`, `wm-onboarding-heading`, `wm-onboarding-title`, `wm-onboarding-text`, `wm-onboarding-caption`, `wm-onboarding-footer`, `wm-onboarding-dots`, `wm-onboarding-dot`, `wm-onboarding-help`, `wm-onboarding-footnote`, `wm-onboarding-link` |
+| Hülle aller Screens (Inhalt, Fußzeile mit Punkten und Knopf oder Hilfezeile) | `OnboardingStep.js`, `Onboarding.css` | `wm-onboarding`, `wm-onboarding-body`, `wm-onboarding-heading`, `wm-onboarding-title`, `wm-onboarding-text`, `wm-onboarding-caption`, `wm-onboarding-footer`, `wm-onboarding-dots`, `wm-onboarding-dot`, `wm-onboarding-help`, `wm-onboarding-link` |
 | Ablauf, Zustand aus dem Hauptprozess (`useOnboarding`) | `Onboarding.js` | |
-| O1 Was die App tut (Start-Animation: `wm-onboarding--intro`, `wm-onboarding-intro-icon`) | `IntroSteps.js` → `IntroWelcome` | Timeline-Ausschnitt `wm-illustration-timeline`, `wm-illustration-axis`, darin die echten Klassen `wm-timeline-event*` |
-| O2 Was erfasst wird | `IntroSteps.js` → `IntroRecorded` | `wm-illustration-window*`, `wm-onboarding-figure` |
-| O3 Wo es bleibt (Knopf „Tracking starten“ oder „Weiter“) | `IntroSteps.js` → `IntroLocal` | `wm-illustration-laptop`, `wm-onboarding-footnote` |
-| M1 / M1b Freigabe | `PermissionSteps.js` → `PermissionRequest` | `wm-onboarding-icon`, `wm-onboarding-body--icon` |
+| O1 Was die App tut (Start-Animation: `wm-onboarding--intro`, `wm-onboarding-intro-icon`) | `IntroSteps.js` → `IntroWelcome` | Logo `wm-illustration-logo`, `wm-onboarding-logo--large` |
+| O2 Was getrackt wird | `IntroSteps.js` → `IntroRecorded` | `wm-illustration-stage`, `wm-illustration-window*`, `wm-illustration-sheet-glyph`, `wm-onboarding-figure` |
+| O3 Wo es bleibt | `IntroSteps.js` → `IntroLocal` | `wm-illustration-laptop` |
+| O4 Autostart: Wahl (Download, Mac) oder Hinweis (Microsoft Store) | `AutostartStep.js` → `AutostartChoice`, `AutostartStoreHint` | `wm-onboarding-body--top`, `wm-onboarding-choice`, `wm-onboarding-choice-button` (Knöpfe `primary` und `tonal`), `wm-onboarding-link--strong`, `wm-onboarding-link-icon` |
+| M1 / M1b Freigabe | `PermissionSteps.js` → `PermissionRequest` | `wm-onboarding-caption--small` (M1), `wm-onboarding-logo` (M1b), `wm-onboarding-body--icon` |
 | M2 Einschalten (Skizze der macOS-Liste) | `PermissionSteps.js` → `PermissionEnable` | `wm-illustration-panel`, `wm-illustration-list*`, `wm-illustration-row*`, `wm-illustration-switch*`, `wm-illustration-cursor` |
 | M3 Neustart (Skizze des macOS-Dialogs) | `PermissionSteps.js` → `PermissionRestart` | `wm-illustration-dialog*` |
-| Bilder | `Illustrations.js`, `Illustrations.css` (O1–O3), `MacosSketches.css` (M2, M3) | `wm-illustration-*` |
+| Bilder | `Illustrations.js`, `Illustrations.css` (Logo, O2, O3), `MacosSketches.css` (M2, M3) | `wm-illustration-*` |
 | Schwarzer Pill-Knopf | `ui/Button` mit `variant="primary"` | `wm-button--primary` |
 | Titelleiste ohne Einstellungsknopf, grüne Ampel aus | `window/WindowTitleBar` (`showSettings={false}`, `canMaximize={false}`, `platform`) | `wm-titlebar-light-max:disabled` |
 

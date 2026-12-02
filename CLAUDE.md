@@ -43,7 +43,7 @@ one before making related changes, and **keep it in sync** when behavior changes
 | Microsoft Store package (MSIX), Partner Center steps (incl. updating Store listings via import), Store-specific behavior | `docs/MICROSOFT-STORE.md` |
 | Mac App Store and signed Mac download: sandbox analysis, permissions, App Review rules, implementation status, open tests | `docs/MAC-APP-STORE.md` |
 | How testers try the two Mac test builds (sandbox and normal) on a real Mac | `docs/MAC-TEST-ANLEITUNG.md` |
-| Onboarding design (Claude Design canvas, not Figma): screens O1-O3, M1-M3, M1b, prototype, tokens | `docs/design/onboarding/` |
+| Onboarding design (Claude Design canvas, not Figma): screens O1-O4, M1-M3, M1b, prototype, tokens | `docs/design/onboarding/` |
 | Privacy policy (linked from the Store listing; keep in sync with what is recorded) | `PRIVACY.md` |
 | Marketing: positioning, target groups, messaging, what may and may not be claimed (basis for website, Store texts, README) | `docs/MARKETING-STRATEGIE.md` |
 | Coding pattern preferences (original) | `.cursor/rules/coding-pattern-preferences.mdc` |
@@ -69,7 +69,7 @@ Main process / renderer process architecture connected via Electron IPC.
 | `src/watchers/InactivityWatcher.ts` | `active` / `may_be_inactive` / `inactive` based on input since last heartbeats |
 | `src/store/AbsenceBackfill.ts` | Rule 7: on an `inactive` heartbeat, `backfillAbsence` walks back across days and converts `may_be_inactive` to `inactive` until the last `active` heartbeat or a gap > `MAX_HEARTBEAT_GAP_MS` (app not running / PC asleep); also `findLastActiveTimestamp`, `ABSENCE_THRESHOLD_MS` |
 | `src/store/DataRetention.ts` | Automatic deletion of older days (settings: on/off, 1 to 999 days, default on with 30): `datesToDelete` keeps the last N calendar days, today included; `ActivityStore.cleanupOldData` applies it at start and on a day change (once per calendar day), `previewDataRetention` / `setDataRetention` back the question before deleting in `settings/DataRetentionRow` |
-| `src/store/Onboarding.ts` | Pure onboarding rules: `migrateExistingUser` (existing users skip it), `resolveStart` (which screen at start), `o3Action`, `mayRecord` (nothing is recorded before the onboarding is completed and, on macOS, the screen permission is granted) |
+| `src/store/Onboarding.ts` | Pure onboarding rules: `migrateExistingUser` (existing users skip it), `resolveStart` (which screen at start), `introAction` (after O4: record or go to the permission), `autostartStep` (O4 asks, or only a hint in the Microsoft Store package), `mayRecord` (nothing is recorded before the onboarding is completed and, on macOS, the screen permission is granted) |
 | `src/store/ScreenPermissionMonitor.ts` | macOS: 3 heartbeats in a row with "screen recording missing" (~90 s) block recording until the helper reports normally again; the caller shows M1b |
 | `src/main/onboardingIpc.ts` | Onboarding decision at start, IPC channels of the onboarding screens, `--onboarding=<screen>` preview (only with `--mock-data`) |
 | `src/main/screenPermission.ts` | macOS Screen Recording permission: query, request (via `desktopCapturer`, no image), open System Settings, relaunch |
@@ -84,7 +84,7 @@ Main process / renderer process architecture connected via Electron IPC.
 | `src/i18n/` | i18next setup (`index.js`); UI language from the Windows display languages and the format locale with the system region (`languages.js`; `--lang=<locale>` overrides both); date/time patterns (`formats.js`); durations (`duration.js`); `locales.test.js` checks every language for completeness |
 | `src/locales/` | One JSON file per UI language (12); `en.json` is the reference. See "Multilingual" |
 | `src/components/{ui,window,toolbar,timeline,footer,settings}/`, `src/renderer/` | React UI (title bar, toolbar, timeline, footer, settings view), one folder per area; Figma node id in each file header |
-| `src/components/onboarding/` | Onboarding screens (O1-O3, M1-M3, M1b); from the Claude Design canvas in `docs/design/onboarding/`, not from Figma |
+| `src/components/onboarding/` | Onboarding screens (O1-O3, O4 autostart in `AutostartStep.js`, M1-M3, M1b); from the Claude Design canvas in `docs/design/onboarding/`, not from Figma |
 
 **Aggregation rules are subtle** (fixed time boundaries, "at least half the interval must have
 heartbeats", type priority `inactive > appWindow`, merging of consecutive identical blocks). The

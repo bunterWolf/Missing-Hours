@@ -4,13 +4,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ipcRenderer } from 'electron';
 import { IntroLocal, IntroRecorded, IntroWelcome } from './IntroSteps';
+import { AutostartChoice, AutostartStoreHint } from './AutostartStep';
 import { PermissionEnable, PermissionRequest, PermissionRestart } from './PermissionSteps';
 import './Onboarding.css';
 
 // A failed call is logged and gives undefined; the screen then stays where it is.
-async function invoke(channel) {
+async function invoke(channel, ...args) {
   try {
-    return await ipcRenderer.invoke(channel);
+    return await ipcRenderer.invoke(channel, ...args);
   } catch (error) {
     console.error(`Onboarding: ${channel} failed:`, error);
     return undefined;
@@ -19,7 +20,7 @@ async function invoke(channel) {
 
 /**
  * The onboarding state for App.js: `checked` is false until the main process answered, `state` is
- * { screen, platform, o3Action, macosListName } or null (no onboarding: the day view). If the state
+ * { screen, platform, autostart, macosListName } or null (no onboarding: the day view). If the state
  * cannot be read (the store did not start), the app shows the day view as before the onboarding.
  * onFinished runs when the onboarding ends (recording started, or the permission is back).
  */
@@ -78,14 +79,13 @@ export default function Onboarding({ state, update, finish }) {
     await invoke('screen-permission-open-settings');
   };
 
-  // O3: the intro is done. Recording starts only with the explicit "Start Tracking"; when the answer
-  // differs from what the button said (the permission came or went meanwhile), the screen follows it.
-  const completeIntro = async () => {
-    const action = await invoke('onboarding-intro-done');
+  // O4: the intro is done; autostart: the answer on O4 (none in the Microsoft Store package). Then the
+  // Mac without the permission goes on to M1, everything else starts recording (O4's buttons are the
+  // consent to it, as "Start Tracking" in the Store package).
+  const completeIntro = async (autostart) => {
+    const action = await invoke('onboarding-intro-done', autostart === undefined ? undefined : { autostart });
     if (action === 'continueToPermission') {
       go('m1');
-    } else if (action === 'startTracking' && state.o3Action !== 'startTracking') {
-      update({ o3Action: action });
     } else if (action === 'startTracking' && (await invoke('onboarding-start-tracking')) === true) {
       finish(); // false: recording did not start, stay here
     }
@@ -97,13 +97,16 @@ export default function Onboarding({ state, update, finish }) {
     case 'o2':
       return <IntroRecorded key="o2" onNext={() => go('o3')} />;
     case 'o3':
-      return (
-        <IntroLocal
-          key="o3"
-          startTracking={state.o3Action === 'startTracking'}
-          onDone={completeIntro}
-          onOpenSourceCode={() => invoke('open-source-code')}
+      return <IntroLocal key="o3" isMac={state.platform === 'darwin'} onNext={() => go('o4')} />;
+    case 'o4':
+      return state.autostart === 'store' ? (
+        <AutostartStoreHint
+          key="o4"
+          onStart={() => completeIntro()}
+          onOpenStartupApps={() => invoke('open-startup-apps-settings')}
         />
+      ) : (
+        <AutostartChoice key="o4" isMac={state.platform === 'darwin'} onChoose={completeIntro} />
       );
     case 'm1':
     case 'm1b':

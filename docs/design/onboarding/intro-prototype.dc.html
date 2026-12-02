@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Intro-Prototyp mit Animation</title>
+<title>Onboarding · kompletter Ablauf (macOS)</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -74,7 +74,7 @@ body{margin:0;font-family:"Inter",system-ui,-apple-system,sans-serif;color:var(-
 @keyframes cur{0%{transform:translate(26px,22px);opacity:0}12%{opacity:1}32%{transform:translate(0,0)}38%{transform:translate(0,0) scale(.85)}44%,82%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(26px,22px);opacity:0}}
 .pulse{animation:pulse 1.8s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(26,102,217,.45)}60%{box-shadow:0 0 0 7px rgba(26,102,217,0)}}
-@media (prefers-reduced-motion:reduce){.tgl.anim,.tgl.anim::after,.cursor,.pulse{animation:none}.tgl.anim{background:var(--guide)}.tgl.anim::after{left:16px}}
+@media (prefers-reduced-motion:reduce){.in-icon{opacity:1}.in-icon.go{animation:none}.tgl.anim,.tgl.anim::after,.cursor,.pulse{animation:none}.tgl.anim{background:var(--guide)}.tgl.anim::after{left:16px}}
 
 .ec{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;font-size:13px;line-height:18px;font-weight:500;box-sizing:border-box;min-width:0}
 .ec .ic{width:16px;height:16px;border-radius:4px;flex-shrink:0}
@@ -84,104 +84,205 @@ body{margin:0;font-family:"Inter",system-ui,-apple-system,sans-serif;color:var(-
 .mark{position:relative;outline:1.5px solid var(--ink);outline-offset:3px;border-radius:3px}
 .mark i{position:absolute;bottom:calc(100% + 8px);left:-3px;font-style:normal;font-size:11px;line-height:14px;font-weight:500;color:var(--ink-muted);white-space:nowrap}
 
+.mh-hr{position:absolute;left:0;right:0;display:flex;pointer-events:none}
+.mh-hl{border-top:1px solid #0000001a;padding:6px 0 6px 23px;color:#737373;font-size:12px;line-height:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.mh-half{position:absolute;left:49px;width:11px;border-top:1px solid #0000001a}
+.mh-lane{position:absolute;top:0;bottom:0;left:76px;right:16px}
+.mh-ev{position:absolute;left:0;right:0;display:flex;border-radius:12px;overflow:clip;box-sizing:border-box}
+.mh-ev::after{content:"";position:absolute;inset:0;border:1px solid #f8f7f6;border-radius:inherit;pointer-events:none}
+.mh-in{flex:1;min-width:0;display:flex;flex-direction:column;border:1px solid transparent;border-radius:12px}
+.mh-hd{display:flex;align-items:center;gap:12px;padding:0 16px;height:32px;flex-shrink:0}
+.mh-tg{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+.mh-t,.mh-d{font-size:12px;line-height:18px;font-weight:500}
+.mh-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mh-d{font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}
+.mh-ic{width:16px;height:16px;border-radius:4px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
+.lnk{color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;display:inline-flex;align-items:center;gap:3px}.lnk:hover{color:var(--ink-muted)}.lnk:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:2px}
+.w2 .bd.top{gap:20px}
+.choice{display:flex;flex-direction:column;gap:8px}
+.choice .bp,.choice .bs{width:100%}
 .sl{animation:slIn .32s cubic-bezier(.2,.7,.2,1) both}
 .ft2.sl{animation-delay:.06s}
 @keyframes slIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
-.in-icon{animation:icon 1.5s cubic-bezier(.65,0,.25,1) both;transform-origin:center}
-@keyframes icon{0%{opacity:0;transform:translate(136px,141px) scale(1.9)}18%{opacity:1;transform:translate(136px,141px) scale(1.9)}55%{transform:translate(136px,141px) scale(1.9)}100%{opacity:1;transform:none}}
-.in-1,.in-2,.in-3,.in-4{animation:fadeUp .5s ease-out both}
-.in-1{animation-delay:1.35s}.in-2{animation-delay:1.55s}.in-3{animation-delay:1.8s}.in-4{animation-delay:2s}
+.in-icon{opacity:0;transform-origin:center}.in-icon.go{animation:icon 1.5s cubic-bezier(.65,0,.25,1) both}
+@keyframes icon{0%{opacity:0;transform:translate(var(--dx,0px),var(--dy,0px))}18%{opacity:1;transform:translate(var(--dx,0px),var(--dy,0px))}55%{opacity:1;transform:translate(var(--dx,0px),var(--dy,0px))}100%{opacity:1;transform:none}}
+.in-1,.in-2,.in-4{animation:fadeUp .5s ease-out both}
+.in-1{animation-delay:1.35s}.in-2{animation-delay:1.55s}.in-4{animation-delay:1.8s}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.replay{font-family:inherit;font-size:12px;line-height:16px;font-weight:500;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong);background:var(--bg-surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.replay:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.sl,.in-icon,.in-1,.in-2,.in-3,.in-4{animation:none}}
+.demo{font-family:inherit;font-size:12px;line-height:16px;font-weight:500;height:32px;padding:0 14px;border-radius:999px;border:1px dashed #a3a3a3;background:#fff;color:#0d0d0d;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.ctl{font-family:inherit;font-size:12px;line-height:16px;font-weight:500;height:32px;padding:0 12px;border-radius:999px;border:1px solid #d1d1d1;background:#fff;color:#0d0d0d;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.ctl:disabled{color:#a3a3a3;cursor:default}
+.demo:focus-visible,.ctl:focus-visible{outline:2px solid #0d0d0d;outline-offset:2px}
+.steps{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.steps span{font-size:11px;line-height:16px;font-weight:500;padding:2px 8px;border-radius:999px;color:#6b6b6b}
+.steps span.on{background:#0d0d0d;color:#fff}
+@media (prefers-reduced-motion:reduce){.sl,.in-icon,.in-1,.in-2,.in-4{animation:none}}
 </style>
 </helmet>
-<div style="width: 620px; height: 640px; box-sizing: border-box; padding: 40px 120px; background: var(--bg-muted); display: flex; flex-direction: column; align-items: center; gap: 24px;">
-  <sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}">
+<div style="width: 620px; height: 760px; box-sizing: border-box; padding: 32px 120px; background: #f1f1f1; display: flex; flex-direction: column; align-items: center; gap: 20px;">
+  <div class="steps" aria-hidden="true"><span class="{{ st_o1 }}">O1</span><span class="{{ st_o2 }}">O2</span><span class="{{ st_o3 }}">O3</span><span class="{{ st_o4 }}">O4</span><span class="{{ st_m1 }}">M1</span><span class="{{ st_m2 }}">M2</span><span class="{{ st_m3 }}">M3</span><span class="{{ st_end }}">Fertig</span></div>
+  <sc-if value="{{ s_o1 }}" hint-placeholder-val="{{ true }}">
     <div class="w2">
       <div class="bar"><span class="tl"></span><span class="tl"></span><span class="tl"></span></div>
-      <div class="bd" style="justify-content: flex-start; padding-top: 40px;">
-        <div style="display: flex; flex-direction: column; gap: 8px;"><img class="in-icon" src="/_blob/6fd4a01dffd60e5996d50d759b8624dc" alt="" style="width: 44px; height: 44px; border-radius: 10px; margin-bottom: 8px;"><h1 class="t in-1">Schön, dass du Missing Hours ausprobierst</h1><p class="s in-2">Die App merkt sich von selbst, woran du arbeitest. Am Abend siehst du, wo deine Stunden geblieben sind.</p></div>
-        <div class="in-3" role="img" aria-label="Ausschnitt der Missing-Hours-Timeline" style="border-radius: 12px; background: var(--bg-canvas); padding: 12px 12px 12px 4px; display: flex; flex-direction: column; gap: 4px;">
-          <div style="display: flex; gap: 8px; align-items: flex-start;"><span style="width: 46px; flex-shrink: 0; display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-top: 8px; font-size: 11px; line-height: 16px; color: var(--ink-muted); font-variant-numeric: tabular-nums;">09:00<span style="width: 3px; height: 3px; border-radius: 50%; background: var(--ink-disabled, #a6a6a6);"></span></span><div class="ec" style="flex: 1; height: 64px; align-items: flex-start; background: var(--cat-blue-bg); color: var(--cat-blue-ink);"><span class="ic" style="background: var(--cat-blue-ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h5l3 3v9H4z"></path><path d="M6.5 8.5h3.5M6.5 11h3.5"></path></svg></span><span class="tt2">Angebot Miller &amp; Co.docx</span><span class="du">1h 0m</span></div></div>
-          <div style="display: flex; gap: 8px; align-items: flex-start;"><span style="width: 46px; flex-shrink: 0; display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-top: 8px; font-size: 11px; line-height: 16px; color: var(--ink-muted); font-variant-numeric: tabular-nums;">10:00<span style="width: 3px; height: 3px; border-radius: 50%; background: var(--ink-disabled, #a6a6a6);"></span></span><div class="ec" style="flex: 1; height: 36px; background: var(--cat-green-bg); color: var(--cat-green-ink);"><span class="ic" style="background: var(--cat-green-ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10" rx="1"></rect><path d="M2.5 7h11M2.5 10h11M6.5 3v10"></path></svg></span><span class="tt2">Stunden Q4.xlsx</span><span class="du">30m</span></div></div>
-        </div>
+      <div class="bd">
+        <div style="display: flex; flex-direction: column; gap: 8px; justify-content: flex-start; align-items: center; height: 237px"><svg class="in-icon" role="img" aria-label="Missing Hours" viewBox="22 16 116 116" width="48" height="48" style="display: block; flex-shrink: 0; width: 60px; height: 60px"><line x1="80.0" y1="46.11" x2="80.0" y2="32.55" stroke="#0d0d0d" stroke-width="10.17" stroke-linecap="round"></line><line x1="109.35" y1="63.05" x2="121.09" y2="56.27" stroke="#0d0d0d" stroke-width="10.17" stroke-linecap="round"></line><line x1="113.89" y1="80.0" x2="127.45" y2="80.0" stroke="#0d0d0d" stroke-width="10.17" stroke-linecap="round"></line><line x1="109.35" y1="96.95" x2="121.09" y2="103.73" stroke="#0d0d0d" stroke-width="10.17" stroke-linecap="round"></line><line x1="96.95" y1="109.35" x2="103.73" y2="121.09" stroke="#0d0d0d" stroke-width="10.17" stroke-linecap="round"></line><line x1="80.0" y1="113.89" x2="80.0" y2="127.45" stroke="#0d0d0d" stroke-width="10.17" stroke-linecap="round"></line><line x1="63.05" y1="109.35" x2="56.27" y2="121.09" stroke="#0d0d0d" stroke-width="10.17" stroke-linecap="round"></line><line x1="50.65" y1="96.95" x2="38.91" y2="103.73" stroke="#0d0d0d" stroke-width="10.17" stroke-linecap="round"></line><line x1="46.11" y1="80.0" x2="32.55" y2="80.0" stroke="#0d0d0d" stroke-width="10.17" stroke-linecap="round"></line><line x1="50.65" y1="63.05" x2="38.91" y2="56.27" stroke="#0d0d0d" stroke-width="10.17" stroke-linecap="round"></line><line x1="63.05" y1="50.65" x2="56.27" y2="38.91" stroke="#0d0d0d" stroke-width="10.17" stroke-linecap="round"></line><line x1="105.98" y1="34.99" x2="113.89" y2="21.3" stroke="#e5484d" stroke-width="12.43" stroke-linecap="round"></line></svg><div aria-hidden="true" style="height: 60px; flex-shrink: 0"></div><h1 class="t in-1">Schön, dass du Missing Hours ausprobierst</h1><p class="s in-2">Ab jetzt weißt du jederzeit, woran du gearbeitet hast. Und deine Stunden einzutragen wird ganz entspannt.</p></div>
+        
       </div>
-      <div class="ft2 in-4"><div class="dots" aria-label="Seite 1 von 3"><span class="on"></span><span></span><span></span></div><button class="bp" onClick="{{ next }}">Weiter</button></div>
+      <div class="ft2 in-4"><div class="dots" aria-label="Seite 1 von 4"><span class="on"></span><span></span><span></span><span></span></div><button class="bp" onClick="{{ next }}">Weiter</button></div>
     </div>
+    
   </sc-if>
-  <sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
+  <sc-if value="{{ s_o2 }}" hint-placeholder-val="{{ false }}">
     <div class="w2">
       <div class="bar"><span class="tl"></span><span class="tl"></span><span class="tl"></span></div>
       <div class="bd sl">
-        <div style="display: flex; flex-direction: column; gap: 8px;"><h1 class="t">Was erfasst wird – und was nie</h1><p class="s">Die App, die gerade vorn ist, und ihr Fenstertitel. Meist ist das der Name des Dokuments, der Betreff einer Mail oder die Webseite.</p></div>
+        <div style="display: flex; flex-direction: column; gap: 8px;"><h1 class="t">Was getrackt wird</h1><p class="s">Nur zwei Texte: der Name der App, die du gerade nutzt, und der Titel ihres aktiven Fensters. Sonst nichts.</p></div>
         <div style="display: flex; flex-direction: column; gap: 14px;">
-          <div role="img" aria-label="Ein Fenster, dessen Titel „Angebot Miller &amp; Co.docx – Word“ markiert ist" style="background: var(--bg-surface); border-radius: 10px; box-shadow: var(--shadow-window); overflow: hidden;">
-            <div style="height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid var(--border-subtle);">
-              <span style="width: 14px; height: 14px; border-radius: 3px; background: var(--cat-blue-ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h5l3 3v9H4z"></path></svg></span>
-              <span style="flex: 1; min-width: 0; font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><mark style="background: var(--cat-blue-bg); color: var(--cat-blue-ink); font-weight: 600; padding: 2px 5px; border-radius: 4px;">Angebot Miller &amp; Co.docx – Word</mark></span>
-              <span aria-hidden="true" style="display: flex; gap: 6px;"><i style="width: 8px; height: 8px; border-radius: 2px; border: 1.2px solid var(--border-strong); display: block;"></i><i style="width: 8px; height: 8px; border-radius: 2px; border: 1.2px solid var(--border-strong); display: block;"></i><i style="width: 8px; height: 8px; border-radius: 2px; border: 1.2px solid var(--border-strong); display: block;"></i></span>
-            </div>
-            <div aria-hidden="true" style="padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 8px;">
-              <span style="display: block; height: 7px; width: 92%; border-radius: 4px; background: var(--bg-muted);"></span>
-              <span style="display: block; height: 7px; width: 78%; border-radius: 4px; background: var(--bg-muted);"></span>
-              <span style="display: block; height: 7px; width: 85%; border-radius: 4px; background: var(--bg-muted);"></span>
+          <div role="img" aria-label="Ein Fenster, dessen Titel „Kalkulation Miller &amp; Co.xlsx – Excel“ markiert ist" style="display: flex; align-items: center; justify-content: center; padding: 24px 20px; border-radius: 16px; background: #f1f1f1;">
+            <div style="width: 100%; background: #ffffff; border-radius: 8px; box-shadow: 0 0 0 1px #d1d1d1, 0 16px 40px rgba(0,0,0,.14); overflow: hidden;">
+              <div style="height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid #e8e7e5; font-size: 12px; line-height: 16px; white-space: nowrap;">
+                <span aria-hidden="true" style="width: 13px; height: 13px; border-radius: 3px; background: #217346; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l8 8M12 4l-8 8"></path></svg></span>
+                <span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 3px 2px;"><mark style="background: rgba(255,87,87,.12); box-shadow: inset 0 0 0 1.5px #ff5757; border-radius: 4px; padding: 2px 5px; color: #0d0d0d; font-weight: 400;">Kalkulation Miller &amp; Co.xlsx – Excel</mark></span>
+              </div>
+              <div aria-hidden="true" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 9px;">
+                <span style="display: block; height: 7px; width: 92%; border-radius: 4px; background: #f1f1f1;"></span>
+                <span style="display: block; height: 7px; width: 78%; border-radius: 4px; background: #f1f1f1;"></span>
+                <span style="display: block; height: 7px; width: 85%; border-radius: 4px; background: #f1f1f1;"></span>
+              </div>
             </div>
           </div>
-          <span class="cap">Nie: Tastatur, Screenshots, Inhalte deiner Dateien.</span>
+          <span class="cap">Was du tippst, was auf deinem Bildschirm zu sehen ist und was in deinen Dateien steht, bleibt außen vor.</span>
         </div>
       </div>
-      <div class="ft2 sl"><div class="dots" aria-label="Seite 2 von 3"><span></span><span class="on"></span><span></span></div><button class="bp" onClick="{{ next }}">Weiter</button></div>
+      <div class="ft2"><div class="dots" aria-label="Seite 2 von 4"><span></span><span class="on"></span><span></span><span></span></div><button class="bp" onClick="{{ next }}">Weiter</button></div>
     </div>
+    
   </sc-if>
-  <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+  <sc-if value="{{ s_o3 }}" hint-placeholder-val="{{ false }}">
     <div class="w2">
       <div class="bar"><span class="tl"></span><span class="tl"></span><span class="tl"></span></div>
       <div class="bd sl">
-        <div style="display: flex; flex-direction: column; gap: 8px;"><h1 class="t">Bleibt auf diesem Rechner</h1><p class="s">Nichts geht ins Netz, kein Konto. Einträge löschen sich nach 30 Tagen von selbst.</p></div>
-        <div role="img" aria-label="Laptop mit Schloss" style="display: flex; padding: 4px 0;">
+        <div role="img" aria-label="Laptop mit Schloss" style="display: flex; padding: 4px 0; justify-content: center">
           <svg width="88" height="68" viewBox="0 0 72 56" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="6" width="52" height="34" rx="4"></rect><path d="M4 48h64"></path><rect x="29" y="21" width="14" height="11" rx="2"></rect><path d="M32 21v-3a4 4 0 0 1 8 0v3"></path></svg>
-        </div>
+        </div><div style="display: flex; flex-direction: column; gap: 8px;"><h1 class="t">Alles ist und bleibt nur auf deinem PC</h1><p class="s">Missing Hours schickt deine Daten nirgendwohin. Die einzige Onlineverbindung ist das Prüfen auf App-Updates.</p></div><p class="cap" style="margin: 0; opacity: 1">Aufzeichnungen werden standardmäßig nach 30 Tagen gelöscht.</p>
+        
       </div>
-      <div class="ft2 sl" style="padding-bottom: 20px;"><div class="dots" aria-label="Seite 3 von 3"><span></span><span></span><span class="on"></span></div><button class="bp" onClick="{{ next }}">Weiter</button></div><p class="help sl" style="text-align: center; padding: 0 32px 16px; font-size: 11px; line-height: 16px;">Missing Hours ist Open Source · <a href="#">GitHub</a></p>
+      <div class="ft2"><div class="dots" aria-label="Seite 3 von 4"><span></span><span></span><span class="on"></span><span></span></div><button class="bp" onClick="{{ next }}">Weiter</button></div>
     </div>
+    
   </sc-if>
-  <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+  <sc-if value="{{ s_o4 }}" hint-placeholder-val="{{ false }}">
+    <div class="w2">
+      <div class="bar"><span class="tl"></span><span class="tl"></span><span class="tl"></span></div>
+      <div class="bd top sl">
+        
+        <div style="display: flex; flex-direction: column; gap: 8px;"><h1 class="t">Am besten direkt <br>mit dem Mac starten</h1><p class="s">Missing Hours kann dir nur beim Erinnern helfen, wenn du daran denkst es zu starten. Mit Autostart fällt auch das weg.</p></div>
+        <div class="choice"><button class="bp" onClick="{{ next }}">Autostart verwenden</button><button class="bs" onClick="{{ next }}">Weiter ohne Autostart</button></div>
+        <span class="cap">Ändern kannst du das jederzeit in den Einstellungen.</span>
+      </div>
+      <div class="ft2"><div class="dots" aria-label="Seite 4 von 4"><span></span><span></span><span></span><span class="on"></span></div><span></span></div>
+    </div>
+    
+  </sc-if>
+  <sc-if value="{{ s_m1 }}" hint-placeholder-val="{{ false }}">
     <div class="w2">
       <div class="bar"><span class="tl"></span><span class="tl"></span><span class="tl"></span></div>
       <div class="bd sl" style="gap: 20px;">
-        <img src="/_blob/6fd4a01dffd60e5996d50d759b8624dc" alt="" style="width: 44px; height: 44px; border-radius: 10px;">
-        <div style="display: flex; flex-direction: column; gap: 8px;"><h1 class="t">Wir brauchen noch deine Freigabe</h1><p class="s">Damit Missing Hours die Fenstertitel lesen darf, braucht es in macOS die Freigabe „Bildschirmaufnahme“. Aufgenommen wird dabei nichts.</p></div>
+        
+        <div style="display: flex; flex-direction: column; gap: 8px;"><h1 class="t">macOS braucht deine Zustimmung</h1><p class="s">Damit Missing Hours die Fenstertitel lesen darf, braucht es in macOS die Freigabe „Bildschirmaufnahme“.&nbsp;</p></div>
+        <p class="cap" style="margin: 0; line-height: 1.5; font-size: 10px">macOS stellt Fenstertitel nur mit dieser Freigabe bereit. Sie erlaubt grundsätzlich mehr, Missing Hours liest aber ausschließlich die beiden genannten Texte. Der Quellcode ist offen und jederzeit nachprüfbar.</p>
       </div>
-      <div class="ft2 sl"><span></span><button class="bp" onClick="{{ replay }}">Freigabe öffnen</button></div>
+      <div class="ft2"><span></span><button class="bp" onClick="{{ next }}">Freigabe öffnen</button></div>
     </div>
+    
   </sc-if>
-  <sc-if value="{{ blank }}" hint-placeholder-val="{{ false }}">
-    <div style="width: 380px; height: 478px;"></div>
+  <sc-if value="{{ s_m2 }}" hint-placeholder-val="{{ false }}">
+    <div class="w2">
+      <div class="bar"><span class="tl"></span><span class="tl"></span><span class="tl"></span></div>
+      <div class="bd sl">
+        <div style="display: flex; flex-direction: column; gap: 8px;"><h1 class="t">Jetzt in den Systemeinstellungen erlauben</h1><p class="s">Die Systemeinstellungen sind schon offen. Leg den Schalter um und bestätige mit Passwort oder Touch ID.</p></div>
+        <div class="ill" role="img" aria-label="Skizze der macOS-Liste: Schalter bei Missing Hours wird eingeschaltet" style="padding: 14px;">
+          <span class="cap" style="padding: 0 10px 2px;">Bildschirm- &amp; Systemaudioaufnahme</span>
+          <div style="background: var(--bg-surface); border-radius: 10px; padding: 4px; display: flex; flex-direction: column;">
+            <div class="trow" style="font-weight: 400;"><span class="sys-ic" style="width: 18px; height: 18px;"></span><span style="flex: 1; font-size: 13px;">Zoom</span><span class="tgl lg on"></span></div>
+            <div class="trow" style="position: relative; height: 36px;"><img src="/_blob/6fd4a01dffd60e5996d50d759b8624dc" alt="" style="width: 18px; height: 18px; border-radius: 4px;"><span style="flex: 1; font-size: 13px; font-weight: 600;">Missing Hours</span><span class="tgl lg anim"></span><svg class="cursor" viewBox="0 0 18 18" aria-hidden="true" style="right: 2px; top: 14px;"><path d="M3 2l11 7-5 1.2L6.8 15z" fill="#0d0d0d" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"></path></svg></div>
+            <div class="trow" style="font-weight: 400;"><span class="sys-ic" style="width: 18px; height: 18px;"></span><span style="flex: 1; font-size: 13px;">Slack</span><span class="tgl lg"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="ft2"><p class="help">Klappt nicht? <a href="#">Seite erneut öffnen</a> oder <a href="#">App zur Liste hinzufügen</a></p></div>
+    </div>
+    <button class="demo" onClick="{{ next }}">▶ Simulieren: Schalter in macOS umgelegt</button>
   </sc-if>
-  <div style="display: flex; align-items: center; gap: 12px;">
-    <button class="replay" onClick="{{ replay }}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9"></path><path d="M2.5 2.5v3h3"></path></svg>Von vorn abspielen</button>
-    <span class="cap">Mit „Weiter“ durch die Slides klicken. Nach O3 folgt auf dem Mac M1.</span>
+  <sc-if value="{{ s_m3 }}" hint-placeholder-val="{{ false }}">
+    <div class="w2">
+      <div class="bar"><span class="tl"></span><span class="tl"></span><span class="tl"></span></div>
+      <div class="bd sl">
+        <div style="display: flex; flex-direction: column; gap: 8px;"><h1 class="t">Kurz neu starten</h1><p class="s">Erst nach einem Neustart übernimmt macOS die Freigabe. Klick auf „Beenden &amp; erneut öffnen“, dann geht’s los.</p></div>
+        <div class="ill" role="img" aria-label="Skizze des macOS-Dialogs mit markiertem Knopf Beenden und erneut öffnen" style="align-items: center; padding: 18px 16px;">
+          <div class="dlg" style="width: 236px; padding: 16px; gap: 10px;">
+            <img src="/_blob/6fd4a01dffd60e5996d50d759b8624dc" alt="" style="width: 34px; height: 34px; border-radius: 8px;">
+            <span style="font-size: 11px; line-height: 14px; font-weight: 600;">„Missing Hours“ kann erst nach dem Beenden auf den Bildschirm zugreifen.</span>
+            <div style="display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: 4px;">
+              <span class="dlg-b pulse" style="display: flex; align-items: center; justify-content: center; background: var(--guide); color: #fff;">Beenden &amp; erneut öffnen</span>
+              <span class="dlg-b" style="display: flex; align-items: center; justify-content: center;">Später</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ft2"><p class="help">Kein Fenster gesehen? <a href="#">Selbst neu starten</a></p></div>
+    </div>
+    <button class="demo" onClick="{{ next }}">▶ Simulieren: „Beenden &amp; erneut öffnen“ geklickt</button>
+  </sc-if>
+  <sc-if value="{{ s_end }}" hint-placeholder-val="{{ false }}">
+    <div class="w2"><div class="bar"><span class="tl"></span><span class="tl"></span><span class="tl"></span></div>
+      <div class="bd sl" style="align-items: center; text-align: center; gap: 12px;">
+        <span style="font-size: 13px; line-height: 18px; font-weight: 600;">Missing Hours startet neu …</span>
+        <span class="cap" style="max-width: 260px;">In der App öffnet sich jetzt direkt die Timeline. Das Onboarding ist abgeschlossen.</span>
+      </div></div>
+    
+  </sc-if>
+  <sc-if value="{{ blank }}" hint-placeholder-val="{{ false }}"><div style="width: 380px; height: 478px;"></div></sc-if>
+  <div style="display: flex; gap: 8px; margin-top: auto;">
+    <button class="ctl" onClick="{{ back }}" disabled="{{ atStart }}">← Zurück</button>
+    <button class="ctl" onClick="{{ replay }}">Von vorn</button>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":620,"height":640}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":620,"height":760}}'>
 class Component extends DCLogic {
+  startIntro() {
+    requestAnimationFrame(() => {
+      const el = document.querySelector('.in-icon');
+      if (!el || el.classList.contains('go')) return;
+      const win = el.closest('.w2');
+      if (!win) return;
+      const a = el.getBoundingClientRect();
+      const b = win.getBoundingClientRect();
+      const k = b.width / (win.offsetWidth || b.width) || 1;
+      el.style.setProperty('--dx', ((b.left + b.width / 2) - (a.left + a.width / 2)) / k + 'px');
+      el.style.setProperty('--dy', ((b.top + b.height / 2) - (a.top + a.height / 2)) / k + 'px');
+      el.classList.add('go');
+    });
+  }
+  componentDidMount() { this.startIntro(); }
+  componentDidUpdate() { this.startIntro(); }
   constructor(props) {
     super(props);
-    this.state = { slide: 0 };
+    this.state = { i: 0 };
   }
   renderVals() {
-    const s = this.state.slide;
-    return {
-      s0: s === 0, s1: s === 1, s2: s === 2, s3: s === 3, blank: s === null,
-      next: () => this.setState({ slide: Math.min((this.state.slide || 0) + 1, 3) }),
-      replay: () => {
-        this.setState({ slide: null });
-        setTimeout(() => this.setState({ slide: 0 }), 60);
-      }
+    const keys = ["o1", "o2", "o3", "o4", "m1", "m2", "m3", "end"];
+    const i = this.state.i;
+    const v = {
+      blank: i === null,
+      atStart: !i,
+      next: () => this.setState({ i: Math.min((this.state.i || 0) + 1, keys.length - 1) }),
+      back: () => this.setState({ i: Math.max((this.state.i || 0) - 1, 0) }),
+      replay: () => { this.setState({ i: null }); setTimeout(() => this.setState({ i: 0 }), 60); }
     };
+    keys.forEach((k, n) => { v['s_' + k] = i === n; v['st_' + k] = i === n ? 'on' : ''; });
+    return v;
   }
 }
 </script>

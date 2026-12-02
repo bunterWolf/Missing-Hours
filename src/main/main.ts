@@ -224,8 +224,15 @@ function createWindow(onboardingMode: boolean): void {
   }
 }
 
-// Recording runs only after mayRecord said yes once in this run (spec 5.4): at launch, or on O3's
-// "Start tracking". Before that not a single heartbeat is made. Resuming a manual pause comes here too;
+// Autostart from the settings switch or the onboarding (O4): the saved setting, then the system entry.
+async function setAutoLaunch(enabled: boolean): Promise<void> {
+  if (!activityStore || !autoLauncher) throw new Error('Components not initialized');
+  activityStore.getSettingsManager().setAutoLaunchEnabled(enabled);
+  await autoLauncher.setEnabled(enabled);
+}
+
+// Recording runs only after mayRecord said yes once in this run (spec 5.4): at launch, or at the end of
+// the intro (O4). Before that not a single heartbeat is made. Resuming a manual pause comes here too;
 // in operation only active-win's helper decides about the Mac permission (ScreenPermissionMonitor).
 let recordingAllowed = false;
 let suspendHookRegistered = false;
@@ -303,6 +310,7 @@ async function initializeTracking(startScreen: OnboardingScreen | null, settings
       onboarding = registerOnboardingIpc({
         ipcMain,
         platform: process.platform,
+        isWindowsStore: variant.isWindowsStore,
         systemVersion: process.getSystemVersion(),
         preview: onboardingPreview,
         startScreen,
@@ -311,7 +319,7 @@ async function initializeTracking(startScreen: OnboardingScreen | null, settings
         requestScreenAccess,
         openScreenRecordingSettings,
         relaunchApp,
-        openExternal: (target) => shell.openExternal(target),
+        setAutoLaunch,
         startRecording,
         setWindowMode: (on) => { if (mainWindow) setOnboardingWindowMode(mainWindow, on); },
         send: (channel, ...args) => mainWindow?.webContents.send(channel, ...args),
@@ -530,13 +538,7 @@ function registerIpcHandlers(): void { // Add return type void
     }
     
     try {
-      // Einstellung in SettingsManager speichern
-      const settingsManager = activityStore.getSettingsManager();
-      settingsManager.setAutoLaunchEnabled(enabled);
-      
-      // AutoLaunch aktualisieren
-      await autoLauncher.setEnabled(enabled);
-      
+      await setAutoLaunch(enabled);
       return { success: true };
     } catch (error) {
       console.error('Fehler beim Aktualisieren der Auto-Launch-Einstellungen:', error);

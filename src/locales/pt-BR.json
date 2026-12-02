@@ -72,32 +72,42 @@
     "startTracking": "Iniciar registro",
     "o1": {
       "title": "Que bom que você está experimentando o Missing Hours",
-      "text": "O app registra sozinho no que você trabalha. À noite, você vê para onde foram suas horas.",
-      "imageLabel": "Trecho da linha do tempo do Missing Hours",
-      "sampleDocument": "Proposta Miller & Co",
-      "sampleSheet": "Horas T4"
+      "text": "A partir de agora você sempre sabe no que trabalhou. E lançar suas horas fica bem tranquilo."
     },
     "o2": {
-      "title": "O que é registrado – e o que nunca é",
-      "text": "O app em primeiro plano e o título da janela dele. Geralmente é o nome do documento, o assunto de um e-mail ou a página da web.",
-      "sampleWindowTitle": "Proposta Miller & Co.docx – Word",
+      "title": "O que é registrado",
+      "text": "Só dois textos: o nome do app que você está usando e o título da janela ativa dele. Mais nada.",
+      "sampleWindowTitle": "Orçamento Miller & Co.xlsx – Excel",
       "imageLabel": "Uma janela com o título “{{title}}” destacado",
-      "never": "Nunca: teclado, screenshots, conteúdo de arquivos."
+      "never": "O que você digita, o que aparece na tela e o que está nos seus arquivos fica de fora."
     },
     "o3": {
-      "title": "Fica neste computador",
-      "text": "Seus dados nunca saem deste computador. Sem conta. As entradas são apagadas sozinhas após 30 dias.",
+      "title": "Tudo fica só no seu PC",
+      "titleMac": "Tudo fica só no seu Mac",
+      "text": "O Missing Hours não envia seus dados para lugar nenhum. A única conexão online é a busca por atualizações.",
       "imageLabel": "Notebook com cadeado",
-      "openSource": "O Missing Hours é open source · <github>GitHub</github>"
+      "retention": "Por padrão, os registros são excluídos após 30 dias."
+    },
+    "o4": {
+      "titlePc": "O melhor é iniciar<br/>junto com o PC",
+      "titleMac": "O melhor é iniciar<br/>junto com o Mac",
+      "text": "O Missing Hours só pode ajudar você a lembrar se você lembrar de abri-lo. Com a inicialização automática, isso também deixa de ser preciso.",
+      "useAutostart": "Usar inicialização automática",
+      "skipAutostart": "Continuar sem inicialização automática",
+      "changeLater": "Você pode mudar isso a qualquer momento nas Configurações.",
+      "storeTitle": "Inicia junto<br/>com o seu PC",
+      "storeText": "O Missing Hours só pode ajudar você a lembrar enquanto está aberto. Para você não ter que pensar nisso, ele inicia automaticamente com o Windows.",
+      "storeHint": "Você pode desativar isso a qualquer momento em “Aplicativos de inicialização”: <open>Abrir Configurações do Windows</open>"
     },
     "m1": {
-      "title": "Ainda precisamos da sua permissão",
-      "text": "Para que o Missing Hours possa ler os títulos das janelas, o macOS precisa da permissão “Gravação de Tela”. Nada é gravado.",
+      "title": "O macOS precisa da sua autorização",
+      "text": "Para que o Missing Hours possa ler os títulos das janelas, o macOS precisa da permissão “Gravação de Tela”.",
+      "detail": "O macOS só fornece os títulos das janelas com essa permissão. Em princípio, ela permite mais, mas o Missing Hours lê apenas os dois textos mencionados. O código-fonte é aberto e pode ser verificado a qualquer momento.",
       "button": "Dar permissão"
     },
     "m2": {
-      "title": "Ative o Missing Hours",
-      "text": "Os Ajustes do Sistema já estão abertos. Ative a chave e o macOS pedirá sua senha ou o Touch ID.",
+      "title": "Agora permita nos Ajustes do Sistema",
+      "text": "Os Ajustes do Sistema já estão abertos. Ative a chave e confirme com sua senha ou o Touch ID.",
       "listScreenAndAudio": "Gravação de Tela e Áudio do Sistema",
       "listScreen": "Gravação de Tela",
       "imageLabel": "Esboço da lista do macOS: a chave do Missing Hours é ativada",
@@ -107,14 +117,14 @@
       "title": "Reinício rápido",
       "quitReopen": "Encerrar e Reabrir",
       "later": "Mais Tarde",
-      "text": "O macOS mostra agora esta janela. Clique em “{{button}}” e pronto.",
+      "text": "O macOS só aplica a permissão depois de reiniciar. Clique em “{{button}}” e pronto.",
       "dialogText": "“Missing Hours” só poderá acessar a tela depois de ser encerrado.",
       "imageLabel": "Esboço da caixa de diálogo do macOS com o botão “{{button}}” destacado",
       "help": "Não viu nenhuma janela? <relaunch>Reiniciar o app</relaunch>"
     },
     "m1b": {
-      "title": "Precisamos da sua permissão de novo",
-      "text": "O macOS pergunta de tempos em tempos se o Missing Hours pode continuar lendo os títulos das janelas. Até você renovar a permissão, nada é registrado.",
+      "title": "Permita mais uma vez",
+      "text": "O macOS pergunta de vez em quando se o Missing Hours pode continuar lendo os títulos das janelas. Até você concordar, faltam registros no seu dia.",
       "kept": "Suas entradas anteriores são mantidas.",
       "button": "Renovar permissão"
     }

@@ -16,8 +16,8 @@ export interface AppSettings {
   allowPrerelease: boolean;
   autoLaunchEnabled: boolean; // Neue Eigenschaft für Auto-Start
   themeMode: ThemeMode;
-  onboardingIntroDone: boolean; // O1-O3 einmal ganz durchgeklickt
-  onboardingCompleted: boolean; // Onboarding fertig (Windows: nach O3, Mac: Freigabe war da)
+  onboardingIntroDone: boolean; // O1-O4 einmal ganz durchgeklickt
+  onboardingCompleted: boolean; // Onboarding fertig (Windows: nach O4, Mac: Freigabe war da)
   dataRetentionEnabled: boolean; // Ältere Tracking-Daten automatisch löschen
   dataRetentionDays: number; // ... nach so vielen Tagen (heute mitgezählt), siehe DataRetention.ts
 }

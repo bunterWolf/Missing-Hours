@@ -1,11 +1,12 @@
-// Claude Design: onboarding canvas O1-O3 (all platforms), start animation from intro-prototype.dc.html
+// Claude Design: onboarding canvas O1-O3 (all platforms), artboards "Onboarding übersicht" and
+// "Onboarding · kompletter Ablauf zum Durchklicken" (start animation of O1). O4: AutostartStep.js.
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
-import OnboardingStep, { HelpLink, StepHeading } from './OnboardingStep';
-import { AppIcon, LaptopLock, TimelineExcerpt, WindowSketch } from './Illustrations';
+import { useTranslation } from 'react-i18next';
+import OnboardingStep, { StepHeading } from './OnboardingStep';
+import { LaptopLock, LogoMark, WindowSketch } from './Illustrations';
 
-// The start animation begins with the icon large in the middle of the window. Where that is depends
-// on the layout (text lengths differ per language), so it is measured before the first paint.
+// The start animation begins with the icon in the middle of the window. Where that is depends on the
+// layout (text lengths differ per language), so it is measured before the first paint.
 function useIconStartOffset(iconRef) {
   const [offset, setOffset] = useState(null);
   useLayoutEffect(() => {
@@ -19,7 +20,7 @@ function useIconStartOffset(iconRef) {
   return offset;
 }
 
-// O1: what the app does.
+// O1: what the app does. The logo waits in the middle of the window, moves up, then the texts fade in.
 export function IntroWelcome({ onNext }) {
   const { t } = useTranslation();
   const iconRef = useRef(null);
@@ -30,18 +31,17 @@ export function IntroWelcome({ onNext }) {
       className={`wm-onboarding-intro-icon${offset ? ' wm-onboarding-intro-icon--moving' : ''}`}
       style={offset ? { '--wm-onboarding-icon-from-x': `${offset.x}px`, '--wm-onboarding-icon-from-y': `${offset.y}px` } : undefined}
     >
-      <AppIcon className="wm-onboarding-icon" />
+      <LogoMark className="wm-onboarding-logo wm-onboarding-logo--large" />
     </span>
   );
   return (
     <OnboardingStep motion="intro" page={1} action={{ label: t('onboarding.next'), onClick: onNext }}>
       <StepHeading before={icon} title={t('onboarding.o1.title')} text={t('onboarding.o1.text')} />
-      <TimelineExcerpt />
     </OnboardingStep>
   );
 }
 
-// O2: what is recorded, and what never is.
+// O2: what is recorded: only the app's name and the title of its window.
 export function IntroRecorded({ onNext }) {
   const { t } = useTranslation();
   return (
@@ -55,23 +55,14 @@ export function IntroRecorded({ onNext }) {
   );
 }
 
-// O3: where it stays. The button starts recording (Windows, or a Mac with the permission) or leads to
-// the permission screens (startTracking: which of the two).
-export function IntroLocal({ startTracking, onDone, onOpenSourceCode }) {
+// O3: where it stays (the Mac texts name the Mac).
+export function IntroLocal({ isMac, onNext }) {
   const { t } = useTranslation();
-  const footnote = (
-    <p className="wm-onboarding-help wm-onboarding-footnote text-m-default">
-      <Trans i18nKey="onboarding.o3.openSource" components={{ github: <HelpLink onClick={onOpenSourceCode} /> }} />
-    </p>
-  );
   return (
-    <OnboardingStep
-      page={3}
-      action={{ label: t(startTracking ? 'onboarding.startTracking' : 'onboarding.next'), onClick: onDone }}
-      footnote={footnote}
-    >
-      <StepHeading title={t('onboarding.o3.title')} text={t('onboarding.o3.text')} />
+    <OnboardingStep page={3} action={{ label: t('onboarding.next'), onClick: onNext }}>
       <LaptopLock />
+      <StepHeading title={t(isMac ? 'onboarding.o3.titleMac' : 'onboarding.o3.title')} text={t('onboarding.o3.text')} />
+      <p className="wm-onboarding-caption text-m-default">{t('onboarding.o3.retention')}</p>
     </OnboardingStep>
   );
 }

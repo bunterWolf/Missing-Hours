@@ -70,32 +70,42 @@
     "startTracking": "記録を開始",
     "o1": {
       "title": "Missing Hours をお試しいただきありがとうございます",
-      "text": "作業内容をアプリが自動で記録します。一日の終わりに、時間をどこに使ったかがわかります。",
-      "imageLabel": "Missing Hours のタイムラインの一部",
-      "sampleDocument": "提案書_Miller & Co",
-      "sampleSheet": "作業時間_Q4"
+      "text": "これからは、何に取り組んだかをいつでも確認できます。作業時間の入力もぐっと楽になります。"
     },
     "o2": {
-      "title": "記録するもの、決して記録しないもの",
-      "text": "前面にあるアプリと、そのウィンドウのタイトルです。たいていは文書名、メールの件名、Web ページの名前です。",
-      "sampleWindowTitle": "提案書_Miller & Co.docx – Word",
+      "title": "記録される内容",
+      "text": "記録するのは 2 つのテキストだけ。使用中のアプリ名と、そのアクティブなウィンドウのタイトルです。それ以外は記録しません。",
+      "sampleWindowTitle": "見積書_Miller & Co.xlsx – Excel",
       "imageLabel": "タイトル「{{title}}」が強調表示されたウィンドウ",
-      "never": "記録しない：キー入力、画面キャプチャ、ファイル内容。"
+      "never": "入力した文字、画面に表示された内容、ファイルの中身は対象外です。"
     },
     "o3": {
-      "title": "このコンピューターの中だけに",
-      "text": "データがこのコンピューターの外に出ることはありません。アカウントも不要です。記録は 30 日後に自動で削除されます。",
+      "title": "すべてあなたの PC の中だけに",
+      "titleMac": "すべてあなたの Mac の中だけに",
+      "text": "Missing Hours はデータをどこにも送信しません。オンライン接続はアプリの更新確認だけです。",
       "imageLabel": "鍵の付いたノートパソコン",
-      "openSource": "Missing Hours はオープンソースです · <github>GitHub</github>"
+      "retention": "記録は既定で 30 日後に削除されます。"
+    },
+    "o4": {
+      "titlePc": "PC と一緒に<br/>起動するのがおすすめ",
+      "titleMac": "Mac と一緒に<br/>起動するのがおすすめ",
+      "text": "Missing Hours が記録できるのは、起動しているときだけです。自動起動なら、起動を忘れる心配もありません。",
+      "useAutostart": "自動起動を使う",
+      "skipAutostart": "自動起動を使わずに続ける",
+      "changeLater": "この設定はいつでも [設定] で変更できます。",
+      "storeTitle": "PC と一緒に<br/>起動します",
+      "storeText": "Missing Hours が記録できるのは、起動しているときだけです。忘れないよう、Windows の起動時に自動的に開始します。",
+      "storeHint": "オフにするには「スタートアップ アプリ」を使います: <open>Windows の設定を開く</open>"
     },
     "m1": {
-      "title": "アクセスの許可が必要です",
-      "text": "Missing Hours がウィンドウのタイトルを読み取るには、macOS の「画面収録」の許可が必要です。画面が録画されることはありません。",
+      "title": "macOS で許可が必要です",
+      "text": "Missing Hours がウィンドウのタイトルを読み取るには、macOS の「画面収録」の許可が必要です。",
+      "detail": "macOS は、この許可がある場合にのみウィンドウのタイトルを提供します。許可の範囲は本来もっと広いですが、Missing Hours が読み取るのは上記の 2 つのテキストだけです。ソース コードは公開されており、いつでも確認できます。",
       "button": "許可する"
     },
     "m2": {
-      "title": "Missing Hours をオンにする",
-      "text": "システム設定はすでに開いています。スイッチをオンにすると、macOS がパスワードまたは Touch ID を求めます。",
+      "title": "システム設定で許可してください",
+      "text": "システム設定はすでに開いています。スイッチをオンにして、パスワードまたは Touch ID で確定してください。",
       "listScreenAndAudio": "画面収録とシステムオーディオ録音",
       "listScreen": "画面収録",
       "imageLabel": "macOS のリストの図：Missing Hours のスイッチがオンになる",
@@ -105,14 +115,14 @@
       "title": "再起動します",
       "quitReopen": "終了して再度開く",
       "later": "後で",
-      "text": "macOS にこのウィンドウが表示されます。「{{button}}」をクリックすれば準備完了です。",
+      "text": "macOS は再起動後に許可を適用します。「{{button}}」をクリックすれば準備完了です。",
       "dialogText": "“Missing Hours”は、終了するまで画面にアクセスできません。",
       "imageLabel": "「{{button}}」ボタンが強調表示された macOS のダイアログの図",
       "help": "ウィンドウが表示されない場合は <relaunch>手動で再起動</relaunch>"
     },
     "m1b": {
-      "title": "もう一度アクセスの許可が必要です",
-      "text": "macOS は、Missing Hours がウィンドウのタイトルを引き続き読み取ってよいかを定期的に確認します。許可を更新するまで、何も記録されません。",
+      "title": "もう一度許可してください",
+      "text": "macOS は、Missing Hours がウィンドウのタイトルを引き続き読み取ってよいか、ときどき確認します。許可するまで、その日の記録は残りません。",
       "kept": "これまでの記録はそのまま残ります。",
       "button": "許可を更新"
     }

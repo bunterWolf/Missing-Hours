@@ -1,111 +1,50 @@
-// Claude Design: onboarding canvas (docs/design/onboarding/onboarding-screens.dc.html), not in Figma.
-// The pictures of the onboarding: timeline excerpt (O1), window with its title (O2), laptop with lock
-// (O3), the macOS list (M2) and the macOS dialog (M3). Neutral glyphs, no logos of other companies.
-import React, { useMemo } from 'react';
+// Claude Design: onboarding canvas (artboards "Onboarding übersicht" and "Onboarding · kompletter
+// Ablauf"), not in Figma. The pictures of the onboarding: the logo (O1, M1b), the window with its title
+// (O2), laptop with lock (O3), the macOS list (M2) and the macOS dialog (M3).
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import appIconUrl from '../../../resources/icon.png';
-import { eventPalette, readEventPaletteTokens } from '../timeline/eventColors';
-import { useColorScheme } from '../timeline/useColorScheme';
-import { formatDuration } from '../../i18n/duration';
-import '../timeline/TimelineEvent.css';
 import './Illustrations.css';
 import './MacosSketches.css';
-
-// Brand colors of the sample entries; the timeline computes the event colors from them as for real apps.
-const SAMPLE_DOCUMENT_COLOR = '#2980e7'; // a word processor (figma-map check value "Word")
-const SAMPLE_SHEET_COLOR = '#21a366'; // a spreadsheet
-const HOUR_MS = 60 * 60 * 1000;
-
-function useSamplePalettes() {
-  const colorScheme = useColorScheme();
-  // Token values change with the theme, so re-read them when the scheme flips.
-  return useMemo(() => {
-    const tokens = readEventPaletteTokens();
-    return { document: eventPalette(SAMPLE_DOCUMENT_COLOR, tokens), sheet: eventPalette(SAMPLE_SHEET_COLOR, tokens) };
-  }, [colorScheme]);
-}
-
-// Without a palette (invalid tokens) the entries keep the neutral style of the CSS, as in the timeline.
-const eventColors = (palette) => (palette ? { background: palette.background, color: palette.text } : undefined);
-const glyphColors = (palette) => (palette ? { background: palette.text, color: palette.background } : undefined);
-
-const DocumentGlyph = () => (
-  <svg viewBox="0 0 16 16" aria-hidden="true">
-    <path d="M4 2h5l3 3v9H4z" />
-    <path d="M6.5 8.5h3.5M6.5 11h3.5" />
-  </svg>
-);
-
-const SheetGlyph = () => (
-  <svg viewBox="0 0 16 16" aria-hidden="true">
-    <rect x="2.5" y="3" width="11" height="10" rx="1" />
-    <path d="M2.5 7h11M2.5 10h11M6.5 3v10" />
-  </svg>
-);
 
 export function AppIcon({ className }) {
   return <img src={appIconUrl} alt="" className={className} />;
 }
 
-// One entry with the classes of the real timeline (TimelineEvent), placed in its grid cell.
-function SampleEvent({ title, durationMs, palette, Glyph }) {
+// The logo mark of resources/icon-source/logo-hell.svg (cropped like the canvas); the eleven strokes
+// take the text color (light and dark), the long one keeps the logo red (Illustrations.css).
+const LOGO_STROKES = [
+  [80, 46.11, 80, 32.55], [109.35, 63.05, 121.09, 56.27], [113.89, 80, 127.45, 80],
+  [109.35, 96.95, 121.09, 103.73], [96.95, 109.35, 103.73, 121.09], [80, 113.89, 80, 127.45],
+  [63.05, 109.35, 56.27, 121.09], [50.65, 96.95, 38.91, 103.73], [46.11, 80, 32.55, 80],
+  [50.65, 63.05, 38.91, 56.27], [63.05, 50.65, 56.27, 38.91],
+];
+
+export function LogoMark({ className }) {
   const { t } = useTranslation();
   return (
-    <div className="wm-illustration-event">
-      <div className="wm-timeline-event wm-timeline-event--app" style={eventColors(palette)}>
-        <div className="wm-timeline-event-inner">
-          <div className="wm-timeline-event-header">
-            <div className="wm-timeline-event-title-group">
-              <span className="wm-illustration-glyph" style={glyphColors(palette)}><Glyph /></span>
-              <span className="wm-timeline-event-title text-m-primary">{title}</span>
-            </div>
-            <span className="wm-timeline-event-duration text-m-primary tnum">{formatDuration(durationMs, t)}</span>
-          </div>
-        </div>
-      </div>
-    </div>
+    <svg className={`wm-illustration-logo ${className || ''}`.trim()} viewBox="22 16 116 116" role="img" aria-label={t('appTitle')}>
+      {LOGO_STROKES.map(([x1, y1, x2, y2]) => <line key={`${x1}-${y1}`} x1={x1} y1={y1} x2={x2} y2={y2} />)}
+      <line className="wm-illustration-logo-accent" x1="105.98" y1="34.99" x2="113.89" y2="21.3" />
+    </svg>
   );
 }
 
-function AxisLabel({ hour }) {
-  const { t } = useTranslation();
-  const time = new Date();
-  time.setHours(hour, 0, 0, 0);
-  return (
-    <span className="wm-illustration-axis text-m-default tnum">
-      {t('timeFormats.time', { time })}
-      <span className="wm-illustration-axis-dot" />
-    </span>
-  );
-}
-
-// O1: two entries of a day, the way the timeline shows them.
-export function TimelineExcerpt() {
-  const { t } = useTranslation();
-  const palettes = useSamplePalettes();
-  return (
-    <div className="wm-illustration-timeline" role="img" aria-label={t('onboarding.o1.imageLabel')}>
-      <AxisLabel hour={9} />
-      <SampleEvent title={t('onboarding.o1.sampleDocument')} durationMs={HOUR_MS} palette={palettes.document} Glyph={DocumentGlyph} />
-      <AxisLabel hour={10} />
-      <SampleEvent title={t('onboarding.o1.sampleSheet')} durationMs={HOUR_MS / 2} palette={palettes.sheet} Glyph={SheetGlyph} />
-    </div>
-  );
-}
-
-// O2: a window; only its title is highlighted, the content stays gray.
+// O2: a spreadsheet window on a gray stage; only its title is highlighted, the content stays gray.
 export function WindowSketch() {
   const { t } = useTranslation();
-  const palettes = useSamplePalettes();
   const title = t('onboarding.o2.sampleWindowTitle');
   return (
-    <div className="wm-illustration-window" role="img" aria-label={t('onboarding.o2.imageLabel', { title })}>
-      <div className="wm-illustration-window-bar">
-        <span className="wm-illustration-glyph wm-illustration-glyph--small" style={glyphColors(palettes.document)}><DocumentGlyph /></span>
-        <span className="wm-illustration-window-title text-m-primary" style={eventColors(palettes.document)}>{title}</span>
-        <span className="wm-illustration-window-controls"><i /><i /><i /></span>
+    <div className="wm-illustration-stage" role="img" aria-label={t('onboarding.o2.imageLabel', { title })}>
+      <div className="wm-illustration-window">
+        <div className="wm-illustration-window-bar">
+          <span className="wm-illustration-sheet-glyph" aria-hidden="true">
+            <svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+          </span>
+          <span className="wm-illustration-window-title text-m-primary">{title}</span>
+        </div>
+        <div className="wm-illustration-window-content"><i /><i /><i /></div>
       </div>
-      <div className="wm-illustration-window-content"><i /><i /><i /></div>
     </div>
   );
 }

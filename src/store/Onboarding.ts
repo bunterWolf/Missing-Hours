@@ -1,11 +1,13 @@
 // Entscheidungsregeln des Onboardings (Spec §5.4). Rein, ohne Electron-Import, damit Main-Prozess
 // und Tests dieselben Funktionen nutzen. Außerhalb von `darwin` ist `screenAccess` egal.
 
-export type OnboardingScreen = 'o1' | 'o2' | 'o3' | 'm1' | 'm2' | 'm3' | 'm1b';
+export type OnboardingScreen = 'o1' | 'o2' | 'o3' | 'o4' | 'm1' | 'm2' | 'm3' | 'm1b';
+/** O4: die Wahl Autostart ja/nein, oder im Microsoft Store nur ein Hinweis (Windows schaltet ihn dort). */
+export type AutostartStep = 'choice' | 'store';
 export type ScreenAccess = 'granted' | 'denied' | 'not-determined' | 'restricted' | 'unknown';
 
 export interface OnboardingFlags {
-  introDone: boolean;
+  introDone: boolean; // O1-O4 einmal ganz durchgeklickt
   completed: boolean;
 }
 
@@ -47,9 +49,18 @@ export function resolveStart(input: {
   return { screen: flags.completed ? 'm1b' : 'm1', flags };
 }
 
-/** Was der Knopf auf O3 tut: sofort aufzeichnen oder weiter zur Freigabe (nur Mac ohne Freigabe). */
-export function o3Action(platform: NodeJS.Platform, screenAccess: ScreenAccess): 'startTracking' | 'continueToPermission' {
+/** Was nach O4 kommt: sofort aufzeichnen oder weiter zur Freigabe (nur Mac ohne Freigabe). */
+export function introAction(platform: NodeJS.Platform, screenAccess: ScreenAccess): 'startTracking' | 'continueToPermission' {
   return platform === 'darwin' && screenAccess !== 'granted' ? 'continueToPermission' : 'startTracking';
+}
+
+/**
+ * Welche O4 erscheint. Das Microsoft-Store-Paket hat eine Startaufgabe, die Windows schon beim ersten
+ * Start einschaltet und die nur der Nutzer in Windows umschalten kann: dort nur ein Hinweis. Download
+ * (Windows, Mac) und Mac App Store fragen; im Mac App Store ist die Zustimmung Pflicht (Richtlinie 2.4.5 iii).
+ */
+export function autostartStep(isWindowsStore: boolean): AutostartStep {
+  return isWindowsStore ? 'store' : 'choice';
 }
 
 /** Darf aufgezeichnet werden? Vorher entsteht kein einziger Heartbeat. */

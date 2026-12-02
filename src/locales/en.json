@@ -72,32 +72,42 @@
     "startTracking": "Start Tracking",
     "o1": {
       "title": "Glad you’re trying Missing Hours",
-      "text": "The app keeps track of what you work on by itself. In the evening, you see where your hours went.",
-      "imageLabel": "Excerpt of the Missing Hours timeline",
-      "sampleDocument": "Proposal Miller & Co",
-      "sampleSheet": "Hours Q4"
+      "text": "From now on, you always know what you worked on. And entering your hours becomes easy."
     },
     "o2": {
-      "title": "What’s recorded – and what never is",
-      "text": "The app in front and its window title. Usually that’s the name of the document, the subject of an email, or the web page.",
-      "sampleWindowTitle": "Proposal Miller & Co.docx – Word",
+      "title": "What gets tracked",
+      "text": "Just two texts: the name of the app you’re using and the title of its active window. Nothing else.",
+      "sampleWindowTitle": "Quote Miller & Co.xlsx – Excel",
       "imageLabel": "A window with its title “{{title}}” highlighted",
-      "never": "Never: keystrokes, screenshots, file contents."
+      "never": "What you type, what’s on your screen and what’s in your files stays out of it."
     },
     "o3": {
-      "title": "Stays on this computer",
-      "text": "Your data never leaves this computer. No account. Entries delete themselves after 30 days.",
+      "title": "Everything stays on your PC, and only there",
+      "titleMac": "Everything stays on your Mac, and only there",
+      "text": "Missing Hours doesn’t send your data anywhere. The only online connection is the check for app updates.",
       "imageLabel": "Laptop with a lock",
-      "openSource": "Missing Hours is open source · <github>GitHub</github>"
+      "retention": "By default, records are deleted after 30 days."
+    },
+    "o4": {
+      "titlePc": "Best to start it right<br/>with your PC",
+      "titleMac": "Best to start it right<br/>with your Mac",
+      "text": "Missing Hours can only help you remember if you remember to start it. With Auto-Launch, you don’t have to.",
+      "useAutostart": "Use Auto-Launch",
+      "skipAutostart": "Continue without Auto-Launch",
+      "changeLater": "You can change this anytime in Settings.",
+      "storeTitle": "Starts right<br/>with your PC",
+      "storeText": "Missing Hours can only help you remember while it’s running. So you don’t have to think about it, it starts automatically with Windows.",
+      "storeHint": "You can turn this off anytime under “Startup apps”: <open>Open Windows Settings</open>"
     },
     "m1": {
-      "title": "We still need your permission",
-      "text": "To let Missing Hours read window titles, macOS needs the “Screen Recording” permission. Nothing is recorded.",
+      "title": "macOS needs your consent",
+      "text": "To let Missing Hours read window titles, macOS needs the “Screen Recording” permission.",
+      "detail": "macOS only provides window titles with this permission. In principle, it allows more, but Missing Hours reads only the two texts mentioned. The source code is open and can be checked anytime.",
       "button": "Grant Permission"
     },
     "m2": {
-      "title": "Turn on Missing Hours",
-      "text": "System Settings is already open. Turn on the switch, then macOS asks for your password or Touch ID.",
+      "title": "Now allow it in System Settings",
+      "text": "System Settings is already open. Turn on the switch and confirm with your password or Touch ID.",
       "listScreenAndAudio": "Screen & System Audio Recording",
       "listScreen": "Screen Recording",
       "imageLabel": "Sketch of the macOS list: the switch for Missing Hours is turned on",
@@ -107,14 +117,14 @@
       "title": "Quick restart",
       "quitReopen": "Quit & Reopen",
       "later": "Later",
-      "text": "macOS now shows this window. Click “{{button}}” and you’re all set.",
+      "text": "macOS applies the permission only after a restart. Click “{{button}}” and you’re all set.",
       "dialogText": "“Missing Hours” can’t access the screen until it’s quit.",
       "imageLabel": "Sketch of the macOS dialog with the “{{button}}” button highlighted",
       "help": "Didn’t see a window? <relaunch>Restart it yourself</relaunch>"
     },
     "m1b": {
-      "title": "We need your permission again",
-      "text": "macOS checks from time to time whether Missing Hours may keep reading window titles. Until you renew the permission, nothing is recorded.",
+      "title": "Please allow it once more",
+      "text": "macOS asks from time to time whether Missing Hours may keep reading window titles. Until you agree, your day is missing its entries.",
       "kept": "Your existing entries are kept.",
       "button": "Renew Permission"
     }
