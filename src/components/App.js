@@ -185,6 +185,20 @@ const App = () => {
     };
   }, []);
 
+  // The automatic deletion removed days (settings or the daily cleanup): drop them from the date
+  // navigation, and leave a deleted day for today.
+  useEffect(() => {
+    const handleDaysDeleted = (event, dateKeys) => {
+      const deleted = new Set(dateKeys);
+      const remaining = availableDatesRef.current.filter((date) => !deleted.has(date));
+      availableDatesRef.current = remaining;
+      setAvailableDates(remaining);
+      if (deleted.has(selectedDateRef.current)) handleDateChange(todayRef.current);
+    };
+    ipcRenderer.on('activity-days-deleted', handleDaysDeleted);
+    return () => ipcRenderer.removeListener('activity-days-deleted', handleDaysDeleted);
+  }, []);
+
   // Reload data when selected date changes
   useEffect(() => {
     loadActivityData();

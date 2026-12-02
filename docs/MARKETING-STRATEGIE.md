@@ -42,7 +42,8 @@ versprechen, auch nicht indirekt:
   Rechnungen“.
 - **Keine Projekte, Kunden oder Tags.** Die App zeigt Programme und Fenster, die Zuordnung macht der Mensch.
 - **Keine Teams-Meetings** (wird nicht mehr verfolgt, auch wenn alte Dokumente es noch nennen).
-- **Daten nur 30 Tage.** Danach werden Tage automatisch gelöscht. Kein „Archiv“, keine „Jahresübersicht“.
+- **Daten standardmäßig 30 Tage.** Danach werden Tage automatisch gelöscht (in den Einstellungen änderbar oder
+  abschaltbar). Kein „Archiv“, keine „Jahresübersicht“.
 - **Kein Sync zwischen Geräten**, keine Team- oder Chef-Ansicht.
 - **macOS und Linux:** Der Store ist Windows-only; Linux gibt es nicht. macOS erst bewerben, wenn der Build
   geprüft und signiert ist (siehe Abschnitt 10).
@@ -279,7 +280,7 @@ nimmt in 60 Sekunden die Sorge „Wird da etwas über mich gesammelt?“.
   Team-Ansicht. Die App ist für dich.
 - **Darf ich das auf meinem Firmen-PC installieren?** Das entscheidet deine IT. Missing Hours kommt aus dem
   Microsoft Store, ist von Microsoft signiert und sendet keine Daten nach außen.
-- **Wie lange werden Daten gespeichert?** 30 Tage, danach löscht die App alte Tage automatisch.
+- **Wie lange werden Daten gespeichert?** Standardmäßig 30 Tage, danach löscht die App alte Tage automatisch. In den Einstellungen lässt sich die Zahl der Tage ändern oder das Löschen ausschalten.
 - **Kann ich die Zeiten exportieren?** Noch nicht. *(Antwort anpassen, sobald es einen Export gibt.)*
 - **Was passiert in der Mittagspause?** Missing Hours erkennt, dass du weg bist, und zeigt die Zeit als
   inaktiv, nicht als Arbeit.

@@ -111,9 +111,11 @@ async function captureMotif({ app, page, motif, language, missingTitles, tmpDir,
     await app.evaluate(({ ipcMain }) => {
       ipcMain.removeHandler('get-settings');
       ipcMain.handle('get-settings', () => ({ allowPrerelease: false, isWindowsStore: true }));
+      ipcMain.removeHandler('get-auto-launch-settings');
+      ipcMain.handle('get-auto-launch-settings', () => ({ enabled: true }));
     });
     await page.click('.wm-titlebar-button-settings');
-    await page.waitForSelector('.wm-settings-row-action');
+    await page.waitForSelector('.wm-button--tonal');
   }
   await page.mouse.move(NEUTRAL_POINTER.x, NEUTRAL_POINTER.y);
   for (const problem of await page.evaluate(findLayoutProblems, CHECKED_TEXT)) report.push(`${language} ${motif.file}: ${problem}`);

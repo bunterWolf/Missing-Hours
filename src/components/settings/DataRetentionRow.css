@@ -1,0 +1,65 @@
+/* Claude Design settings canvas: "Einstellungen · alle Vertriebswege und Zustände" (.field, .warn); not in Figma yet */
+
+/* "After [30] days" */
+.wm-retention-field {
+  display: flex;
+  align-items: center;
+  gap: var(--size-s);
+  color: var(--ink-2);
+}
+
+.wm-retention-input {
+  --wm-retention-input-width: 56px;  /* Claude Design ".field input" */
+  --wm-retention-input-height: 32px;
+
+  box-sizing: border-box;
+  width: var(--wm-retention-input-width);
+  height: var(--wm-retention-input-height);
+  padding: 0;
+  border: 1px solid var(--line-3);
+  border-radius: var(--size-s);
+  background: var(--surface-2);
+  color: var(--ink);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  text-box: normal; /* the field centers its text itself */
+}
+
+.wm-retention-input:focus {
+  outline: 1px solid var(--ink-3);
+  outline-offset: 1px;
+}
+
+/* Question before deleting, in the style of the settings error row */
+.wm-retention-warning {
+  --wm-retention-warning-padding: var(--size-m) var(--size-m) var(--size-s) var(--size-l); /* Claude Design ".warn" */
+
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-s);
+  padding: var(--wm-retention-warning-padding);
+  border-radius: var(--size-s);
+  background: var(--line-tracking);
+  color: var(--tracking);
+}
+
+.wm-retention-warning-text {
+  overflow-wrap: anywhere;
+}
+
+/* Both buttons share the width */
+.wm-retention-warning-actions {
+  display: flex;
+  gap: var(--size-xs);
+}
+
+.wm-retention-warning-actions .wm-button {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.wm-retention-warning-actions .wm-button:not(.wm-button--danger) {
+  color: var(--tracking);
+}

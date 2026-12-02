@@ -131,8 +131,10 @@ Pfade relativ zu `src/components/`. Jede Komponente hat `.js` und (falls vorhand
 | Button (Default, Hover, Pressed, Disabled) | `84658:1616` (`84658:1623`, `84734:3006`, `84734:2997`) | `ui/Button` | `wm-button` |
 | Toggle | `84699:3534` | `ui/Toggle` | `wm-toggle` |
 | SegmentedControl (Darstellung Auto/Hell/Dunkel, Intervall-Pille) | *noch kein Figma-Node* | `ui/SegmentedControl` | `wm-segmented*` |
-| Darstellungs-Zeile (Titel + Auswahl rechts, leere Schalter-Spalte) | *noch kein Figma-Node* (aus SettingRow `84699:2276` abgeleitet) | `settings/SettingRow` (`trailing`, `alignWithControls`) | `wm-setting-row-title-line`, `wm-setting-row-control-slot` |
-| Icons (arrow_back, arrow_forward, more_horiz_20, pause_circle) | `84658:1621`, `84664:1382`, `84686:535`, `84678:1461` | `ui/Icon`, `src/assets/icons/*.svg` | `wm-icon` |
+| Einstellungs-Zeilen ohne Trenner (Abstände, Zeilen ohne Schalter bündig links, Darstellung mit Auswahl über die ganze Breite) | *noch kein Figma-Node*: Claude Design, Artboard „Einstellungen · alle Vertriebswege und Zustände“ (Canvas „Mac-Onboarding Rechte“, https://claude.ai/code/artifact/b467a314-68a8-4f39-906f-01a4b518c24b, Stand 2026-12-01) | `settings/SettingRow`, `settings/SettingsView` | `wm-setting-row`, `wm-settings-appearance` |
+| Autostart je Vertriebsweg (Download: Schalter, Text für Windows oder Mac; Microsoft Store: Text je Zustand der Startaufgabe + Knopf „Windows-Einstellungen“) | *noch kein Figma-Node*: Claude Design, gleiches Artboard | `settings/SettingsView`, `ui/Button` (`variant="tonal"`, `trailingIcon`) | `wm-button--tonal`, `wm-button-trailing-icon` |
+| Ältere Tracking-Daten automatisch löschen (Schalter, Tagesfeld, Rückfrage mit „Abbrechen“ / „Jetzt löschen“) | *noch kein Figma-Node*: Claude Design, gleiches Artboard | `settings/DataRetentionRow`, `ui/Button` (`variant="danger"`) | `wm-retention-*`, `wm-button--danger` |
+| Icons (arrow_back, arrow_forward, more_horiz_20, pause_circle; open_external aus Claude Design) | `84658:1621`, `84664:1382`, `84686:535`, `84678:1461` | `ui/Icon`, `src/assets/icons/*.svg` | `wm-icon` |
 | Container (Scroll-Container) / Content (Event-Spalte) | `2066:772` / `2067:795` | `timeline/Timeline` | `wm-timeline*` |
 | Entry (Stundenzeile, Label, Halbstunden-Marker) | `2005:793` (`84783:3209`, `84783:3210`, `84783:3213`) | `timeline/TimelineHourGrid` | `wm-timeline-hour*`, `wm-timeline-half-marker` |
 | .Event-Master (Varianten Inactive, Tracking) | `2007:199` (`84653:1247`, `84722:2213`) | `timeline/TimelineEvent` | `wm-timeline-event*` |

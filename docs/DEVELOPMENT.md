@@ -191,5 +191,5 @@ Beta testers need to opt-in to receive beta updates:
 Activity data is stored in the app's user data directory (on Windows `%APPDATA%\missing-hours`, on macOS
 `~/Library/Application Support/missing-hours`; the Microsoft Store version may use its package folder, see
 [MICROSOFT-STORE.md](MICROSOFT-STORE.md)). The location can no longer be changed in the settings; a
-folder chosen in an older version stays in use. Days older than 30 days are deleted automatically.
+folder chosen in an older version stays in use. Days older than 30 days are deleted automatically; the settings change the number of days or turn this off.
 

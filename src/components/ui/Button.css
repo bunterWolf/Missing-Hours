@@ -73,3 +73,23 @@
   outline: var(--wm-button-focus-width) solid var(--ink);
   outline-offset: var(--wm-button-focus-width);
 }
+
+/* Tonal (Claude Design settings canvas, "Windows-Einstellungen"): the hover layer stays visible,
+   hover and pressed add to it. */
+.wm-button--tonal {
+  background: color-mix(in srgb, var(--ink-4) calc(var(--wm-button-hover-opacity) * 100%), transparent);
+}
+
+/* Danger (Claude Design settings canvas, "Jetzt löschen"): a pill in the tracking red. The text stays
+   dark in both modes, light text on this red would not be readable. */
+.wm-button--danger {
+  --wm-button-danger-ink: #0a0a0a; /* Claude Design settings canvas, button text on --tracking */
+
+  background: var(--tracking);
+  color: var(--wm-button-danger-ink);
+}
+
+/* Small icon after the label (opens outside the app), 12 px from the edge like the label padding */
+.wm-button-trailing-icon {
+  margin-right: var(--size-xs);
+}

@@ -1,4 +1,5 @@
-// Figma: Settings 84705:4120 (dark 84705:4351), toolbar 84699:2887
+// Figma: Settings 84705:4120 (dark 84705:4351), toolbar 84699:2887; rows, autostart per build and the
+// automatic deletion from the Claude Design settings canvas ("Einstellungen · alle Vertriebswege und Zustände")
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ipcRenderer } from 'electron';
@@ -6,6 +7,7 @@ import Button from '../ui/Button';
 import Toggle from '../ui/Toggle';
 import SegmentedControl from '../ui/SegmentedControl';
 import SettingRow from './SettingRow';
+import DataRetentionRow from './DataRetentionRow';
 import './SettingsView.css';
 
 /**
@@ -24,6 +26,8 @@ export default function SettingsView({ onBack }) {
   const [isWindowsStore, setIsWindowsStore] = useState(false);
   // Mac App Store build: the Store handles updates (no update or beta row), autostart works as usual
   const [isMacAppStore, setIsMacAppStore] = useState(false);
+  // macOS (download and Mac App Store): the autostart text names the Mac
+  const [isMac, setIsMac] = useState(false);
 
   // Lade aktuelle Einstellungen
   useEffect(() => {
@@ -34,6 +38,7 @@ export default function SettingsView({ onBack }) {
         setAllowPrerelease(settings.allowPrerelease);
         setIsWindowsStore(settings.isWindowsStore === true);
         setIsMacAppStore(settings.isMacAppStore === true);
+        setIsMac(settings.isMac === true);
 
         const autoLaunchSettings = await ipcRenderer.invoke('get-auto-launch-settings');
         setAutoLaunchEnabled(autoLaunchSettings.enabled);
@@ -52,6 +57,18 @@ export default function SettingsView({ onBack }) {
 
     loadSettings();
   }, [t]);
+
+  // Store build: the user switches autostart in Windows Settings, so read the state again on return.
+  useEffect(() => {
+    if (!isWindowsStore) return undefined;
+    const refresh = () => {
+      ipcRenderer.invoke('get-auto-launch-settings')
+        .then((result) => setAutoLaunchEnabled(result.enabled))
+        .catch((error) => console.error('Fehler beim Lesen des Autostarts:', error));
+    };
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [isWindowsStore]);
 
   // Beta-Release-Einstellung ändern
   const handleToggleBetaReleases = async (checked) => {
@@ -120,23 +137,22 @@ export default function SettingsView({ onBack }) {
           <>
             {isWindowsStore ? (
               <SettingRow
-                alignWithControls
                 title={t('autoLaunch')}
-                description={t('autoLaunchStoreDescription')}
+                description={t(autoLaunchEnabled ? 'autoLaunchStoreOn' : 'autoLaunchStoreOff')}
               >
-                <div className="wm-settings-row-action">
-                  <Button
-                    label={t('openStartupAppsSettings')}
-                    onClick={() => ipcRenderer.invoke('open-startup-apps-settings')}
-                  />
-                </div>
+                <Button
+                  variant="tonal"
+                  label={t('openWindowsSettings')}
+                  trailingIcon="open_external"
+                  onClick={() => ipcRenderer.invoke('open-startup-apps-settings')}
+                />
               </SettingRow>
             ) : (
               <>
                 <SettingRow
                   control={<Toggle on={autoLaunchEnabled} onChange={handleToggleAutoLaunch} ariaLabel={t('autoLaunch')} />}
                   title={t('autoLaunch')}
-                  description={t('autoLaunchDescription')}
+                  description={t(isMac ? 'autoLaunchDescriptionMac' : 'autoLaunchDescription')}
                 />
                 {!isMacAppStore && (
                   <SettingRow
@@ -147,22 +163,20 @@ export default function SettingsView({ onBack }) {
                 )}
               </>
             )}
-            <SettingRow
-              alignWithControls
-              title={t('appearance')}
-              trailing={
-                <SegmentedControl
-                  ariaLabel={t('appearance')}
-                  value={themeMode}
-                  onChange={handleThemeChange}
-                  options={[
-                    { value: 'system', label: t('themeSystem') },
-                    { value: 'light', label: t('themeLight') },
-                    { value: 'dark', label: t('themeDark') },
-                  ]}
-                />
-              }
-            />
+            <DataRetentionRow onError={setErrorMessage} />
+            <SettingRow title={t('appearance')}>
+              <SegmentedControl
+                className="wm-settings-appearance"
+                ariaLabel={t('appearance')}
+                value={themeMode}
+                onChange={handleThemeChange}
+                options={[
+                  { value: 'system', label: t('themeSystem') },
+                  { value: 'light', label: t('themeLight') },
+                  { value: 'dark', label: t('themeDark') },
+                ]}
+              />
+            </SettingRow>
           </>
         )}
 

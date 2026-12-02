@@ -270,7 +270,7 @@ src/components/
 
 #### 2.5.2.3 Footer and Settings view
 - **Footer**: the centered day summary *Active · Inactive · Tracked*, calculated from the aggregated summary data. The Settings view is opened (and closed again) with the `…` button in the title bar.
-- **Settings view** (replaces the former settings modal, same window; the back arrow returns to the Day View): auto-launch toggle, beta-release toggle, appearance (one line: title plus Auto / Light / Dark on the right, aligned with the toggle rows; saved as `themeMode` in `settings.json`; the main process applies it to `nativeTheme.themeSource` before the window paints, so `prefers-color-scheme` and the window background follow; IPC `get-theme-mode` / `set-theme-mode`), the website link `www.missing-hours.app` (not translated, like the product name; a click asks the main process via IPC `open-website` to open the fixed URL in the browser) and app version. There is no storage-location setting any more (removed in `0.0.2-beta.11`); a folder chosen in an older version stays in use. The auto-delete setting is not part of the UI; the store deletes data after a fixed 30 days.
+- **Settings view** (replaces the former settings modal, same window; the back arrow returns to the Day View): rows without dividers (design: Claude Design canvas, artboard "Einstellungen · alle Vertriebswege und Zustände"; a row without a toggle starts flush left). Auto-launch per build: a toggle in the downloads (text names the computer, or the Mac on macOS); in the Microsoft Store package no toggle but a sentence for the state of the package's startup task (on or off, read from the registry in `src/main/startupTask.ts`, read again when the window gets the focus) and a "Windows Settings" button that opens the startup apps page. Beta-release toggle (not in the Store builds). Automatic deletion of older tracking data: toggle plus number of days ("After [30] days", whole days 1 to 999, saved as `dataRetentionEnabled` / `dataRetentionDays` in `settings.json`, default on with 30 days; an empty field or 0 returns to the last value). A change that would delete stored days (shorter, or turning it on) first shows a question in the style of the error row with the number of days and their range; only "Delete now" saves and deletes, "Cancel" keeps the old setting. Longer or off never deletes anything (IPC `get-data-retention`, `preview-data-retention`, `set-data-retention`; the renderer drops deleted days from the date navigation via `activity-days-deleted`). Appearance (title, below it Auto / Light / Dark across the whole row; saved as `themeMode` in `settings.json`; the main process applies it to `nativeTheme.themeSource` before the window paints, so `prefers-color-scheme` and the window background follow; IPC `get-theme-mode` / `set-theme-mode`), the website link `www.missing-hours.app` (not translated, like the product name; a click asks the main process via IPC `open-website` to open the fixed URL in the browser) and app version. There is no storage-location setting any more (removed in `0.0.2-beta.11`); a folder chosen in an older version stays in use.
 
 #### 2.5.3 Internationalization (i18n)
 
@@ -292,7 +292,7 @@ Rules for changes are in CLAUDE.md, section "Multilingual".
   (`9 AM`, `오전 9시`), because the gutter is narrow. The toolbar date is one Intl pattern
   (`timeFormats.dateLabel`, `src/i18n/formats.js`), so every language keeps its own order and punctuation
   (`9月24日火曜日`, `mardi 24 sept.`): weekday in full (short only in Portuguese, where "segunda-feira" does
-  not fit), month short, no year (only the last 30 days are kept, so it is never ambiguous). That is what
+  not fit), month short, no year (by default only the last 30 days are kept; with a longer automatic deletion or none the year can be ambiguous, an open point). That is what
   fits next to the tracking button.
 - **Durations** (`formatDuration` in `src/i18n/duration.js`): whole minutes rounded down, hours = minutes / 60
   rounded down, empty or invalid → 0 minutes; the wording comes from `timeFormats.durationHoursMinutes` and
@@ -388,7 +388,7 @@ OS Events -> Watcher -> Heartbeat -> ActivityStore-heartbeats -> ActivityStore-a
 - Compact JSON without indentation (since `1.2.0`; older indented files still load). Every save rewrites the whole file with all stored days, so indentation would make each write about 70 % larger
 - Saved every 10 minutes while tracking (autosave), when tracking is paused, when the system goes to sleep (`markSuspend`; the PC may not wake up again), on a day change, when the zoom interval changes, on quit and on a Windows shutdown, restart or sign-out (the window's `session-end`; Electron emits no `before-quit` then). The end of an aggregation interval only aggregates and does not save; a crash or power loss while awake loses at most the last 10 minutes
 - Written atomically (`src/store/writeFileAtomic.ts`, also for `settings.json`): the content goes to `<file>.tmp`, is flushed to disk and then replaces the file by a rename, so a crash or power loss while saving keeps the previous complete file instead of a broken one (which would be set aside on start and hide all stored days). A locked file (virus scanner, indexer) is retried briefly; if it stays locked the save fails, the previous file stays and the next save tries again. A leftover `.tmp` is ignored and overwritten
-- Cleanup after 30 days
+- Automatic deletion of older days as set in the settings (default 30 days, today included; can be turned off; rules in `src/store/DataRetention.ts`), at start and on a day change, at most once per calendar day
 
 ## 5. Dependencies
 
@@ -399,7 +399,7 @@ OS Events -> Watcher -> Heartbeat -> ActivityStore-heartbeats -> ActivityStore-a
 
 ## 6. Performance
 - Daily data: up to ~1 MB for a day tracked around the clock (2,880 heartbeats), ~350 KB for a typical working day (measured 2026-11: 5.5 MB for 16 days)
-- Cleanup after 30 days
+- Automatic deletion after 30 days by default (adjustable, see 4.1)
 - CPU usage: <2%. While the window is visible, the pulsing tracking dot costs most of it; it animates only `transform` and `opacity` (compositor), never width/height, which would relayout and repaint every frame (measured 2026-11: 9.4 s → 3.5 s CPU per minute). A minimized window costs almost nothing
 - No incremental saves: each save writes the whole store (see 4.1)
 

@@ -1,8 +1,9 @@
 // Layout check in every UI language: starts the built app with sample data (--mock-data) once per
 // language, in that language's typical region (the Store package language, e.g. en-US: 12-hour
 // clock), takes screenshots of today, the sample day (tracking and paused), the open zoom choice, a
-// long day (longest date label of the language, long footer values) and the settings (also as in
-// the Microsoft Store package) in light and dark, plus every onboarding screen (one app start each),
+// long day (longest date label of the language, long footer values) and the settings (also with the
+// question before deleting, as in the Microsoft Store package with autostart on and off, and as in the
+// Mac App Store build) in light and dark, plus every onboarding screen (one app start each),
 // and reports UI texts that are cut off, wrap, or are covered (the onboarding headings and body
 // texts may wrap, see WRAPPING_TEXT).
 // Run via `npm run screenshots` (builds first); `node scripts/screenshots.js de ja` checks only some
@@ -152,6 +153,14 @@ async function checkLanguage(language, report) {
       await page.click('.wm-titlebar-button-settings');
       await page.waitForSelector('.wm-setting-row');
       await shoot(page, language, 'settings', theme, report);
+      // Shorter automatic deletion: the question before deleting (only previewed, nothing is saved;
+      // the sample days lie in the past, so 1 day would delete them).
+      await page.fill('.wm-retention-input', '1');
+      await page.press('.wm-retention-input', 'Enter');
+      await page.waitForSelector('.wm-retention-warning');
+      await shoot(page, language, 'settings-retention-question', theme, report);
+      await page.click('.wm-retention-warning-actions .wm-button >> nth=0');
+      await page.waitForSelector('.wm-retention-warning', { state: 'detached' });
       await page.click('.wm-settings-toolbar .wm-button');
       await page.waitForSelector('.wm-timeline-event');
     }
@@ -160,18 +169,38 @@ async function checkLanguage(language, report) {
     await app.evaluate(({ ipcMain }) => {
       ipcMain.removeHandler('get-settings');
       ipcMain.handle('get-settings', () => ({ allowPrerelease: false, isWindowsStore: true }));
+      ipcMain.removeHandler('get-auto-launch-settings');
+      ipcMain.handle('get-auto-launch-settings', () => ({ enabled: true }));
     });
     await page.click('.wm-titlebar-button-settings');
-    await page.waitForSelector('.wm-settings-row-action');
+    await page.waitForSelector('.wm-button--tonal');
     for (const theme of THEMES) {
       await page.emulateMedia({ colorScheme: theme });
       await shoot(page, language, 'settings-store', theme, report);
     }
 
-    // Settings as in the Mac App Store build: no update rows, autostart as a normal switch.
+    // Microsoft Store with autostart turned off in Windows and the automatic deletion off.
+    await app.evaluate(({ ipcMain }) => {
+      ipcMain.removeHandler('get-auto-launch-settings');
+      ipcMain.handle('get-auto-launch-settings', () => ({ enabled: false }));
+      ipcMain.removeHandler('get-data-retention');
+      ipcMain.handle('get-data-retention', () => ({ enabled: false, days: 30 }));
+    });
+    await page.click('.wm-settings-toolbar .wm-button');
+    await page.waitForSelector('.wm-timeline-event');
+    await page.click('.wm-titlebar-button-settings');
+    await page.waitForSelector('.wm-button--tonal');
+    for (const theme of THEMES) {
+      await page.emulateMedia({ colorScheme: theme });
+      await shoot(page, language, 'settings-store-off', theme, report);
+    }
+
+    // Settings as in the Mac App Store build: no update rows, autostart as a normal switch with the Mac text.
     await app.evaluate(({ ipcMain }) => {
       ipcMain.removeHandler('get-settings');
-      ipcMain.handle('get-settings', () => ({ allowPrerelease: false, isWindowsStore: false, isMacAppStore: true }));
+      ipcMain.handle('get-settings', () => ({ allowPrerelease: false, isWindowsStore: false, isMacAppStore: true, isMac: true }));
+      ipcMain.removeHandler('get-data-retention');
+      ipcMain.handle('get-data-retention', () => ({ enabled: true, days: 30 }));
     });
     await page.click('.wm-settings-toolbar .wm-button');
     await page.waitForSelector('.wm-timeline-event');

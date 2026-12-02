@@ -48,7 +48,7 @@ timesheet or bill your hours without ever starting a stopwatch. Everything stays
 - **Daily timeline**: your day in blocks of 15, 10 or 5 minutes, with your programs' icons and colors;
   consecutive identical blocks are merged.
 - **Day summary**: active, inactive and tracked time at a glance.
-- **Last 30 days**: browse back through previous days; older days are deleted automatically.
+- **Last 30 days**: browse back through previous days; older days are deleted automatically (the number of days can be changed or the deletion turned off in the settings).
 - **Pause with one click** when something is private.
 - **Runs in the background** and can start with Windows (a setting; the Microsoft Store version starts with
   Windows by default).
@@ -83,7 +83,7 @@ Honest limits, so you know what to expect:
 - **No export and no invoices.** It shows you where your time went; you fill in your timesheet or invoice
   yourself, just much faster.
 - **No projects, clients or tags.** It shows programs and windows; you decide what belongs to which client.
-- **30 days of history.** Older days are deleted automatically.
+- **30 days of history by default.** Older days are deleted automatically; the settings change the number of days or turn this off.
 - **No sync between devices**, no team or manager view.
 
 ## Privacy

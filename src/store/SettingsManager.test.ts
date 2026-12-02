@@ -42,7 +42,7 @@ describe('SettingsManager themeMode', () => {
     writeSettings({ allowPrerelease: true, autoLaunchEnabled: true, activityStoreDirPath: null });
     new SettingsManager().setThemeMode('dark');
     const saved = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
-    expect(saved).toEqual({ activityStoreDirPath: null, allowPrerelease: true, autoLaunchEnabled: true, themeMode: 'dark', onboardingIntroDone: false, onboardingCompleted: false });
+    expect(saved).toEqual({ activityStoreDirPath: null, allowPrerelease: true, autoLaunchEnabled: true, themeMode: 'dark', onboardingIntroDone: false, onboardingCompleted: false, dataRetentionEnabled: true, dataRetentionDays: 30 });
     expect(new SettingsManager().getThemeMode()).toBe('dark');
   });
 });
@@ -111,5 +111,34 @@ describe('SettingsManager onboarding state', () => {
     const settings = new SettingsManager();
     expect(settings.hadSettingsFile()).toBe(true);
     expect(settings.hasOnboardingFields()).toBe(false);
+  });
+});
+
+describe('SettingsManager data retention', () => {
+  afterEach(() => {
+    try { fs.unlinkSync(settingsFile); } catch (e) { /* not created */ }
+  });
+
+  test('defaults to on with 30 days, as the app always deleted after 30 days', () => {
+    expect(new SettingsManager().getDataRetention()).toEqual({ enabled: true, days: 30 });
+  });
+
+  test('values survive saving and loading', () => {
+    expect(new SettingsManager().setDataRetention({ enabled: false, days: 90 })).toBe(true);
+    expect(new SettingsManager().getDataRetention()).toEqual({ enabled: false, days: 90 });
+  });
+
+  test('rejects invalid days and keeps the old value', () => {
+    const settings = new SettingsManager();
+    for (const days of [0, -1, 2.5, 1000]) {
+      expect(settings.setDataRetention({ enabled: true, days })).toBe(false);
+    }
+    expect(settings.getDataRetention()).toEqual({ enabled: true, days: 30 });
+    expect(fs.existsSync(settingsFile)).toBe(false);
+  });
+
+  test('ignores invalid saved values', () => {
+    writeSettings({ dataRetentionEnabled: 'no', dataRetentionDays: 0 });
+    expect(new SettingsManager().getDataRetention()).toEqual({ enabled: true, days: 30 });
   });
 });
