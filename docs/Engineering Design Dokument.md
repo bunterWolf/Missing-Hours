@@ -257,6 +257,14 @@ src/components/
    - Beim Öffnen und beim Wechsel auf „Heute“ scrollt die Timeline **einmal** zum laufenden Block, danach nur noch der Nutzer
    - Beibehaltung der Scroll-Position bei Updates
 
+3. **Blöcke auswählen und Zeit summieren** (Claude Design Canvas, Artboard „Auswahl Kalkulation · Klick-Dummy“)
+   - Zweck: Beim Übertragen in die Zeiterfassung mehrere Blöcke anklicken und ihre Gesamtdauer ablesen, statt im Kopf zu rechnen
+   - Ein Klick wählt einen Block aus oder ab, mehrere Blöcke nacheinander möglich; auch inaktive Blöcke. Der laufende Block ist nicht wählbar
+   - Beim Drücken wird der Block-Hintergrund dezent heller (20 % Weiß); gezählt wird erst beim Loslassen auf demselben Block, Wegziehen bricht ab (auch beim Abwählen)
+   - Ausgewählt: 2-px-Rahmen in der Textfarbe des Blocks, nach innen gelegt; der 1-px-Rand in `--surface` bleibt, damit die Lücke zwischen Blöcken erhalten bleibt
+   - Doppelklick wählt nur diesen Block, Escape oder das × in der Pille hebt die Auswahl auf. Tageswechsel und Zoom-Wechsel leeren sie
+   - Unten in der Timeline zeigt eine Pille („Ausgewählt“ bzw. „3 ausgewählt“) die Summe der Dauern. Sie wird bei jeder Darstellung aus den gerade angezeigten, ausgewählten Blöcken berechnet: Wächst ein Block durch Zusammenführen, wächst die Summe mit; verschwindet ein Block durch Neuberechnung, fällt er aus der Auswahl. Ein Block wird über seine Startzeit erkannt (`src/components/timeline/blockSelection.js`, getestet in `blockSelection.test.js`)
+
 ##### D. Responsive Design
 
 1. **Bildschirmanpassung**

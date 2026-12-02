@@ -13,6 +13,9 @@
   "aggregationInterval": "Zoom",
   "pauseTracking": "Aufzeichnung pausieren",
   "startTracking": "Aufzeichnung starten",
+  "selectionSingle": "Ausgewählt",
+  "selectionCount": "{{count}} ausgewählt",
+  "clearSelection": "Auswahl aufheben",
   "trackingPhrases": [
     "Tracking läuft",
     "Minuten sammeln",

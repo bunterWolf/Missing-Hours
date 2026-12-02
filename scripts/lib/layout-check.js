@@ -14,6 +14,8 @@ const CHECKED_TEXT = [
   '.wm-timeline-event--inactive .wm-timeline-event-title',
   '.wm-tracking-status',
   '.wm-timeline-event-duration',
+  '.wm-selection-sum-label',
+  '.wm-selection-sum-total',
   '.wm-timeline-hour-label',
   '.wm-day-summary-value',
   '.wm-day-summary-label',
@@ -121,7 +123,9 @@ function findLayoutProblems(selectors) {
     if (x < area.left || x > area.right || y < area.top || y > area.bottom) continue;
     const hit = document.elementFromPoint(x, y);
     // An ancestor as hit means el lets the pointer through (pointer-events: none); it is not covered.
-    if (hit && !el.contains(hit) && !hit.contains(el) && !hit.closest('.wm-interval-pill')) {
+    // The selection sum floats over the timeline on purpose.
+    const coveredOnPurpose = hit?.closest('.wm-interval-pill') || (hit?.closest('.wm-selection-sum') && el.closest('.wm-timeline'));
+    if (hit && !el.contains(hit) && !hit.contains(el) && !coveredOnPurpose) {
       problems.push(`covered by ${hit.className.split(' ')[0] || hit.tagName}: ${describe(el)}`);
     }
   }

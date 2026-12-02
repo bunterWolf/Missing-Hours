@@ -13,6 +13,9 @@
   "aggregationInterval": "ズーム",
   "pauseTracking": "記録を一時停止",
   "startTracking": "記録を開始",
+  "selectionSingle": "選択中",
+  "selectionCount": "{{count}} 件選択中",
+  "clearSelection": "選択の解除",
   "trackingPhrases": [
     "記録中",
     "分を集め中",

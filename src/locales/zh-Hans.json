@@ -13,6 +13,9 @@
   "aggregationInterval": "缩放",
   "pauseTracking": "暂停记录",
   "startTracking": "开始记录",
+  "selectionSingle": "已选择",
+  "selectionCount": "已选择 {{count}} 项",
+  "clearSelection": "清除选择",
   "trackingPhrases": [
     "记录中",
     "收集分钟",

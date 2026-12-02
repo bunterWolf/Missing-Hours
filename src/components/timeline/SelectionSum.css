@@ -1,0 +1,95 @@
+/* Claude Design canvas: artboard "Auswahl Kalkulation · Klick-Dummy", pill ".pill".
+   In --ink with --surface-2 text: black in light mode, inverted in dark mode like the primary button. */
+.wm-selection-sum {
+  --wm-selection-sum-height: 40px;
+  --wm-selection-sum-bottom: var(--size-m);        /* distance to the footer */
+  --wm-selection-sum-pad-left: var(--size-l);
+  --wm-selection-sum-pad-right: 6px;
+  --wm-selection-sum-gap: 10px;
+  --wm-selection-sum-radius: 100px;
+  --wm-selection-sum-shadow: 0 6px 20px #0000002e;
+  --wm-selection-sum-hidden-offset: 64px;          /* slides in from below the timeline edge */
+  --wm-selection-sum-label-opacity: 62%;
+  --wm-selection-sum-separator-opacity: 18%;
+  --wm-selection-sum-separator-height: var(--size-l);
+  --wm-selection-sum-clear-size: 28px;
+  --wm-selection-sum-clear-hover-opacity: 12%;
+  --wm-selection-sum-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  position: absolute;
+  left: 50%;
+  bottom: var(--wm-selection-sum-bottom);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--wm-selection-sum-gap);
+  max-width: calc(100% - 2 * var(--size-xxl));
+  height: var(--wm-selection-sum-height);
+  padding: 0 var(--wm-selection-sum-pad-right) 0 var(--wm-selection-sum-pad-left);
+  border-radius: var(--wm-selection-sum-radius);
+  background: var(--ink);
+  color: var(--surface-2);
+  box-shadow: var(--wm-selection-sum-shadow);
+  white-space: nowrap;
+  transform: translate(-50%, var(--wm-selection-sum-hidden-offset));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.26s var(--wm-selection-sum-ease), opacity 0.18s ease, visibility 0s linear 0.26s;
+}
+
+.wm-selection-sum.is-shown {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform 0.26s var(--wm-selection-sum-ease), opacity 0.18s ease, visibility 0s;
+}
+
+.wm-selection-sum-label {
+  min-width: 0;
+  overflow-x: clip;
+  text-overflow: ellipsis;
+  color: color-mix(in srgb, var(--surface-2) var(--wm-selection-sum-label-opacity), transparent);
+}
+
+.wm-selection-sum-total {
+  flex: none;
+  font-weight: 600;
+}
+
+.wm-selection-sum-separator {
+  flex: none;
+  width: 1px;
+  height: var(--wm-selection-sum-separator-height);
+  background: color-mix(in srgb, var(--surface-2) var(--wm-selection-sum-separator-opacity), transparent);
+}
+
+.wm-selection-sum-clear {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--wm-selection-sum-clear-size);
+  height: var(--wm-selection-sum-clear-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.wm-selection-sum-clear:hover {
+  background: color-mix(in srgb, var(--surface-2) var(--wm-selection-sum-clear-hover-opacity), transparent);
+}
+.wm-selection-sum-clear:focus-visible {
+  outline: 2px solid var(--surface-2);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wm-selection-sum,
+  .wm-selection-sum.is-shown {
+    transition: none;
+  }
+}

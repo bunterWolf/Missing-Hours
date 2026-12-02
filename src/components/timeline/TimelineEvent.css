@@ -19,6 +19,9 @@
 
   --tl-event-outer-stroke: 1px;        /* Figma 2007:199, stroke in --surface */
   --tl-event-inner-stroke: 1px;        /* Figma 2067:853, hidden under the outer stroke */
+  /* Selection (Claude Design canvas, artboard "Auswahl Kalkulation · Klick-Dummy") */
+  --tl-event-selected-ring: 2px;       /* in the event's text color, inside the outer stroke */
+  --tl-event-pressed-overlay: #ffffff33; /* white at 20 % over the background while pressed */
 
   position: absolute;
   left: 0;
@@ -47,12 +50,50 @@
 
 .wm-timeline-event-inner {
   position: relative;
+  isolation: isolate;
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   border: var(--tl-event-inner-stroke) solid transparent;
   border-radius: var(--size-m);
+}
+
+/* ----- Selection (Claude Design canvas, artboard "Auswahl Kalkulation · Klick-Dummy") ----- */
+/* A selectable block is a <button>: reset the button look, the variants below set the colors. */
+.wm-timeline-event.is-selectable {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  appearance: none;
+  cursor: pointer;
+}
+.wm-timeline-event.is-selectable:focus-visible {
+  outline: var(--tl-event-selected-ring) solid var(--ink);
+  outline-offset: var(--tl-event-outer-stroke);
+}
+
+/* Selected: a ring in the text color directly inside the --surface stroke, so the gap
+   between two selected blocks stays. */
+.wm-timeline-event.is-selected::after {
+  box-shadow: inset 0 0 0 var(--tl-event-selected-ring) currentColor;
+}
+
+/* Pressed: the background turns a little lighter; title, icon and duration stay as they are.
+   Sits behind the inner content (isolation on .wm-timeline-event-inner) and covers its stroke. */
+.wm-timeline-event-inner::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--tl-event-inner-stroke));
+  z-index: -1;
+  background: var(--tl-event-pressed-overlay);
+  opacity: 0;
+  pointer-events: none;
+}
+.wm-timeline-event.is-pressed .wm-timeline-event-inner::before {
+  opacity: 1;
 }
 
 /* Header row. The --size-m vertical padding of Figma's 32px row is expressed as

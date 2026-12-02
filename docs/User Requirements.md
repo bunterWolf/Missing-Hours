@@ -23,6 +23,7 @@
 - The user must see date labels in intuitive formats (e.g. “Today”, “Yesterday”) to easily navigate between relevant time periods.
 - The user must see time durations in a user-friendly format (e.g. “2h 15m”) to quickly grasp the length of activities.
 - The user must be able to see for each day how long tracking was active, how much time was spent actively working, and how much was inactive.
+- The user should be able to select several blocks of a day and see their total duration, so they don't have to add them up when filling in a time sheet. Escape, a double-click on one block (selects only that block) and changing the day reset the selection.
 
 ### Onboarding & Permission
 - The user must see, before anything is recorded, what the application does, what it records (program and window title, never keystrokes, clicks or screen content) and that the data stays on their computer, and must agree explicitly (start tracking) before recording begins.

@@ -13,6 +13,9 @@
   "aggregationInterval": "확대/축소",
   "pauseTracking": "기록 일시 중지",
   "startTracking": "기록 시작",
+  "selectionSingle": "선택됨",
+  "selectionCount": "{{count}}개 선택됨",
+  "clearSelection": "선택 해제",
   "trackingPhrases": [
     "기록 중",
     "분 모으는 중",
