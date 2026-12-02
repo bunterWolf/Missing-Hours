@@ -55,13 +55,13 @@ export function IntroRecorded({ onNext }) {
   );
 }
 
-// O3: where it stays.
-export function IntroLocal({ onNext }) {
+// O3: where it stays (the Mac texts name the Mac).
+export function IntroLocal({ isMac, onNext }) {
   const { t } = useTranslation();
   return (
     <OnboardingStep page={3} action={{ label: t('onboarding.next'), onClick: onNext }}>
       <LaptopLock />
-      <StepHeading title={t('onboarding.o3.title')} text={t('onboarding.o3.text')} />
+      <StepHeading title={t(isMac ? 'onboarding.o3.titleMac' : 'onboarding.o3.title')} text={t('onboarding.o3.text')} />
       <p className="wm-onboarding-caption text-m-default">{t('onboarding.o3.retention')}</p>
     </OnboardingStep>
   );

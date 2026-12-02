@@ -83,6 +83,7 @@
     },
     "o3": {
       "title": "Alles ist und bleibt nur auf deinem PC",
+      "titleMac": "Alles ist und bleibt nur auf deinem Mac",
       "text": "Missing Hours schickt deine Daten nirgendwohin. Die einzige Onlineverbindung ist das Prüfen auf App-Updates.",
       "imageLabel": "Laptop mit Schloss",
       "retention": "Aufzeichnungen werden standardmäßig nach 30 Tagen gelöscht."

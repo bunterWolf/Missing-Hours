@@ -83,6 +83,7 @@
     },
     "o3": {
       "title": "Tudo fica só no seu PC",
+      "titleMac": "Tudo fica só no seu Mac",
       "text": "O Missing Hours não envia seus dados para lugar nenhum. A única conexão online é a busca por atualizações.",
       "imageLabel": "Notebook com cadeado",
       "retention": "Por padrão, os registros são excluídos após 30 dias."

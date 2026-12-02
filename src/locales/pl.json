@@ -87,6 +87,7 @@
     },
     "o3": {
       "title": "Wszystko zostaje tylko na Twoim PC",
+      "titleMac": "Wszystko zostaje tylko na Twoim Macu",
       "text": "Missing Hours nigdzie nie wysyła Twoich danych. Jedyne połączenie z internetem to sprawdzanie aktualizacji.",
       "imageLabel": "Laptop z kłódką",
       "retention": "Domyślnie zapisy są usuwane po 30 dniach."

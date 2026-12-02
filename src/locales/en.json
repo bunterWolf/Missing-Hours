@@ -83,6 +83,7 @@
     },
     "o3": {
       "title": "Everything stays on your PC, and only there",
+      "titleMac": "Everything stays on your Mac, and only there",
       "text": "Missing Hours doesn’t send your data anywhere. The only online connection is the check for app updates.",
       "imageLabel": "Laptop with a lock",
       "retention": "By default, records are deleted after 30 days."

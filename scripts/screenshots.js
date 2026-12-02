@@ -25,12 +25,13 @@ const LOCALES_DIR = path.join(ROOT, 'src', 'locales');
 const THEMES = ['light', 'dark'];
 // A long working day for the footer (active, inactive, tracked); the sample data only has short durations.
 // The onboarding screens, one app start each (--onboarding=<screen>); the Mac screens render the Mac
-// texts and title bar with --onboarding-platform=darwin, O4 in its three variants (Windows download,
+// texts and title bar with --onboarding-platform=darwin, O3 for Windows and Mac, O4 in its three variants (Windows download,
 // Microsoft Store package, Mac).
 const ONBOARDING_SHOTS = [
   { name: 'o1', screen: 'o1' },
   { name: 'o2', screen: 'o2' },
-  { name: 'o3', screen: 'o3' },
+  { name: 'o3-windows', screen: 'o3', platform: 'win32' },
+  { name: 'o3-mac', screen: 'o3', platform: 'darwin' },
   { name: 'o4-windows', screen: 'o4', platform: 'win32' },
   { name: 'o4-store', screen: 'o4', platform: 'store' },
   { name: 'o4-mac', screen: 'o4', platform: 'darwin' },

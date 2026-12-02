@@ -83,6 +83,7 @@
     },
     "o3": {
       "title": "Tout reste sur ton PC, et seulement là",
+      "titleMac": "Tout reste sur ton Mac, et seulement là",
       "text": "Missing Hours n’envoie tes données nulle part. La seule connexion en ligne sert à vérifier les mises à jour.",
       "imageLabel": "Ordinateur portable avec un cadenas",
       "retention": "Par défaut, les données sont supprimées après 30 jours."

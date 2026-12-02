@@ -81,6 +81,7 @@
     },
     "o3": {
       "title": "一切都只留在你的電腦上",
+      "titleMac": "一切都只留在你的 Mac 上",
       "text": "Missing Hours 不會把你的資料傳送到任何地方。唯一的連網動作是檢查 App 更新。",
       "imageLabel": "有鎖頭的筆記型電腦",
       "retention": "預設情況下，記錄會在 30 天後刪除。"

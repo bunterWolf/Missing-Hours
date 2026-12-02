@@ -97,7 +97,7 @@ export default function Onboarding({ state, update, finish }) {
     case 'o2':
       return <IntroRecorded key="o2" onNext={() => go('o3')} />;
     case 'o3':
-      return <IntroLocal key="o3" onNext={() => go('o4')} />;
+      return <IntroLocal key="o3" isMac={state.platform === 'darwin'} onNext={() => go('o4')} />;
     case 'o4':
       return state.autostart === 'store' ? (
         <AutostartStoreHint

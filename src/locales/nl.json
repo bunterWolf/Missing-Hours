@@ -83,6 +83,7 @@
     },
     "o3": {
       "title": "Alles blijft alleen op je pc",
+      "titleMac": "Alles blijft alleen op je Mac",
       "text": "Missing Hours stuurt je gegevens nergens heen. De enige onlineverbinding is het zoeken naar app-updates.",
       "imageLabel": "Laptop met een slot",
       "retention": "Standaard worden gegevens na 30 dagen verwijderd."

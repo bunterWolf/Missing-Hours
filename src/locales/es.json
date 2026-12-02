@@ -83,6 +83,7 @@
     },
     "o3": {
       "title": "Tus datos están y se quedan solo en tu PC",
+      "titleMac": "Tus datos están y se quedan solo en tu Mac",
       "text": "Missing Hours no envía tus datos a ninguna parte. La única conexión en línea es para buscar actualizaciones.",
       "imageLabel": "Portátil con un candado",
       "retention": "De forma predeterminada, los registros se eliminan a los 30 días."

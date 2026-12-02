@@ -83,6 +83,7 @@
     },
     "o3": {
       "title": "Tutto resta solo sul tuo PC",
+      "titleMac": "Tutto resta solo sul tuo Mac",
       "text": "Missing Hours non invia i tuoi dati da nessuna parte. L’unica connessione online serve a cercare aggiornamenti.",
       "imageLabel": "Portatile con lucchetto",
       "retention": "Per impostazione predefinita, le registrazioni vengono eliminate dopo 30 giorni."
