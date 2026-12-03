@@ -331,7 +331,7 @@ check('app icons', () => {
 // (Electron 45), the GitHub releases include Mac builds, there is no Mac App Store version yet, and IT can read
 // files on a managed PC. (Since 1.4.0 the retention period can be changed, so the site may say so.)
 const FALSE_CLAIMS = [
-  [/starts with Windows and|startet mit Windows und/i, 'autostart is off by default in the GitHub build'],
+  [/screen is locked|locked screen|Bildschirm gesperrt|gesperrte[nm]? Bildschirm/i, 'there is no screen-lock detection'],
   [/Mac App Store/i, 'there is no Mac App Store version yet'],
   [/macOS 10\.15|macOS 11\b/i, 'the Mac builds need macOS 12 or newer (Electron 45)'],
   [/no Mac version|keine Mac-Version/i, 'the GitHub releases include Mac builds'],

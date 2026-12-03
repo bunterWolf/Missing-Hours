@@ -115,7 +115,7 @@
       {
         "q": "Wie funktioniert automatische Zeiterfassung?",
         "chip": "Im Hintergrund",
-        "a": "Missing Hours läuft im Hintergrund. Alle 30 Sekunden notiert es, welche App vorne ist und wie ihr Fenster heißt, zum Beispiel „Estimate Miller &amp; Co.xlsx – Excel“. Gibt es 10 Minuten lang keine Eingabe mit Maus oder Tastatur, zählt die Zeit als inaktiv. Daraus entsteht eine Zeitleiste deines Tages. Kein Timer zum Starten, nichts einzurichten."
+        "a": "Missing Hours läuft im Hintergrund. Alle 30 Sekunden notiert es, welche App vorne ist und wie ihr Fenster heißt, zum Beispiel „Estimate Miller &amp; Co.xlsx – Excel“. Gibt es 10 Minuten lang keine Eingabe mit Maus oder Tastatur, zählt die Zeit als inaktiv. Daraus entsteht eine Zeitleiste deines Tages. Kein Timer zum Starten. Bei der Einrichtung empfiehlt es, beim Anmelden automatisch zu starten, damit es läuft, ohne dass du daran denken musst. Das kannst du jederzeit abschalten."
       },
       {
         "q": "Wie finde ich vergessene abrechenbare Stunden?",

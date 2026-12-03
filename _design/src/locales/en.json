@@ -115,7 +115,7 @@
       {
         "q": "How does automatic time tracking work?",
         "chip": "In the background",
-        "a": "Missing Hours runs in the background. Every 30 seconds it notes which app is in front and the title of its window, for example “Estimate Miller &amp; Co.xlsx – Excel”. If there’s no mouse or keyboard input for 10 minutes, that time counts as inactive. Out of this it builds a timeline of your day. No timer to start, nothing to set up."
+        "a": "Missing Hours runs in the background. Every 30 seconds it notes which app is in front and the title of its window, for example “Estimate Miller &amp; Co.xlsx – Excel”. If there’s no mouse or keyboard input for 10 minutes, that time counts as inactive. Out of this it builds a timeline of your day. No timer to start. During setup it recommends starting automatically when you log in, so it runs without you having to think about it. You can turn that off anytime."
       },
       {
         "q": "How do I find billable hours I forgot?",
