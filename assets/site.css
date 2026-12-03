@@ -73,6 +73,15 @@
 html,body{margin:0;background:var(--bg-canvas);color:var(--ink)}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+/* CJK: system fonts per script after Inter (Inter has no CJK glyphs), no tight tracking on CJK headings. */
+:root:lang(ja){--font-sans:"Inter","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif}
+:root:lang(ko){--font-sans:"Inter","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+:root:lang(zh-Hans){--font-sans:"Inter","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif}
+:root:lang(zh-Hant){--font-sans:"Inter","PingFang TC","Microsoft JhengHei UI","Microsoft JhengHei",system-ui,sans-serif}
+:root:is(:lang(ja),:lang(ko),:lang(zh)) :is(h1,h2,h3,.h1,.h2,.end-h,.band-n1,.pvk-h){letter-spacing:0;line-break:strict}
+:root:lang(ko) .page{word-break:keep-all;overflow-wrap:anywhere}
+:root:is(:lang(ja),:lang(zh)) .band-n1{word-break:keep-all}
+:root:lang(ja) .page :is(h1,h2,h3,.h1,.h2,.end-h,.pvk-h){word-break:auto-phrase}
 body{font-family:var(--font-sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 *,*::before,*::after{box-sizing:border-box}
 ::selection{background:var(--cat-blue-bg);color:var(--cat-blue-ink)}
@@ -112,6 +121,18 @@ html:not(.th-light):not(.th-dark) [data-theme-toggle]{display:none}
 .hd-a{font-size:15px;line-height:20px;color:var(--ink-muted) !important;text-decoration:none}
 .hd-a:hover{color:var(--ink) !important}
 .hd-tools{margin-left:auto;display:flex;align-items:center;gap:8px}
+.lang{position:relative}
+.lang-tg{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px 0 11px;border:0;border-radius:999px;background:var(--bg-muted);color:var(--ink-muted);font:inherit;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.02em;cursor:pointer;transition:color .15s ease}
+.lang-tg:hover,.lang-tg[aria-expanded="true"]{color:var(--ink)}
+.lang-tg svg:last-child{transition:transform .2s var(--ease)}
+.lang-tg[aria-expanded="true"] svg:last-child{transform:rotate(180deg)}
+.page .lang-tg:focus-visible{outline:2px solid var(--signal-live);outline-offset:2px}
+.lang .menu{position:absolute;z-index:30;top:calc(100% + 10px);right:0;width:220px;max-height:calc(100vh - 96px);overflow-y:auto;padding:6px;border-radius:16px;background:var(--bg-surface);box-shadow:0 0 0 1px var(--border-subtle),0 18px 40px rgba(0,0,0,.14);animation:menu-in .16s var(--ease) both}
+.lang .menu[hidden]{display:none}
+.lang-o{justify-content:space-between;padding:8px 12px;border-radius:10px;font-size:15px;line-height:20px}
+.lang-o[aria-current] {font-weight:600}
+.lang-o svg{color:var(--signal-live)}
+@media (prefers-reduced-motion: reduce){.lang .menu{animation:none}}
 .hd-tools .btn{margin-left:4px}
 
 /* annotation language: black pill + red leader */

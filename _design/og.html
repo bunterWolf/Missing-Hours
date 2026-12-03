@@ -2,14 +2,17 @@
 <!-- Source of assets/og.png (1200x630), the image shown when a link to the site is shared. Render it with:
      "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --disable-gpu --hide-scrollbars
        --window-size=1200,630 --screenshot="<abs>\assets\og.png" "file:///<abs>/_design/og.html"
-     German: --screenshot="<abs>\assets\og-de.png" "file:///<abs>/_design/og.html?lang=de" (texts in the script below).
+     Other languages: --screenshot="<abs>\assets\og-de.png" "file:///<abs>/_design/og.html?lang=de" (texts in the script below;
+     the file name is the code in lower case: og-pt-br.png for ?lang=pt-BR).
      Use a separate --user-data-dir and Start-Process -Wait, else Edge hands off to a running Edge and writes nothing. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <link rel="stylesheet" href="../assets/fonts.css">
 <style>
-  html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#f8f7f5;color:#0d0d0d;font-family:Inter,system-ui,sans-serif}
+  html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#f8f7f5;color:#0d0d0d;font-family:Inter,"Hiragino Sans","Yu Gothic UI","Malgun Gothic","Microsoft YaHei","Microsoft JhengHei","WenQuanYi Zen Hei",system-ui,sans-serif}
+  :lang(ja) h1,:lang(ko) h1,:lang(zh) h1{letter-spacing:0;line-height:88px}
+  :lang(ja) h1{word-break:auto-phrase}
   .og{display:grid;grid-template-columns:1fr 430px;gap:56px;align-items:center;height:100%;padding:0 72px;box-sizing:border-box}
   .brand{display:flex;align-items:center;gap:14px;font-size:26px;font-weight:600;letter-spacing:-0.02em}
   .brand img{width:40px;height:40px}
@@ -44,9 +47,20 @@
   </div>
 </div>
 <script>
-  // German version: og.html?lang=de (assets/og-de.png)
-  var T = { de: {"eyebrow":"Automatische Zeiterfassung für Windows","h1":"Finde deine verlorenen Stunden.","sub":"Dein Tag, App für App aufgeschrieben, damit dein Stundenzettel aufgeht. Kostenlos, ohne Konto, bleibt auf deinem PC.","day":"Do., 19. Nov.","tracked":"5h 55m erfasst","inactive":"Inaktiv"} }[new URLSearchParams(location.search).get('lang')];
-  if (T) { document.documentElement.lang = 'de'; document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = T[el.getAttribute('data-t')]; }); }
+  // Other languages: og.html?lang=<code> (assets/og-<code in lower case>.png), e.g. ?lang=de, ?lang=zh-Hant
+  var lang = new URLSearchParams(location.search).get('lang');
+  var T = {"de": {"eyebrow": "Automatische Zeiterfassung für Windows", "h1": "Finde deine verlorenen Stunden.", "sub": "Dein Tag, App für App aufgeschrieben, damit dein Stundenzettel aufgeht. Kostenlos, ohne Konto, bleibt auf deinem PC.", "day": "Do., 19. Nov.", "tracked": "5h 55m erfasst", "inactive": "Inaktiv"},
+    "fr": {"eyebrow": "Suivi du temps automatique pour Windows", "h1": "Retrouve tes heures perdues.", "sub": "Ta journée notée app par app, pour que ta feuille de temps tombe juste. Gratuit, sans compte, reste sur ton PC.", "day": "jeu. 19 nov.", "tracked": "5h 55min suivies", "inactive": "Inactif"},
+    "es": {"eyebrow": "Registro de tiempo automático para Windows", "h1": "Encuentra tus horas perdidas.", "sub": "Tu día anotado app por app, para que tu hoja de horas cuadre. Gratis, sin cuenta, se queda en tu PC.", "day": "jue, 19 nov", "tracked": "5h 55min registradas", "inactive": "Inactivo"},
+    "it": {"eyebrow": "Rilevazione automatica del tempo per Windows", "h1": "Ritrova le tue ore perse.", "sub": "La tua giornata annotata app per app, così il foglio ore torna. Gratis, senza account, resta sul tuo PC.", "day": "gio 19 nov", "tracked": "5h 55min registrate", "inactive": "Inattivo"},
+    "pt-BR": {"eyebrow": "Registro de tempo automático para Windows", "h1": "Encontre suas horas perdidas.", "sub": "Seu dia anotado app por app, para sua planilha de horas fechar. Grátis, sem conta, fica no seu PC.", "day": "qui., 19 de nov.", "tracked": "5h 55min registradas", "inactive": "Inativo"},
+    "nl": {"eyebrow": "Automatische tijdregistratie voor Windows", "h1": "Vind je verloren uren.", "sub": "Je dag app voor app opgeschreven, zodat je urenstaat klopt. Gratis, zonder account, blijft op je pc.", "day": "do 19 nov", "tracked": "5u 55min geregistreerd", "inactive": "Pauze"},
+    "pl": {"eyebrow": "Automatyczna rejestracja czasu dla Windows", "h1": "Odnajdź swoje zgubione godziny.", "sub": "Twój dzień zapisany aplikacja po aplikacji, żeby karta czasu pracy się zgadzała. Za darmo, bez konta, zostaje na Twoim komputerze.", "day": "czw., 19 lis", "tracked": "Suma: 5h 55min", "inactive": "Pauza"},
+    "ja": {"eyebrow": "Windows 向けの自動タイムトラッキング", "h1": "消えた時間を見つけよう。", "sub": "1 日をアプリごとに記録するので、工数表がきちんと合います。無料、アカウント不要、データは PC の中だけ。", "day": "11月19日(木)", "tracked": "合計 5時間55分", "inactive": "離席"},
+    "ko": {"eyebrow": "Windows용 자동 시간 기록", "h1": "사라진 시간을 찾으세요.", "sub": "하루를 앱별로 기록해서 근무 시간표가 딱 맞습니다. 무료, 계정 없음, 데이터는 내 PC에만.", "day": "11월 19일 (목)", "tracked": "합계 5시간 55분", "inactive": "휴식"},
+    "zh-Hans": {"eyebrow": "适用于 Windows 的自动时间记录", "h1": "找回你丢失的时间。", "sub": "按应用记下你的一天，让工时表分毫不差。免费、无需账户，数据只留在你的电脑上。", "day": "11月19日 周四", "tracked": "总计 5小时55分", "inactive": "空闲"},
+    "zh-Hant": {"eyebrow": "適用於 Windows 的自動時間記錄", "h1": "找回你遺失的時間。", "sub": "按應用程式記下你的一天，讓工時表分毫不差。免費、不需帳戶，資料只留在你的電腦上。", "day": "11月19日 週四", "tracked": "總計 5小時55分", "inactive": "閒置"}}[lang];
+  if (T) { document.documentElement.lang = lang; document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = T[el.getAttribute('data-t')]; }); }
 </script>
 </body>
 </html>

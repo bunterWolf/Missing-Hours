@@ -25,7 +25,11 @@ const src = (p) => fs.readFileSync(path.join(here, 'src', p), 'utf8').replace(/\
 // Site settings
 
 /** Languages of the site. The first one is the default: served at /, x-default, and the fallback. */
-export const LANGS = ['en', 'de'];
+export const LANGS = ['en', 'de', 'fr', 'es', 'it', 'pt-BR', 'nl', 'pl', 'ja', 'ko', 'zh-Hans', 'zh-Hant'];
+/** URL folder of a language: lower case (/pt-br/, /zh-hans/). hreflang and lang keep the code as written. */
+export const slug = (l) => l.toLowerCase();
+/** Short label of a language in the header button. */
+const SHORT = { 'pt-BR': 'PT', 'zh-Hans': '简', 'zh-Hant': '繁' };
 export const SITE = 'https://missing-hours.app';
 const GITHUB = 'https://github.com/bunterWolf/Missing-Hours';
 /** Installer linked in the HTML. assets/release.js switches to the newest release in the browser. */
@@ -63,6 +67,9 @@ const HERO_GEO = { start: 9 * 60, px: 1.6, slot: 24, pad: 30, view: 416 };
 
 /** Icons used in the page (stroke icons from the design, plus the Windows and GitHub marks). */
 const ICON = {
+  globe: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="6.3"></circle><path d="M1.7 8h12.6M8 1.7c1.8 1.9 2.6 4 2.6 6.3S9.8 12.4 8 14.3C6.2 12.4 5.4 10.3 5.4 8S6.2 3.6 8 1.7z"></path></svg>',
+  chevronSm: '<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l4 4 4-4"></path></svg>',
+  check: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"></path></svg>',
   sun: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="3.2"></circle><path d="M9 1.5v1.8M9 14.7v1.8M1.5 9h1.8M14.7 9h1.8M3.7 3.7l1.3 1.3M13 13l1.3 1.3M3.7 14.3L5 13M13 5l1.3-1.3"></path></svg>',
   moon: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M15 10.6A6.5 6.5 0 0 1 7.4 3a6.5 6.5 0 1 0 7.6 7.6z"></path></svg>',
   windows: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 2.6l5.7-.8v5.6H1zM7.5 1.7L15 .6v6.8H7.5zM1 8.2h5.7v5.6L1 13zM7.5 8.2H15V15l-7.5-1.1z"></path></svg>`,
@@ -89,7 +96,7 @@ const locales = Object.fromEntries(LANGS.map((l) => [l, JSON.parse(src(`locales/
 const logo = src('partials/logo.svg').trim();
 
 /** URL path of a page ('' = home, 'imprint/', 'privacy/') in a language, without the leading slash. */
-const pagePath = (lang, page) => (lang === LANGS[0] ? '' : `${lang}/`) + page;
+const pagePath = (lang, page) => (lang === LANGS[0] ? '' : `${slug(lang)}/`) + page;
 const url = (lang, page) => `${SITE}/${pagePath(lang, page)}`;
 
 /** Formats as in the app (src/i18n/formats.js): hour labels in the 12- or 24-hour style of the region, durations. */
@@ -271,18 +278,26 @@ function themeScript() {
     `document.documentElement.className='th-'+t})();</script>`;
 }
 
+/**
+ * Browser-side function m(code) -> site folder or '' (none): exact folder first, then Chinese by script or region
+ * (zh-TW, zh-HK, zh-MO, zh-Hant -> zh-hant, other zh -> zh-hans), Portuguese -> pt-br, else the base language.
+ */
+const MATCH = `function m(c){c=String(c).toLowerCase();if(L.indexOf(c)>=0||c==='${LANGS[0]}')return c;var b=c.split('-')[0];` +
+  `if(b==='zh')return /hant|-tw|-hk|-mo/.test(c)?'zh-hant':'zh-hans';if(b==='pt')return 'pt-br';return b}`;
+
 /** Inline script on the default-language home page: sends a visitor on to their language. */
 function langRedirect() {
-  const others = LANGS.slice(1);
-  return `<script>(function(){var L=${JSON.stringify(others)},p;try{p=localStorage.getItem('${LANG_KEY}')}catch(e){}` +
+  const others = LANGS.slice(1).map(slug);
+  return `<script>(function(){var L=${JSON.stringify(others)},p;try{p=localStorage.getItem('${LANG_KEY}')}catch(e){}${MATCH}` +
     `var go=function(c){location.replace('/'+c+'/'+location.search+location.hash)};` +
     `if(p){if(L.indexOf(p)>=0)go(p);return}` +
     `var n=navigator.languages||[navigator.language||''];` +
-    `for(var i=0;i<n.length;i++){var c=String(n[i]).toLowerCase().split('-')[0];if(c==='${LANGS[0]}')return;if(L.indexOf(c)>=0){go(c);return}}})();</script>`;
+    `for(var i=0;i<n.length;i++){var c=m(n[i]);if(c==='${LANGS[0]}')return;if(L.indexOf(c)>=0){go(c);return}}})();</script>`;
 }
 
 function head({ L, lang, page, r, title, description, index, jsonld, home }) {
-  const alt = index ? LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${url(l, page)}">`).join('\n') +
+  const langs = page === '' ? LANGS : LANGS.filter((l) => hasLegal(l, page.replace('/', '')));
+  const alt = index ? langs.map((l) => `<link rel="alternate" hreflang="${l}" href="${url(l, page)}">`).join('\n') +
     `\n<link rel="alternate" hreflang="x-default" href="${url(LANGS[0], page)}">` : '';
   const og = home ? `
 <meta property="og:type" content="website">
@@ -318,18 +333,23 @@ ${home ? '' : `<link rel="stylesheet" href="${r}assets/page.css">\n`}<script src
 ${home ? `<script src="${r}assets/release.js" defer></script>\n` : ''}${(jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}${jsonld ? '\n' : ''}</head>`;
 }
 
+/** Whether a legal page has its own text in a language (otherwise the English text is shown, not indexed). */
+const hasLegal = (lang, name) => fs.existsSync(path.join(here, 'src/legal', `${name}.${lang}.html`));
+
 /** Relative link from a page to another page of the site. */
 const rel = (r, p) => (r + p) || './';
 
-function header(L, lang, page, r, home) {
-  const langs = LANGS.map((l) => {
+function header(L, lang, page, r, home, withLangs = true) {
+  const items = LANGS.map((l) => {
     const cur = l === lang;
-    return `<a href="${rel(r, pagePath(l, page))}" class="seg-o${cur ? ' is-sel' : ''}" hreflang="${l}" lang="${l}" title="${esc(locales[l].meta.name)}"${cur ? ' aria-current="page"' : ''} data-lang="${l}">${l.toUpperCase()}</a>`;
+    return `<a href="${rel(r, pagePath(l, page))}" class="mi lang-o" hreflang="${l}" lang="${l}" role="menuitem"${cur ? ' aria-current="page"' : ''} data-lang="${slug(l)}"><span class="lang-n">${esc(locales[l].meta.name)}</span>${cur ? ICON.check : ''}</a>`;
   }).join('');
+  const langs = withLangs ? `<div class="lang"><button type="button" class="lang-tg" aria-label="${esc(L.nav.language)}: ${esc(L.meta.name)}" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" data-menu-toggle>${ICON.globe}<span class="lang-c" lang="${lang}">${SHORT[lang] || lang.toUpperCase()}</span>${ICON.chevronSm}</button>` +
+    `<div class="menu" role="menu" id="lang-menu" aria-label="${esc(L.nav.language)}" hidden>${items}</div></div>` : '';
   const to = (anchor) => `${home ? '' : rel(r, pagePath(lang, ''))}#${anchor}`;
   return `<header class="hd"><div class="w hd-in"><a href="${home ? '#top' : rel(r, pagePath(lang, ''))}" class="brand" aria-label="${esc(L.nav.home)}">${logo.replace('{h}', '26')}</a>` +
     `<nav class="hd-nav" aria-label="${esc(L.nav.main)}"><a href="${to('how')}" class="hd-a">${L.nav.how}</a><a href="${to('privacy')}" class="hd-a">${L.nav.privacy}</a><a href="${to('faq')}" class="hd-a">${L.nav.questions}</a><a href="${GITHUB}" class="hd-a">${L.nav.github}</a></nav>` +
-    `<div class="hd-tools"><span class="seg" role="group" aria-label="${esc(L.nav.language)}">${langs}</span>` +
+    `<div class="hd-tools">${langs}` +
     `<button type="button" class="icon-btn" aria-label="${esc(L.nav.theme)}" data-theme-toggle><span class="ic-sun">${ICON.sun}</span><span class="ic-moon">${ICON.moon}</span></button>` +
     `<a href="${to('download')}" class="btn btn--sm">${L.nav.download}</a></div></div></header>`;
 }
@@ -395,13 +415,13 @@ function legalPage(lang, name) {
   const page = `${name}/`;
   const p = pagePath(lang, page);
   const r = depth(p);
-  const file = fs.existsSync(path.join(here, 'src/legal', `${name}.${lang}.html`)) ? `${name}.${lang}.html` : `${name}.${LANGS[0]}.html`;
-  const body = src(`legal/${file}`).trim();
-  return [`${p}index.html`, `${head({ L, lang, page, r, title: L.legal[`${name}Title`], index: name === 'privacy' })}
+  const own = hasLegal(lang, name);
+  const body = src(`legal/${name}.${own ? lang : LANGS[0]}.html`).trim();
+  return [`${p}index.html`, `${head({ L, lang, page, r, title: L.legal[`${name}Title`], index: name === 'privacy' && own })}
 <body>
 <div class="page">
 ${header(L, lang, page, r, false)}
-<main class="w doc-in">
+<main class="w doc-in"${own ? '' : ` lang="${LANGS[0]}"`}>
 ${body}
 </main>
 ${footer(L, lang, page, r)}
@@ -419,15 +439,15 @@ function notFoundPage() {
 <p class="lead">${locales[l].notFound.lead}</p>
 <p><a href="/${pagePath(l, '')}">${locales[l].notFound.back}</a></p>
 </article>`;
-  const others = LANGS.slice(1).map((l) => `<template data-lang="${l}" data-title="${esc(locales[l].notFound.title)}">${main(l)}</template>`).join('\n');
-  const pick = `<script>(function(){var L=${JSON.stringify(LANGS.slice(1))},c=location.pathname.split('/')[1],p;` +
-    `if(L.indexOf(c)<0){try{p=localStorage.getItem('${LANG_KEY}')}catch(e){}c=p||String((navigator.languages||[navigator.language||''])[0]).toLowerCase().split('-')[0]}` +
+  const others = LANGS.slice(1).map((l) => `<template data-lang="${slug(l)}" data-code="${l}" data-title="${esc(locales[l].notFound.title)}">${main(l)}</template>`).join('\n');
+  const pick = `<script>(function(){var L=${JSON.stringify(LANGS.slice(1).map(slug))},c=String(location.pathname.split('/')[1]).toLowerCase(),p;${MATCH}` +
+    `if(L.indexOf(c)<0){try{p=localStorage.getItem('${LANG_KEY}')}catch(e){}c=p||m((navigator.languages||[navigator.language||''])[0])}` +
     `var t=L.indexOf(c)>=0&&document.querySelector('template[data-lang="'+c+'"]');if(!t)return;` +
-    `document.getElementById('nf').innerHTML=t.innerHTML;document.documentElement.lang=c;document.title=t.getAttribute('data-title')})();</script>`;
+    `document.getElementById('nf').innerHTML=t.innerHTML;document.documentElement.lang=t.getAttribute('data-code');document.title=t.getAttribute('data-title')})();</script>`;
   return ['404.html', `${head({ L, lang: LANGS[0], page: '', r: '/', title: L.notFound.title, index: false }).replace(/<link rel="canonical"[^>]*>\n/, '')}
 <body>
 <div class="page">
-${header(L, LANGS[0], '', '/', false).replace(/<span class="seg" role="group"[\s\S]*?<\/span>/, '')}
+${header(L, LANGS[0], '', '/', false, false)}
 <main class="w doc-in" id="nf">
 ${main(LANGS[0])}
 </main>
@@ -441,8 +461,9 @@ ${footer(L, LANGS[0], '', '/')}
 }
 
 function sitemap() {
-  const entry = (lang, page) => `<url><loc>${url(lang, page)}</loc>${LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${url(l, page)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${url(LANGS[0], page)}"/></url>`;
-  const urls = ['', 'privacy/'].flatMap((page) => LANGS.map((l) => entry(l, page)));
+  const langs = (page) => (page === '' ? LANGS : LANGS.filter((l) => hasLegal(l, page.replace('/', ''))));
+  const entry = (lang, page) => `<url><loc>${url(lang, page)}</loc>${langs(page).map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${url(l, page)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${url(LANGS[0], page)}"/></url>`;
+  const urls = ['', 'privacy/'].flatMap((page) => langs(page).map((l) => entry(l, page)));
   return ['sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls.join('\n')}

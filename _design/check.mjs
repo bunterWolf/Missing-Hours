@@ -8,12 +8,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildAll, LANGS, SITE, FALLBACK_VERSION } from './build.mjs';
+import { buildAll, LANGS, SITE, FALLBACK_VERSION, slug } from './build.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8').replace(/\r\n/g, '\n');
 const exists = (p) => fs.existsSync(path.join(root, p));
-const prefix = (l) => (l === LANGS[0] ? '' : `${l}/`);
+const prefix = (l) => (l === LANGS[0] ? '' : `${slug(l)}/`);
+const ownLegal = (l, name) => exists(`_design/src/legal/${name}.${l}.html`);
 const HOMES = LANGS.map((l) => `${prefix(l)}index.html`);
 const PAGES = [...HOMES, ...LANGS.flatMap((l) => [`${prefix(l)}imprint/index.html`, `${prefix(l)}privacy/index.html`]), '404.html'];
 const locale = (l) => JSON.parse(read(`_design/src/locales/${l}.json`));
@@ -180,7 +181,17 @@ check('structure', () => {
 // Words each language must contain (SEO terms and facts), and phrases that must not come back.
 const MUST = {
   en: ['Automatic time tracking for Windows', 'keystrokes', 'window title', 'Microsoft Store', '30 days', 'open source', 'GPL-3.0'],
-  de: ['Automatische Zeiterfassung für Windows', 'Tastenanschläge', 'Fenstertitel', 'Microsoft Store', '30 Tage', 'Open Source', 'GPL-3.0']
+  de: ['Automatische Zeiterfassung für Windows', 'Tastenanschläge', 'Fenstertitel', 'Microsoft Store', '30 Tage', 'Open Source', 'GPL-3.0'],
+  fr: ['Suivi du temps automatique pour Windows', 'frappes', 'titre de la fenêtre', 'Microsoft Store', '30 jours', 'open source', 'GPL-3.0'],
+  es: ['Registro de tiempo automático para Windows', 'pulsaciones de teclas', 'título de la ventana', 'Microsoft Store', '30 días', 'código abierto', 'GPL-3.0'],
+  it: ['Rilevazione automatica del tempo per Windows', 'tasti premuti', 'titolo della finestra', 'Microsoft Store', '30 giorni', 'open source', 'GPL-3.0'],
+  'pt-BR': ['Registro de tempo automático para Windows', 'teclas', 'título da janela', 'Microsoft Store', '30 dias', 'open source', 'GPL-3.0'],
+  nl: ['Automatische tijdregistratie voor Windows', 'toetsaanslagen', 'venstertitel', 'Microsoft Store', '30 dagen', 'open source', 'GPL-3.0'],
+  pl: ['Automatyczna rejestracja czasu dla Windows', 'naciśnięcia klawiszy', 'tytuł okna', 'Microsoft Store', '30 dni', 'open source', 'GPL-3.0'],
+  ja: ['Windows 向けの自動タイムトラッキング', 'キー入力', 'ウィンドウのタイトル', 'Microsoft Store', '30 日', 'オープンソース', 'GPL-3.0'],
+  ko: ['Windows용 자동 시간 기록', '키 입력', '창 제목', 'Microsoft Store', '30일', '오픈 소스', 'GPL-3.0'],
+  'zh-Hans': ['适用于 Windows 的自动时间记录', '按键', '窗口标题', 'Microsoft Store', '30 天', '开源', 'GPL-3.0'],
+  'zh-Hant': ['適用於 Windows 的自動時間記錄', '按鍵', '視窗標題', 'Microsoft Store', '30 天', '開放原始碼', 'GPL-3.0']
 };
 const MUST_NOT = ['It just runs along', 'Running a team', "Breaks don't count as work", 'Signed installer', 'add up on their own',
   'Fill a timesheet', 'Answer a client', 'Find a lost hour', 'Write an invoice'];
@@ -203,7 +214,12 @@ check('seo head and hreflang', () => {
     for (const sub of ['', 'privacy/']) {
       const page = `${prefix(l)}${sub}index.html`, html = read(page), self = `${SITE}/${prefix(l)}${sub}`;
       if (attr(html, /<link rel="canonical" href="([^"]*)">/) !== self) problems.push(`${page}: canonical`);
-      for (const o of LANGS) {
+      if (sub && !ownLegal(l, 'privacy')) {
+        // English text under another language: not indexed, no alternates.
+        if (!/name="robots" content="noindex"/.test(html)) problems.push(`${page}: English fallback text should be noindex`);
+        continue;
+      }
+      for (const o of sub ? LANGS.filter((x) => ownLegal(x, 'privacy')) : LANGS) {
         if (attr(html, new RegExp(`<link rel="alternate" hreflang="${o}" href="([^"]*)">`)) !== `${SITE}/${prefix(o)}${sub}`) problems.push(`${page}: hreflang ${o}`);
       }
       if (attr(html, /<link rel="alternate" hreflang="x-default" href="([^"]*)">/) !== `${SITE}/${sub}`) problems.push(`${page}: hreflang x-default`);
@@ -234,14 +250,24 @@ check('language detection', () => {
   const home = read('index.html');
   const script = (home.match(/<script>\(function\(\)\{var L=(\[[^\]]*\])/) || [])[1];
   if (!script) problems.push('index.html has no language redirect');
-  else if (script !== JSON.stringify(LANGS.slice(1))) problems.push(`index.html redirects to ${script}, want ${JSON.stringify(LANGS.slice(1))}`);
+  else if (script !== JSON.stringify(LANGS.slice(1).map(slug))) problems.push(`index.html redirects to ${script}, want ${JSON.stringify(LANGS.slice(1).map(slug))}`);
+  else {
+    // The same matcher the browser runs: navigator language -> site folder.
+    const L = JSON.parse(script);
+    const m = new Function('L', `${(home.match(/(function m\(c\)\{[\s\S]*?return b\})/) || [])[1]};return m;`)(L);
+    const want = { 'en-US': 'en', 'de-AT': 'de', 'fr-CA': 'fr', 'pt-PT': 'pt-br', 'pt-BR': 'pt-br', 'zh-CN': 'zh-hans', 'zh-SG': 'zh-hans',
+      'zh-TW': 'zh-hant', 'zh-HK': 'zh-hant', 'zh-Hant-HK': 'zh-hant', 'zh-Hans': 'zh-hans', zh: 'zh-hans', 'ja-JP': 'ja', 'ko-KR': 'ko', 'nl-BE': 'nl', 'pl': 'pl' };
+    for (const [nav, folder] of Object.entries(want)) if (m(nav) !== folder) problems.push(`browser language ${nav} goes to ${m(nav)}, want ${folder}`);
+    for (const f of L) if (!exists(`${f}/index.html`)) problems.push(`redirect target /${f}/ has no page`);
+  }
   if (home.indexOf('location.replace') > home.indexOf('<link rel="stylesheet"')) problems.push('the redirect should run before the stylesheets load');
   for (const page of PAGES.filter((p) => p !== 'index.html' && p !== '404.html')) {
     if (read(page).includes('location.replace')) problems.push(`${page}: only the default home page redirects`);
   }
   for (const page of PAGES.filter((p) => p !== '404.html')) {
-    const links = [...read(page).matchAll(/<a href="([^"]*)" class="seg-o[^"]*" hreflang="(\w[\w-]*)"/g)].map((m) => m[2]);
-    if (links.join() !== LANGS.join()) problems.push(`${page}: language switch has ${links.join()}`);
+    const links = [...read(page).matchAll(/<a href="([^"]*)" class="mi lang-o" hreflang="(\w[\w-]*)"/g)].map((m) => m[2]);
+    if (links.join() !== LANGS.join()) problems.push(`${page}: language menu has ${links.join()}`);
+    if ((read(page).match(/aria-current="page" data-lang=/g) || []).length !== 1) problems.push(`${page}: language menu should mark exactly one current language`);
   }
   return problems;
 });
@@ -277,7 +303,7 @@ check('robots and sitemap', () => {
   if (!/^Disallow: \/_design\/$/m.test(read('robots.txt'))) problems.push('robots.txt should disallow /_design/');
   const xml = read('sitemap.xml');
   const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
-  const want = ['', 'privacy/'].flatMap((s) => LANGS.map((l) => `${SITE}/${prefix(l)}${s}`));
+  const want = ['', 'privacy/'].flatMap((s) => LANGS.filter((l) => !s || ownLegal(l, 'privacy')).map((l) => `${SITE}/${prefix(l)}${s}`));
   if (locs.join('|') !== want.join('|')) problems.push(`sitemap lists ${locs.join(', ')}`);
   for (const u of locs) if (!exists(u.slice(SITE.length + 1) + 'index.html')) problems.push(`sitemap URL ${u} has no page`);
   if ((xml.match(/hreflang="x-default"/g) || []).length !== locs.length) problems.push('sitemap: every URL needs its alternates and x-default');

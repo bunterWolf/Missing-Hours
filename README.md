@@ -21,7 +21,7 @@ don't touch it, and it doesn't touch them. Don't delete this branch during branc
 | `assets/site.js` | Light/dark toggle, remembered language, download block for the visitor's system and its install menu, hero animation | Yes |
 | `assets/release.js` | Points the download buttons at the newest stable release, via the GitHub API | Rarely |
 | `_design/check.mjs` | Checks that the pages are built, languages complete, links, assets, copy rules, SEO data and app facts. Run before every commit | When adding rules |
-| `_design/og.html` | Source of the share images `assets/og.png` and `assets/og-de.png` (`?lang=de`) | When the copy changes |
+| `_design/og.html` | Source of the share images `assets/og.png` and `assets/og-<lang>.png` (`?lang=de`, `?lang=zh-Hant`) | When the copy changes |
 | `_design/specs/`, `_design/plans/` | Design decisions and implementation plans | Yes |
 | `_design/v1/` | Archive: the Claude Design export of v1 and the converter that built it (tag `site-v1`) | No |
 | `assets/fonts.css`, `assets/fonts/` | Inter, self-hosted (no Google Fonts) | No |
@@ -52,12 +52,13 @@ all its translations with `hreflang` (plus `x-default` = English), and `sitemap.
 show each visitor the page in their language.
 
 Visitors land in their language on their own: a small script at the top of `/` reads the browser's languages and
-sends the visitor to `/<lang>/` if that comes before English in their list. The EN/DE switch in the header is a
-plain link to the same page in the other language; a click there is remembered in `localStorage` (`mh-lang`) and
+sends the visitor to `/<lang>/` if that comes before English in their list (folders are lower case: `/pt-br/`,
+`/zh-hans/`; Chinese goes by script or region, zh-TW/HK/MO to `/zh-hant/`, other Portuguese to `/pt-br/`). The language
+menu in the header (globe button) links to the same page in each language; a click there is remembered in `localStorage` (`mh-lang`) and
 wins over the browser language from then on. Search engines crawl without a language preference, stay on `/` and
 reach the other languages through the links and the sitemap. Other pages never redirect.
 
-**Add a language** (the app has 12; the site has `en` and `de` so far):
+**Add a language** (the site has the app's 12 languages):
 
 1. Copy `_design/src/locales/en.json` to `<lang>.json` and translate every value; set `meta.locale` (with the
    typical region, it decides 12- or 24-hour times), `meta.ogLocale`, `meta.store` (`hl`/`gl`) and `meta.ogImage`.
@@ -65,8 +66,8 @@ reach the other languages through the links and the sitemap. Other pages never r
 2. Add the code to `LANGS` in `_design/build.mjs` and a `MUST` list in `_design/check.mjs`.
 3. Optional: `_design/src/legal/imprint.<lang>.html` and `privacy.<lang>.html`; otherwise the English text is shown.
 4. Render the share image (`_design/og.html`, add the texts there) and check the layout at phone width: long words
-   (Polish, German) and CJK need a look, not just a passing check. More than three or four languages need a
-   language menu instead of the EN/DE switch in the header.
+   (Polish, German) and CJK need a look, not just a passing check. In CJK, keep numbers and units together with a
+   no-break space (`\u00a0`) where a heading may wrap.
 
 **Preview**
 
