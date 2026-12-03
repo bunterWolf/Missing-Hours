@@ -2,7 +2,7 @@
 /*
  * Builds a copy of the site that can be published as a private Claude artifact: node _design/preview.mjs
  * The artifact wraps the page in its own <html>/<head>/<body>, so .preview/index.html keeps only the head tags that
- * matter (title, description, stylesheets, scripts) plus the body; the language redirect is left out. Assets, the
+ * matter (title, description, stylesheets, scripts, the theme script) plus the body; the language redirect is left out. Assets, the
  * text pages and the other languages (de/ …) are copied as they are.
  * Prints the `files` map for the Artifact publish.
  */
@@ -19,7 +19,7 @@ const head = (html.match(/<head>([\s\S]*?)<\/head>/) || [])[1];
 const body = (html.match(/<body[^>]*>([\s\S]*?)<\/body>/) || [])[1];
 if (head == null || body == null) { console.error('preview: index.html has no <head> or <body>'); process.exit(1); }
 
-const keep = head.match(/<title>[\s\S]*?<\/title>|<meta name="description"[^>]*>|<link rel="stylesheet"[^>]*>|<script\b[^>]*><\/script>|<script type="application\/ld\+json">[\s\S]*?<\/script>/g) || [];
+const keep = head.match(/<title>[\s\S]*?<\/title>|<meta name="description"[^>]*>|<link rel="stylesheet"[^>]*>|<script\b[^>]*><\/script>|<script>[^<]*mh-theme[^<]*<\/script>|<script type="application\/ld\+json">[\s\S]*?<\/script>/g) || [];
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });

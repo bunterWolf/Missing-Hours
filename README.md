@@ -81,7 +81,7 @@ brings you back and is remembered). Check a phone width and dark mode too.
 
 `node _design/preview.mjs` writes `.preview/` (git-ignored) and prints the `files` map. Claude publishes
 `.preview/index.html` with that map to the private artifact https://claude.ai/artifact/KoRzK4VKvM5k6kZcyDa2T6
-(the working branch, currently `site-v3`). Inside the artifact the GitHub release lookup is blocked, so the
+(the working branch, currently `site-v3`); v4 has its own preview at https://claude.ai/artifact/Wk6o6s2Y2YhbqvPinBA6QE. Inside the artifact the GitHub release lookup is blocked, so the
 download button shows the fallback version.
 
 **Publish**
