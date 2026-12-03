@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LANGS } from './build.mjs';
+import { LANGS, slug } from './build.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, '.preview');
@@ -33,6 +33,6 @@ function copy(rel) {
   fs.copyFileSync(src, path.join(out, rel));
   files[rel] = path.posix.join('.preview', rel);
 }
-['assets', 'imprint', 'privacy', ...LANGS.slice(1)].forEach(copy);
+['assets', 'imprint', 'privacy', ...LANGS.slice(1).map(slug)].forEach(copy);
 
 console.log(JSON.stringify(files));
