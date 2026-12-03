@@ -18,7 +18,7 @@ don't touch it, and it doesn't touch them. Don't delete this branch during branc
 | `_design/build.mjs` | Builds every page in every language, the 404 page and `sitemap.xml`; holds the language list | When adding a language |
 | `index.html`, `de/`, `imprint/`, `privacy/`, `404.html`, `sitemap.xml` | **Generated** by the build. Committed, because GitHub Pages serves the branch as it is | No |
 | `assets/site.css` | Styles (from the Claude Design canvas, unused rules removed) | Yes |
-| `assets/site.js` | Header, hero animation, day arrows and zoom, tooltips for cut-off titles, remembered language | Yes |
+| `assets/site.js` | Light/dark toggle, remembered language, download block for the visitor's system and its install menu, hero animation | Yes |
 | `assets/release.js` | Points the download buttons at the newest stable release, via the GitHub API | Rarely |
 | `_design/check.mjs` | Checks that the pages are built, languages complete, links, assets, copy rules, SEO data and app facts. Run before every commit | When adding rules |
 | `_design/og.html` | Source of the share images `assets/og.png` and `assets/og-de.png` (`?lang=de`) | When the copy changes |
@@ -41,8 +41,9 @@ No build tools, no dependencies: the scripts need only Node 18+.
 4. Preview (below) in every language, at phone width and in dark mode, then commit sources and built pages together.
 
 Bigger changes happen on a branch (for example `site-v3`). `gh-pages` is only fast-forwarded to it once the
-change is approved. v3 (the Claude Design canvas "Missing Hours Landing Page", artboard Site14) was carried over by
-hand: the design is a guide, the copy follows the shipped app.
+change is approved. v4 (the Claude Design canvas "Missing Hours Landing Page", artboard "Final Website Design", Site15) was
+carried over by hand: the design is a guide, the copy follows the shipped app (v4 describes 1.4.0). The design's
+Mac App Store links are left out until the app is in the Mac App Store.
 
 ## Languages
 
@@ -92,11 +93,18 @@ git push origin gh-pages
 Build status: `gh api repos/bunterWolf/Missing-Hours/pages/builds/latest` (or the repository's Actions tab,
 "pages build and deployment").
 
+## Theme
+
+The header has a light/dark switch. An inline script in every page's `<head>` sets `html.th-light` or `html.th-dark`
+before the page draws: the visitor's choice (`localStorage` key `mh-theme`) or else the system setting. Without
+script, `assets/site.css` follows the system through `prefers-color-scheme`.
+
 ## Download button and version
 
-The HTML links to a fixed installer (`FALLBACK_VERSION` in `_design/build.mjs`). In the browser, `assets/release.js`
-asks GitHub for the latest release (pre-releases, i.e. betas, are skipped) and switches the buttons and the
-version text to its `Missing-Hours-Setup-<version>-win-x64.exe`. New app releases therefore show up on the site
+The download blocks exist once per system (Windows, Mac, Linux, `[data-os]`); the HTML shows Windows and
+`assets/site.js` switches to the visitor's system. The Windows installer links (`data-download`) point at a fixed
+installer (`FALLBACK_VERSION` in `_design/build.mjs`). In the browser, `assets/release.js` asks GitHub for the latest
+release (pre-releases, i.e. betas, are skipped) and switches them to its `Missing-Hours-Setup-<version>-win-x64.exe`. New app releases therefore show up on the site
 without a change here. Update the fallback now and then, and if the installer's file name pattern ever changes,
 update `release.js`.
 

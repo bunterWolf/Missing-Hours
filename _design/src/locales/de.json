@@ -11,7 +11,11 @@
   "nav": {
     "home": "Missing Hours, Startseite",
     "main": "Hauptmenü",
+    "footer": "Fußzeile",
     "language": "Sprache",
+    "theme": "Zwischen hell und dunkel wechseln",
+    "how": "So funktioniert’s",
+    "questions": "Fragen",
     "github": "GitHub",
     "download": "Download",
     "imprint": "Impressum",
@@ -19,71 +23,88 @@
     "copyright": "© 2026 Sebastian Wolf"
   },
   "app": {
+    "window": "Missing-Hours-Fenster: ein Arbeitstag als Zeitleiste aus App-Blöcken",
     "today": "Heute",
     "tracking": "Tracking",
-    "trackingPhrases": ["Tracking läuft", "Minuten sammeln", "Stunden zählen", "Zeit einfangen"],
+    "trackingPhrases": ["Tracking läuft", "Minuten sammeln", "Stunden zählen", "Zeit einfangen", "Minuten stapeln"],
     "active": "Aktiv",
     "inactive": "Inaktiv",
     "tracked": "Erfasst",
-    "now": "jetzt",
-    "zoom": "Zoom",
-    "previousDay": "Vorheriger Tag",
-    "nextDay": "Nächster Tag",
-    "windowToday": "Missing-Hours-Fenster, heute",
-    "window": "Missing-Hours-Fenster",
-    "windowZoom": "Missing-Hours-Fenster mit Tagespfeilen und Zoom",
-    "dayAtZoom": "{date}, Zoom {n} Minuten",
+    "selected": "{n} ausgewählt",
     "durationHM": "{h}h {m}m",
     "durationM": "{m}m"
   },
-  "cta": {
-    "download": "Für Windows herunterladen",
-    "store": "Auch im <a href=\"{store}\">Microsoft Store</a>"
-  },
   "hero": {
-    "eyebrow": "Automatische Zeiterfassung für Windows",
     "title": "Finde deine verlorenen Stunden.",
-    "sub": "Beim Ausfüllen deines Stundenzettels fehlt oft eine Stunde: Arbeit, die du gemacht, aber nie abgerechnet hast. Missing Hours notiert von selbst, in welcher App und welchem Fenster du arbeitest. So siehst du, wo jede Stunde geblieben ist.",
-    "micro": "Kostenlos · Kein Konto · Deine Daten bleiben auf deinem PC"
+    "sub": "Automatische Zeiterfassung für Windows und Mac: Missing Hours notiert von selbst, in welchem Fenster du arbeitest, den ganzen Tag. So siehst du, wo jede Stunde geblieben ist, auch die, die du sonst vergessen hättest abzurechnen.",
+    "noteTrack": "Erfasst von selbst. Kein Timer zum Drücken.",
+    "noteBack": "Spring zu jedem früheren Tag zurück.",
+    "noteZoom": "Genauigkeit wählen: 15, 10 oder 5 Minuten.",
+    "noteSum": "Dein Tag, zusammengerechnet.",
+    "more": "Kostenlos. Ohne Konto. Läuft auf Windows und Mac."
+  },
+  "dl": {
+    "other": "Andere Wege zur Installation",
+    "winTop": "Kostenlos · Microsoft Store",
+    "winMain": "Für Windows laden",
+    "macTop": "Kostenlos · Direkter Download",
+    "macMain": "Für Mac laden",
+    "linuxTop": "Noch nicht für Linux",
+    "linuxMain": "Linux-Version anfragen",
+    "recommended": "Empfohlen",
+    "store": "Microsoft Store",
+    "storeSub": "Updates über den Store",
+    "winInstaller": "Windows-Installer",
+    "winInstallerSub": "Direkter Download, aktualisiert sich selbst",
+    "macDownload": "Mac-Download",
+    "macDownloadSub": "Direkter Download von GitHub",
+    "linuxRequest": "Linux-Version anfragen",
+    "linuxRequestSub": "Sag es uns auf GitHub",
+    "yourSystem": "Dein System",
+    "storeTop": "Erhältlich im",
+    "directTop": "Direkt herunterladen",
+    "macApp": "Mac-App",
+    "notYet": "Noch nicht verfügbar.",
+    "linuxText": "Noch nicht verfügbar. Wenn du es nutzen würdest, sag es uns auf GitHub.",
+    "linuxTop2": "Noch nicht für Linux?"
   },
   "cost": {
-    "title": "Vergessene Stunden kosten echtes Geld.",
-    "text": "Die meisten füllen ihren Stundenzettel aus dem Gedächtnis aus. Und das Gedächtnis rundet ab: das kurze Telefonat, die 15 Minuten an der Mail eines Kunden. Auf der Rechnung landet das nie.",
-    "calc": "15 Minuten am Tag, an 240 Arbeitstagen, bei 90 € pro Stunde: <strong>5.400 € im Jahr.</strong>",
-    "forgotten": "Heute vergessen"
+    "title": "5.400 € im Jahr.",
+    "sub": "So viel kosten 15 vergessene Minuten am Tag bei 90 € pro Stunde.",
+    "chart": "Ein Jahr mit 240 Arbeitstagen. Die letzten siebeneinhalb sind rot markiert: So viel ergeben die Missing Hours.",
+    "days": "240 Arbeitstage",
+    "missing": "7,5 Tage Missing Hours"
   },
   "how": {
     "title": "So funktioniert’s",
     "sub": "Kein Timer zum Starten, nichts, woran du denken musst.",
-    "step1": "Es merkt sich, in welchem Fenster du bist",
-    "step1Text": "Nur die App und ihr Titel. Mehr nicht.",
-    "step2": "Es zeichnet den ganzen Tag auf",
-    "step2Text": "Während du arbeitest, sammelt es weiter und baut daraus deinen Tag als Zeitleiste.",
-    "step3": "Du siehst, wo deine Zeit geblieben ist",
-    "sumFor": "heute für <b>Baker Ltd</b>.",
-    "step3Title": "Drei Blöcke für Baker Ltd, verteilt über den Vormittag.",
-    "step3Text": "Schau auf deinen Tag zurück und zähl sie zusammen: 3 Stunden für deinen Stundenzettel. Kein Schätzen, kein mühsames Rekonstruieren aus dem Gedächtnis."
+    "note1": "Mehr wird nicht gespeichert",
+    "step1": "Es merkt sich das Fenster im Vordergrund",
+    "step1Text": "Alle 30 Sekunden notiert es den Titel des Fensters, in dem du arbeitest. Sonst nichts.",
+    "step2": "Es baut deinen Tag auf",
+    "step2Text": "Alle 15 Minuten wird das meistgenutzte Fenster zu einem Block. Zeit, in der du nicht am PC bist, erscheint als inaktiv.",
+    "step3": "Du zählst deine Stunden zusammen",
+    "step3Text": "Klick die Blöcke eines Kunden an. Missing Hours zählt sie zusammen, fertig für deinen Stundenzettel."
   },
-  "records": {
-    "title": "Privater geht’s nicht.",
-    "lead": "Es speichert nur den Titel des Fensters, in dem du arbeitest.",
-    "text": "Keine Tastenanschläge, keine Screenshots, nichts aus dem Fenster selbst.",
-    "noAccount": "<b>Kein Konto</b>Installieren, fertig.",
-    "offline": "<b>Nichts verlässt deinen PC</b>Die einzige Verbindung ist die Suche nach Updates.",
-    "retention": "<b>Löscht Aufzeichnungen nach 30 Tagen</b>Ältere Tage werden endgültig entfernt."
-  },
-  "anyDay": {
-    "title": "Jeder Tag, grob oder genau.",
-    "text": "Spring zu jedem gespeicherten Tag zurück und wähle, wie genau du ihn sehen willst. Pausen erkennt Missing Hours von selbst, sie zählen nicht als Arbeitszeit.",
-    "tipDay": "Tag wählen",
-    "tipZoom": "Genauigkeit wählen"
+  "privacy": {
+    "title1": "Nichts verlässt",
+    "title2": "deinen PC.",
+    "local": "Deine Daten bleiben auf deinem PC.",
+    "localText": "Alles liegt in einer Datei auf deinem PC. Kein Konto, keine Cloud, keine Analytics.",
+    "titles": "Es liest Fenstertitel. Mehr nicht.",
+    "titlesText": "Es merkt sich, welche App und welches Fenster vorne sind. Keine Screenshots, keine Tastenanschläge, nichts aus dem Inneren eines Fensters.",
+    "retention": "Alte Tage löschen sich selbst.",
+    "retentionText": "Aufgezeichnete Tage werden nach 30 Tagen gelöscht. Du kannst den Zeitraum ändern oder es ausschalten."
   },
   "free": {
     "title": "Kostenlos und Open Source.",
-    "text": "Keine Testphase, kein Abo, kein Konto. Missing Hours ist Open Source unter der GPL-3.0, der Code liegt öffentlich auf <a href=\"{github}\" class=\"link-muted\">GitHub</a>. So kann jeder genau nachsehen, was die App auf einem PC macht.",
+    "text": "Keine Testphase, kein Abo, kein Konto. Der Code ist öffentlich auf <a href=\"{github}\" class=\"lnk\">GitHub</a>. So kann jeder genau nachsehen, was Missing Hours auf einem PC macht.",
     "code": "Code auf GitHub ansehen",
-    "role": "UX-Designer",
-    "quote": "„Ich habe Missing Hours gebaut, weil ich selbst immer wieder den Überblick über meine Stunden verloren habe. Wenn es dir auch hilft, freut mich das. Ideen oder Fehler? Schreib mir auf GitHub.“"
+    "cardTitle": "Fragen, Ideen oder ein Fehler?",
+    "cardText": "Schreib dem Menschen, der Missing Hours macht.",
+    "email": "E-Mail schreiben",
+    "issue": "Issue auf GitHub öffnen",
+    "by": "Sebastian Wolf · UX-Designer"
   },
   "faq": {
     "title": "Berechtigte Fragen.",
@@ -94,12 +115,12 @@
       {
         "q": "Wie funktioniert automatische Zeiterfassung?",
         "chip": "Im Hintergrund",
-        "a": "Missing Hours läuft im Hintergrund. Alle 30 Sekunden notiert es, welche App vorne ist und wie ihr Fenster heißt, zum Beispiel „Estimate Miller &amp; Co.xlsx – Excel“. Zeit, in der du nicht am PC bist, zählt als inaktiv, nicht als Arbeit. Daraus entsteht eine Zeitleiste deines Tages. Schalte einmal den Autostart ein, dann startet es ab da mit Windows; in der Version aus dem Microsoft Store ist er schon an. Kein Timer zum Starten."
+        "a": "Missing Hours läuft im Hintergrund. Alle 30 Sekunden notiert es, welche App vorne ist und wie ihr Fenster heißt, zum Beispiel „Estimate Miller &amp; Co.xlsx – Excel“. Gibt es 10 Minuten lang keine Eingabe mit Maus oder Tastatur, zählt die Zeit als inaktiv. Daraus entsteht eine Zeitleiste deines Tages. Kein Timer zum Starten, nichts einzurichten."
       },
       {
         "q": "Wie finde ich vergessene abrechenbare Stunden?",
         "chip": "Zurückschauen",
-        "a": "Öffne den Tag und geh die Zeitleiste durch. Fenstertitel nennen meist den Kunden oder das Projekt, etwa „Kickoff Baker Ltd.pptx“. So tauchen selbst 15 Minuten an einer Kundenmail als eigener Block auf. Du kannst bis zu 30 Tage zurückgehen."
+        "a": "Öffne den Tag und geh die Zeitleiste durch. Fenstertitel nennen meist den Kunden oder das Projekt, etwa „Kickoff Baker Ltd.pptx“. So tauchen selbst 15 Minuten an einer Kundenmail als eigener Block auf. Du kannst so weit zurückgehen, wie deine Daten aufbewahrt werden, standardmäßig 30 Tage."
       },
       {
         "q": "Zeichnet es Tastenanschläge, Screenshots oder meinen Bildschirm auf?",
@@ -109,12 +130,12 @@
       {
         "q": "Wo liegen meine Daten, und wer kann sie sehen?",
         "chip": "Nur auf deinem PC",
-        "a": "Die Aufzeichnung liegt als Datei in deinem eigenen Windows-Benutzerkonto. Missing Hours hat kein Konto, keinen Server und keine Analyse-Tools und schickt deine Daten nirgendwohin. Tage, die älter als 30 Tage sind, werden automatisch gelöscht. Auf einem Firmen-PC kann die IT solche Dateien in der Regel erreichen wie alle anderen auch."
+        "a": "Die Aufzeichnung liegt als Datei in deinem eigenen Windows-Benutzerkonto. Missing Hours hat kein Konto, keinen Server und keine Analyse-Tools und schickt deine Daten nirgendwohin. Ältere Daten werden nach 30 Tagen automatisch gelöscht, oder nach dem Zeitraum, den du einstellst. Auf einem Firmen-PC kann die IT solche Dateien in der Regel erreichen wie alle anderen auch."
       },
       {
         "q": "Funktioniert es mit Toggl, Harvest, Clockify oder einem Excel-Stundenzettel?",
         "chip": "Daneben",
-        "a": "Ja, daneben. Missing Hours synchronisiert und exportiert nichts. Du schaust deinen Tag nach, zählst die Blöcke eines Kunden zusammen und trägst sie dort ein, wo du es immer tust. Es ist eine Gedächtnisstütze, kein weiteres Tool, das du pflegen musst."
+        "a": "Ja, daneben. Missing Hours synchronisiert und exportiert nichts. Du schaust deinen Tag nach, wählst die Blöcke eines Kunden aus, siehst ihre Summe und trägst sie dort ein, wo du es immer tust. Es ist eine Gedächtnisstütze, kein weiteres Tool, das du pflegen musst."
       },
       {
         "q": "Ist Missing Hours wirklich kostenlos?",
@@ -123,15 +144,15 @@
       },
       {
         "q": "Auf welchen Systemen läuft es?",
-        "chip": "Windows 10 &amp; 11",
-        "a": "Auf Windows 10 und 11, von dieser Website oder aus dem Microsoft Store. Auf GitHub gibt es außerdem eine experimentelle Version für macOS ab Version 12, die aber weniger getestet ist."
+        "chip": "Windows und Mac",
+        "a": "Auf Windows 10 und 11 sowie macOS ab Version 12. Du bekommst es im Microsoft Store oder als direkten Download. Eine Linux-Version gibt es noch nicht. Wenn du eine nutzen würdest, schreib mir auf GitHub."
       }
     ]
   },
   "close": {
     "title": "Woran hast du letzten Dienstag gearbeitet?",
     "sub": "Nächste Woche weißt du’s.",
-    "micro": "Kostenlos · Version"
+    "more": "Kostenlos. Ohne Konto."
   },
   "notFound": {
     "title": "Seite nicht gefunden – Missing Hours",

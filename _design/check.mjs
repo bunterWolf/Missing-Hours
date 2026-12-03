@@ -97,13 +97,19 @@ check('downloads have fallback', () => {
   const problems = [];
   for (const page of HOMES) {
     const tags = read(page).match(/<a\b[^>]*\bdata-download\b[^>]*>/g) || [];
-    if (tags.length !== 2) problems.push(`${page}: expected 2 a[data-download], found ${tags.length}`);
+    if (tags.length < 2) problems.push(`${page}: expected Windows installer links with data-download, found ${tags.length}`);
     for (const tag of tags) {
       const href = attr(tag, /\shref="([^"]*)"/) || '';
       if (href !== `https://github.com/bunterWolf/Missing-Hours/releases/download/v${FALLBACK_VERSION}/Missing-Hours-Setup-${FALLBACK_VERSION}-win-x64.exe`) {
         problems.push(`${page}: download link without the ${FALLBACK_VERSION} installer: ${href}`);
       }
     }
+    for (const os of ['win', 'mac', 'linux']) {
+      const n = (read(page).match(new RegExp(`data-os="${os}"`, 'g')) || []).length;
+      if (n !== 2) problems.push(`${page}: expected a hero button and platform cards for ${os}, found ${n} [data-os]`);
+    }
+    if ((read(page).match(/<[^>]*data-os="(mac|linux)"[^>]*>/g) || []).some((t) => !/\shidden[\s>]/.test(t))) problems.push(`${page}: only the Windows downloads may show without script`);
+    if (/href="#"/.test(read(page))) problems.push(`${page}: a link goes nowhere (href="#")`);
   }
   return problems;
 });
@@ -147,8 +153,10 @@ check('logo and icons', () => {
   return problems;
 });
 
-const SECTIONS = [['top', null], ['cost', 'cost'], ['how', 'how'], ['records', 'records'], ['any-day', 'anyDay'],
-  ['free', 'free'], ['faq', 'faq'], ['download', 'close']];
+const SECTIONS = [['top', null], ['cost', 'cost'], ['how', 'how'], ['privacy', 'privacy'], ['free', 'free'], ['faq', 'faq'],
+  ['download', 'close']];
+// The H2 of a section: its title, or for some sections the title and the line that belongs to it.
+const h2Of = (L, key) => key === 'cost' ? `${L.cost.title} ${L.cost.sub}` : key === 'privacy' ? `${L.privacy.title1} ${L.privacy.title2}` : L[key].title;
 
 check('structure', () => {
   const problems = [];
@@ -162,7 +170,7 @@ check('structure', () => {
       if (!key) continue;
       const body = (sections.find((s) => s[0] === id) || [])[1] || '';
       const got = (body.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/) || [])[1];
-      if (!got || text(got) !== text(L[key].title)) problems.push(`${page} #${id}: H2 is "${got ? text(got) : 'missing'}"`);
+      if (!got || text(got) !== text(h2Of(L, key))) problems.push(`${page} #${id}: H2 is "${got ? text(got) : 'missing'}"`);
     }
     if (!new RegExp(`<html lang="${l}">`).test(html)) problems.push(`${page}: <html lang="${l}"> missing`);
   }
@@ -284,12 +292,13 @@ check('privacy wording', () => LANGS.flatMap((l) => {
   return problems;
 }));
 
-const APP_ICONS = ['outlook', 'word', 'excel', 'powerpoint', 'edge'];
+const APP_ICONS = ['outlook', 'word', 'excel', 'powerpoint', 'edge', 'explorer'];
 const appFor = (title) =>
   /^(Inbox|Re:)/.test(title) ? 'outlook'
   : /\.docx$/.test(title) ? 'word'
   : /\.xlsx$/.test(title) ? 'excel'
   : /\.pptx$/.test(title) ? 'powerpoint'
+  : / › /.test(title) ? 'explorer'
   : 'edge';
 
 check('app icons', () => {
@@ -302,27 +311,28 @@ check('app icons', () => {
   }
   for (const l of LANGS) {
     const page = `${prefix(l)}index.html`, h = read(page), inactive = locale(l).app.inactive;
-    // Each icon is followed by its block title: <span class="ev-win">Title</span>
-    const icons = [...h.matchAll(/<(\w+) class="ev-icon"([^>]*)>[\s\S]*?<span class="ev-win"[^>]*>([^<]*)<\/span>/g)];
-    if (!icons.length) problems.push(`${page}: no .ev-icon found`);
-    for (const [, tag, attrs, raw] of icons) {
+    // Every block of the app views: <span class="mh-tg">[icon]<span class="mh-t tm">Title</span>
+    const blocks = [...h.matchAll(/<span class="mh-tg">(<(\w+) class="mh-ev-ic"([^>]*)>)?<span class="mh-t tm">([^<]*)<\/span>/g)];
+    if (!blocks.length) problems.push(`${page}: no app blocks found`);
+    for (const [, icon, tag, attrs, raw] of blocks) {
       const title = text(raw);
-      if (title === inactive) { problems.push(`${page}: Inactive blocks must not have an icon`); continue; }
+      if (title === inactive) { if (icon) problems.push(`${page}: Inactive blocks must not have an icon`); continue; }
+      if (!icon) { problems.push(`${page} ${title}: block without an app icon`); continue; }
       const src = (attrs.match(/^ src="(?:\.\.\/)*assets\/app-icons\/(\w+)\.svg" alt="" width="1\d" height="1\d"$/) || [])[1];
-      if (tag !== 'img') problems.push(`${page} ${title}: .ev-icon is <${tag}>, not <img>`);
-      else if (!src) problems.push(`${page} ${title}: .ev-icon <img> lacks the expected src/alt/size`);
+      if (tag !== 'img') problems.push(`${page} ${title}: .mh-ev-ic is <${tag}>, not <img>`);
+      else if (!src) problems.push(`${page} ${title}: .mh-ev-ic <img> lacks the expected src/alt/size`);
       else if (src !== appFor(title)) problems.push(`${page} ${title}: shows ${src}, expected ${appFor(title)}`);
     }
   }
   return problems;
 });
 
-// Claims the shipped app (1.3.0) does not back: the GitHub build has autostart off by default, the retention is a
-// fixed 30 days, the Mac builds need macOS 12 (Electron 45), the GitHub releases include Mac builds, and IT can
-// read files on a managed PC.
+// Claims the app (1.4.0) does not back: the GitHub build has autostart off by default, the Mac builds need macOS 12
+// (Electron 45), the GitHub releases include Mac builds, there is no Mac App Store version yet, and IT can read
+// files on a managed PC. (Since 1.4.0 the retention period can be changed, so the site may say so.)
 const FALSE_CLAIMS = [
   [/starts with Windows and|startet mit Windows und/i, 'autostart is off by default in the GitHub build'],
-  [/period you choose|Zeitraum, den du wählst/i, 'the app keeps a fixed 30 days'],
+  [/Mac App Store/i, 'there is no Mac App Store version yet'],
   [/macOS 10\.15|macOS 11\b/i, 'the Mac builds need macOS 12 or newer (Electron 45)'],
   [/no Mac version|keine Mac-Version/i, 'the GitHub releases include Mac builds'],
   [/see what I do\?<\/span>.*?<p>No\.|<p>Nein\. Niemand/i, 'a flat "No": IT can reach files on a managed PC']
