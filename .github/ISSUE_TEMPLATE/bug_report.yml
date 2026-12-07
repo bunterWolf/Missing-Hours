@@ -1,0 +1,58 @@
+name: Bug report
+description: Something does not work as expected, or the timeline shows wrong times.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Issues are public: please leave out window titles, file names or anything
+        else from your recorded data that you do not want to share. Security problems go to the
+        [Security tab](https://github.com/bunterWolf/Missing-Hours/security) instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect to see instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Click …
+        3. See …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Missing Hours version
+      description: Shown in the settings.
+      placeholder: "1.4.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: Where did you get it?
+      options:
+        - Microsoft Store
+        - Windows installer from GitHub
+        - Mac download from GitHub
+        - Built from source
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "Windows 11 24H2, macOS 15.2, …"
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Optional. Check them for private window titles before you add them.

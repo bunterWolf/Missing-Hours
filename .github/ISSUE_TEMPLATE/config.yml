@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/bunterWolf/Missing-Hours/security/advisories/new
+    about: Please report security problems privately, not as a public issue.
+  - name: Privacy policy
+    url: https://github.com/bunterWolf/Missing-Hours/blob/main/PRIVACY.md
+    about: What Missing Hours records and where it is stored.

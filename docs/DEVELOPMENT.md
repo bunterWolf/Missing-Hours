@@ -4,7 +4,7 @@ How to run, test, build and release Missing Hours. What the app does and how to 
 
 ## Prerequisites
 
-- Node.js (v20+)
+- Node.js 22
 - npm or yarn
 
 ## Setup

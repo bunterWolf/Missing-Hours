@@ -45,6 +45,7 @@ one before making related changes, and **keep it in sync** when behavior changes
 | How testers try the two Mac test builds (sandbox and normal) on a real Mac | `docs/MAC-TEST-ANLEITUNG.md` |
 | Onboarding design (Claude Design canvas, not Figma): screens O1-O4, M1-M3, M1b, prototype, tokens | `docs/design/onboarding/` |
 | Privacy policy (linked from the Store listing; keep in sync with what is recorded) | `PRIVACY.md` |
+| Contribution rules, security reporting, code of conduct, issue and PR templates, CI on pull requests | `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.github/` |
 | Marketing: positioning, target groups, messaging, what may and may not be claimed (basis for website, Store texts, README) | `docs/MARKETING-STRATEGIE.md` |
 | Coding pattern preferences (original) | `.cursor/rules/coding-pattern-preferences.mdc` |
 | UI: Figma node/variable → file/class/token mapping, Figma update checklist | `docs/design/figma-map.md` |

@@ -1,7 +1,11 @@
 {
   "name": "missing-hours",
   "version": "1.4.0",
-  "description": "Productivity Tracker",
+  "description": "Free, automatic time tracking for your PC. Local only: no account, no cloud, no telemetry.",
+  "homepage": "https://missing-hours.app",
+  "bugs": {
+    "url": "https://github.com/bunterWolf/Missing-Hours/issues"
+  },
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
@@ -180,8 +184,15 @@
     "js-yaml": "^4.2.0",
     "tar": "^7.5.17"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "time-tracking",
+    "activity-tracker",
+    "timesheet",
+    "local-first",
+    "privacy",
+    "electron"
+  ],
+  "author": "Sebastian Wolf",
   "dependencies": {
     "@electron/remote": "^2.1.3",
     "@fontsource/inter": "5.3.0",
