@@ -1,43 +1,62 @@
-// Microsoft Store images in every UI language, from the real app: starts the built app with the demo
-// day (store/demo-day.js) per language, captures the window at 250 % in the states of store/motifs.js,
-// and renders them onto the 3840 x 2160 Store images (store/template/render.js). Also writes the
+// Store images in every UI language, from the real app: 5 images for the Microsoft Store and 5 for the
+// Mac App Store (store/motifs.js, design: Claude Design canvas "Missing Hours Store-Bilder"). Starts the
+// built app with the demo day (store/demo-day.js) per language, captures the window at 3 times its size
+// in the morning (image 1) and in the afternoon with three blocks selected (image 4), once as on Windows
+// and once with the Mac title bar (the app's own, as on macOS) and the Mac demo day. Then renders the
+// images (store/template/render.js): Microsoft 3840 x 2160, Mac 2880 x 1800, PNG without transparency. Also writes the
 // listing texts as listing.md, and the folders for "Import listings" in Partner Center
 // (store/partner-center.js: one CSV with all texts plus the images at 1920 x 1080, four languages per
 // folder). Fails on cut-off, wrapping or covered texts in the app, cut-off window titles of the demo
-// day, and headlines that do not fit.
+// day, and texts in the images that do not fit (store/template/index.html findProblems).
 // Run via `npm run store-screenshots` (builds first); `node scripts/store-screenshots.js de ja` makes
-// only some languages. Output: store-screenshots/microsoft/<language>/ and
-// store-screenshots/microsoft-store-import/missing-hours-store-<n>/ (not in git).
+// only some languages. Output: store-screenshots/microsoft/<language>/, store-screenshots/mac/<language>/
+// and store-screenshots/microsoft-store-import/missing-hours-store-<n>/ (not in git).
 //
 // Touches no real data: the app runs with --mock-data (no tracking, no saving) in a temporary userData
 // folder; the demo day only lives in a temporary file. The demo day is today, and the app's clock is set
-// to the shot time (store/demo-day.js SHOT_TIME), so the images show "Today" with the running block. Icons and brand colors come from the programs
-// installed on this machine; a missing program shows in the default event style.
+// to the shot time (store/demo-day.js SHOT_TIMES), so the images show "Today" with the running block.
+// Icons and brand colors come from the programs installed on this machine; a missing program shows in
+// the default event style. Images 2 (website section "How it works") take the icons and colors from the
+// app, too.
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const electronPath = require('electron');
-const { ROOT, NEUTRAL_POINTER, localeFor, pickLanguages, launchApp } = require('./lib/launch-app');
+const { ROOT, NEUTRAL_POINTER, localeFor, formatLocaleFor, pickLanguages, launchApp } = require('./lib/launch-app');
 const { CHECKED_TEXT, findLayoutProblems } = require('./lib/layout-check');
 const { APPS, SCHEDULE, demoDate, shotTime, resolveAppPaths, buildDemoStoreData } = require('../store/demo-day');
-const { MOTIFS, HERO } = require('../store/motifs');
+const { MOTIFS, CAPTURES, STORES } = require('../store/motifs');
 const { LANGUAGE_CODES, importBatches, importRows, toCsv } = require('../store/partner-center');
 
-const OUT_DIR = path.join(ROOT, 'store-screenshots', 'microsoft');
-const IMPORT_DIR = path.join(ROOT, 'store-screenshots', 'microsoft-store-import');
+const OUT_ROOT = path.join(ROOT, 'store-screenshots');
+const IMPORT_DIR = path.join(OUT_ROOT, 'microsoft-store-import');
 const LISTING_DIR = path.join(ROOT, 'store', 'listing');
+const LOCALES_DIR = path.join(ROOT, 'src', 'locales');
 const RENDER_SCRIPT = path.join(ROOT, 'store', 'template', 'render.js');
 const FIXED_CLOCK = path.join(ROOT, 'store', 'fixed-clock.js');
-// The app window in the images: default width, taller than the start size so more hours show.
-const WINDOW = { width: 437, height: 720 };
-const DEVICE_SCALE = 2.5; // 437 x 720 -> 1093 x 1800 px, placed 1:1 in the 1536 x 864 template at scale 2.5
+// The app window in the images (canvas: the app at 1.5 times, window 437 wide with a 480 px timeline).
+const WINDOW_WIDTH = 437;
+const TIMELINE_HEIGHT = 480;
+const CAPTURE_SCALE = 3; // 1.5 in the image times the export scale of 2
 const ICON_TIMEOUT_MS = 10000;
-const RENDER_TIMEOUT_MS = 180000;
+const RENDER_TIMEOUT_MS = 300000;
 const MIN_BLOCK_HEIGHT = 24; // px per interval, as getHourHeight in src/components/timeline/timelineGeometry.js
+const INTERVAL = 15; // minutes per block in every image (the demo day's setting)
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const minutesOf = (time) => { const [h, m] = time.split(':').map(Number); return h * 60 + m; };
+
+// The demo day as one platform shows it: { app, title } per block (the Mac shows Outlook for Explorer).
+const scheduleFor = (platform) => SCHEDULE.map((entry) => (platform === 'mac' && entry.mac ? { ...entry, ...entry.mac } : entry));
+
+// The texts of screenshots.<key> for one platform: a field <name>Mac replaces <name> on the Mac
+// ("Mac" instead of "PC"); the Mac images have no caption.
+function textsFor(texts, platform) {
+  return Object.fromEntries(Object.keys(texts).filter((name) => !name.endsWith('Mac')).map((name) => [
+    name, platform === 'mac' && texts[`${name}Mac`] ? texts[`${name}Mac`] : texts[name],
+  ]));
+}
 
 // Runs in the page: event titles shortened with an ellipsis (measured like findLayoutProblems).
 function findCutTitles() {
@@ -68,93 +87,55 @@ function iconsLoaded(missingTitles) {
   });
 }
 
-// The minutes on the zoom button ("15m", "15 分" ...), as a number.
-const shownInterval = () => Number(document.querySelector('.wm-interval-picker .wm-button').textContent.match(/\d+/)[0]);
-
-// Sets the zoom through the app's own picker. The button shows the new interval before the newly
-// aggregated day arrives, so also wait for the timeline to change: the demo day has a different number
-// of blocks at every interval (the short Edge visit only shows at 5 minutes).
-async function chooseInterval(page, interval) {
-  if (await page.evaluate(shownInterval) === interval) return;
-  const blocksBefore = await page.locator('.wm-timeline-event').count();
-  await page.click('.wm-interval-picker .wm-button');
-  await page.waitForSelector('.wm-interval-pill');
-  // INTERVALS in src/components/toolbar/IntervalPicker.js: [15, 10, 5]
-  await page.click(`.wm-interval-pill .wm-segmented-option >> nth=${[15, 10, 5].indexOf(interval)}`);
-  await page.waitForSelector('.wm-interval-pill', { state: 'detached' });
-  await page.waitForFunction(`(${shownInterval})() === ${interval}`);
-  await page.waitForFunction((n) => document.querySelectorAll('.wm-timeline-event').length !== n, blocksBefore);
-}
-
 // Puts `time` at the top of the timeline: the visible range starts with the first block (8:45).
-async function scrollTo(page, time, interval) {
-  const offset = (minutesOf(time) - minutesOf(SCHEDULE[0].start)) * (MIN_BLOCK_HEIGHT / interval);
+async function scrollTo(page, time) {
+  const offset = (minutesOf(time) - minutesOf(SCHEDULE[0].start)) * (MIN_BLOCK_HEIGHT / INTERVAL);
   await page.evaluate((top) => { document.querySelector('.wm-timeline').scrollTop = top; }, offset);
 }
 
-async function captureMotif({ app, page, motif, language, missingTitles, tmpDir, report }) {
-  await page.emulateMedia({ colorScheme: motif.theme });
-  if (motif.view === 'day') {
-    await chooseInterval(page, motif.interval);
-    await page.waitForSelector('.wm-timeline-event');
-    await scrollTo(page, motif.scrollTo, motif.interval);
-    await page.waitForFunction(iconsLoaded, missingTitles, { timeout: ICON_TIMEOUT_MS }).catch(() => {
-      throw new Error(`${language} ${motif.file}: not every program icon loaded within ${ICON_TIMEOUT_MS / 1000} s.`);
-    });
-    for (const title of await page.evaluate(findCutTitles)) report.push(`${language} ${motif.file}: event title cut off: "${title}"`);
-    if (motif.pickerOpen) {
-      await page.click('.wm-interval-picker .wm-button');
-      await page.waitForSelector('.wm-interval-pill');
-    }
-  } else {
-    // Settings as in the Microsoft Store package: only this app instance's answer changes.
-    await app.evaluate(({ ipcMain }) => {
-      ipcMain.removeHandler('get-settings');
-      ipcMain.handle('get-settings', () => ({ allowPrerelease: false, isWindowsStore: true }));
-      ipcMain.removeHandler('get-auto-launch-settings');
-      ipcMain.handle('get-auto-launch-settings', () => ({ enabled: true }));
-    });
-    await page.click('.wm-titlebar-button-settings');
-    await page.waitForSelector('.wm-button--tonal');
+// Runs in the page: icon and colors of each program's blocks as the app shows them (light theme), by
+// window title. Image 2 draws its timeline cut-outs with them.
+function readEventStyles() {
+  const styles = {};
+  for (const event of document.querySelectorAll('.wm-timeline-event--app')) {
+    const title = event.querySelector('.wm-timeline-event-title')?.textContent.trim();
+    const icon = event.querySelector('img.wm-timeline-event-icon');
+    styles[title] = { icon: icon ? icon.src : null, background: event.style.background || null, color: event.style.color || null };
   }
-  await page.mouse.move(NEUTRAL_POINTER.x, NEUTRAL_POINTER.y);
-  for (const problem of await page.evaluate(findLayoutProblems, CHECKED_TEXT)) report.push(`${language} ${motif.file}: ${problem}`);
-  const file = path.join(tmpDir, `${language}-${motif.file}.png`);
-  await page.screenshot({ path: file }).catch(() => page.screenshot({ path: file })); // see screenshots.js
-  if (motif.pickerOpen) {
-    await page.keyboard.press('Escape');
-    await page.waitForSelector('.wm-interval-pill', { state: 'detached' });
-  }
-  return file;
+  return styles;
 }
 
-async function captureLanguage({ language, listing, paths, missing, tmpDir, report }) {
-  const dataFile = path.join(tmpDir, `demo-day-${language}.json`);
+// One start of the app: the demo day of `platform` at the shot time of `shot` ('morning', 'afternoon'),
+// captured as store/motifs.js CAPTURES[shot] says. Returns the capture file and the program styles.
+async function captureApp({ language, listing, paths, missing, platform, shot, tmpDir, report }) {
+  const name = `${language}-${platform}-${shot}`;
+  const titles = listing.demoDay.titles;
+  const dataFile = path.join(tmpDir, `demo-day-${name}.json`);
   const date = demoDate(new Date());
-  const clock = shotTime(date).getTime();
-  const data = buildDemoStoreData({ date, titles: listing.demoDay.titles, paths });
-  fs.writeFileSync(dataFile, JSON.stringify(data));
-  const missingTitles = SCHEDULE.filter((s) => missing.includes(s.app)).map((s) => listing.demoDay.titles[s.title]);
+  const clock = shotTime(date, shot).getTime();
+  fs.writeFileSync(dataFile, JSON.stringify(buildDemoStoreData({ date, titles, paths, platform })));
+  const schedule = scheduleFor(platform);
+  const missingTitles = schedule.filter((s) => missing.includes(s.app)).map((s) => titles[s.title]);
 
   const { app, page, close } = await launchApp({
     language,
-    args: ['--mock-data', `--mock-data-file=${dataFile}`, `--force-device-scale-factor=${DEVICE_SCALE}`],
-    // The demo day is today, and the app's clock shows the shot time (store/demo-day.js SHOT_TIME).
+    args: ['--mock-data', `--mock-data-file=${dataFile}`, `--force-device-scale-factor=${CAPTURE_SCALE}`],
+    // The demo day is today, and the app's clock shows the shot time (store/demo-day.js SHOT_TIMES).
     preload: [FIXED_CLOCK],
     env: { MISSING_HOURS_CLOCK: String(clock) },
   });
   try {
-    await app.evaluate(({ BrowserWindow }, size) => {
-      BrowserWindow.getAllWindows()[0].setContentSize(size.width, size.height);
-    }, WINDOW);
     // The window's clock too, from the first script on (reload), so it shows today up to the shot time.
     await page.clock.install({ time: clock });
+    // The Mac title bar: the app draws it itself from process.platform (WindowTitleBar.js).
+    if (platform === 'mac') await page.addInitScript(() => Object.defineProperty(process, 'platform', { value: 'darwin' }));
     await page.reload();
     await page.waitForSelector('.wm-timeline-event');
     const clocks = [await app.evaluate(() => Date.now()), await page.evaluate(() => Date.now())];
     if (clocks.some((t) => Math.abs(t - clock) > 10 * 60 * 1000)) {
       throw new Error(`The app's clock is not at the shot time (${clocks.map((t) => new Date(t).toString()).join(' / ')}).`);
     }
+    if (platform === 'mac' && !(await page.$('.wm-titlebar-mac'))) throw new Error(`${name}: the app does not show the Mac title bar.`);
     // The sample-data hint is development only; the real app does not show it. A constructed style sheet,
     // because the app's Content Security Policy (style-src 'self') blocks an inline <style> tag.
     await page.evaluate(() => {
@@ -162,35 +143,75 @@ async function captureLanguage({ language, listing, paths, missing, tmpDir, repo
       sheet.replaceSync('.wm-footer-mock { display: none !important; }');
       document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
     });
-    const captures = {};
-    for (const motif of MOTIFS) {
-      captures[motif.file] = await captureMotif({ app, page, motif, language, missingTitles, tmpDir, report });
+    // Window height so that the timeline is TIMELINE_HEIGHT high, whatever the title bar, toolbar and footer take.
+    const chrome = await page.evaluate(() => innerHeight - document.querySelector('.wm-timeline-frame').clientHeight);
+    const size = { width: WINDOW_WIDTH, height: chrome + TIMELINE_HEIGHT };
+    await app.evaluate(({ BrowserWindow }, s) => BrowserWindow.getAllWindows()[0].setContentSize(s.width, s.height), size);
+    await page.waitForFunction((s) => innerWidth === s.width && innerHeight === s.height, size);
+    const timelineHeight = await page.evaluate(() => document.querySelector('.wm-timeline-frame').clientHeight);
+    if (timelineHeight !== TIMELINE_HEIGHT) throw new Error(`${name}: the timeline is ${timelineHeight} px high, expected ${TIMELINE_HEIGHT}.`);
+
+    await page.emulateMedia({ colorScheme: 'light' });
+    const shown = await page.evaluate(() => Number(document.querySelector('.wm-interval-picker .wm-button').textContent.match(/\d+/)[0]));
+    if (shown !== INTERVAL) throw new Error(`${name}: the app shows ${shown} minutes per block, expected ${INTERVAL}.`);
+    const { scrollTo: top, select = [] } = CAPTURES[shot];
+    await scrollTo(page, top);
+    await page.waitForFunction(iconsLoaded, missingTitles, { timeout: ICON_TIMEOUT_MS }).catch(() => {
+      throw new Error(`${name}: not every program icon loaded within ${ICON_TIMEOUT_MS / 1000} s.`);
+    });
+    for (const title of await page.evaluate(findCutTitles)) report.push(`${name}: event title cut off: "${title}"`);
+    for (const key of select) {
+      const block = page.locator('.wm-timeline-event--app', { hasText: titles[key] });
+      if (await block.count() !== 1) throw new Error(`${name}: expected one block "${titles[key]}", found ${await block.count()}.`);
+      await block.click();
     }
-    const size = await page.evaluate(() => [innerWidth, innerHeight]);
-    if (size[0] !== WINDOW.width || size[1] !== WINDOW.height) throw new Error(`Window is ${size.join(' x ')}, expected ${WINDOW.width} x ${WINDOW.height}.`);
-    return captures;
+    if (select.length) await page.waitForSelector('.wm-selection-sum');
+    await scrollTo(page, top); // a click can scroll the block into view
+    await page.mouse.move(NEUTRAL_POINTER.x, NEUTRAL_POINTER.y);
+    for (const problem of await page.evaluate(findLayoutProblems, CHECKED_TEXT)) report.push(`${name}: ${problem}`);
+    const file = path.join(tmpDir, `${name}.png`);
+    await page.screenshot({ path: file }).catch(() => page.screenshot({ path: file })); // see screenshots.js
+    return { file, styles: await page.evaluate(readEventStyles) };
   } finally {
     await close();
   }
 }
 
-function renderJobs(language, listing, captures, importFolder) {
-  const out = (file) => path.join(OUT_DIR, language, `${file}.png`);
-  const importOut = (file) => path.join(IMPORT_DIR, importFolder, language, `${file}.png`);
-  const themeOf = (file) => MOTIFS.find((m) => m.file === file).theme;
-  return [
-    { out: out(HERO.file), importOut: importOut(HERO.file), layout: 'hero', theme: HERO.theme, lang: language, windows: HERO.windows.map((file) => ({ src: captures[file], theme: themeOf(file) })) },
-    ...MOTIFS.map((motif) => ({
-      out: out(motif.file),
-      importOut: importOut(motif.file),
-      layout: 'screenshot',
-      theme: motif.theme,
-      lang: language,
-      headline: listing.screenshots[motif.key].headline,
-      subline: listing.screenshots[motif.key].subline,
-      windows: [{ src: captures[motif.file], theme: motif.theme }],
-    })),
-  ];
+// Image 2: the website's section "How it works" with the demo day's titles and the app's icons and colors.
+function howCutouts({ language, listing, styles, platform }) {
+  const titles = listing.demoDay.titles;
+  const app = (key, minutes, selected = false) => ({ kind: 'app', title: titles[key], minutes, selected, ...styles[titles[key]] });
+  const locale = readJson(path.join(LOCALES_DIR, `${language}.json`));
+  const folder = scheduleFor(platform).find((s) => s.start === '11:30');
+  return {
+    formatLocale: formatLocaleFor(language),
+    labels: { inactive: locale.inactive, tracking: locale.tracking, selectionCount: locale.selectionCount },
+    duration: { hoursMinutes: locale.timeFormats.durationHoursMinutes, minutes: locale.timeFormats.durationMinutes },
+    step1: { icon: styles[titles.calculation]?.icon, title: `${titles.calculation} – ${APPS.excel.name}` },
+    step2: [app('calculation', 45), app(folder.title, 15), app('workshop', 45), { kind: 'inactive', minutes: 30 }, { kind: 'tracking', minutes: 15 }],
+    step3: [app('clientPortal', 30, true), app('kickoff', 60, true), app('timesheet', 30), app('minutes', 30, true)],
+  };
+}
+
+function renderJobs({ language, listing, captures, importFolder }) {
+  const jobs = [];
+  for (const [store, { platform, dir }] of Object.entries(STORES)) {
+    for (const motif of MOTIFS) {
+      const job = {
+        out: path.join(OUT_ROOT, dir, language, `${motif.file}.png`),
+        store,
+        layout: motif.layout,
+        theme: motif.theme,
+        lang: language,
+        text: textsFor(listing.screenshots[motif.key], platform),
+      };
+      if (store === 'microsoft') job.importOut = path.join(IMPORT_DIR, importFolder, language, `${motif.file}.png`);
+      if (motif.capture) job.window = { src: captures[platform][motif.capture].file, ...motif.windowAt };
+      if (motif.layout === 'how') job.how = howCutouts({ language, listing, styles: captures[platform].morning.styles, platform });
+      jobs.push(job);
+    }
+  }
+  return jobs;
 }
 
 function render(jobs, tmpDir, report) {
@@ -216,8 +237,11 @@ function listingMarkdown(language, listing, common) {
     '## Product features', '', ...listing.features.map((f) => `- ${f}`), '',
     '## Search terms', '', ...listing.searchTerms.map((t) => `- ${t}`), '',
     '## Images (upload in this order)', '',
-    `- ${HERO.file}.png: 16:9 Super hero art (no caption)`,
     ...MOTIFS.map((m) => `- ${m.file}.png: ${listing.screenshots[m.key].caption}`),
+    '',
+    'No Super hero art: remove the old one in Partner Center (docs/MICROSOFT-STORE.md).',
+    '',
+    `Mac App Store: the same order in ../../${STORES.mac.dir}/${language}/ (2880 x 1800, no captions).`,
     '',
   ];
   return lines.join('\n');
@@ -239,10 +263,19 @@ async function main() {
     for (const language of languages) {
       console.log(`Store images: ${language} (${localeFor(language)})`);
       const listing = readJson(path.join(LISTING_DIR, `${language}.json`));
-      const captures = await captureLanguage({ language, listing, paths, missing, tmpDir, report });
-      fs.mkdirSync(path.join(OUT_DIR, language), { recursive: true });
-      render(renderJobs(language, listing, captures, folderOf(language)), tmpDir, report);
-      fs.writeFileSync(path.join(OUT_DIR, language, 'listing.md'), listingMarkdown(language, listing, common));
+      const captures = {};
+      for (const { platform } of Object.values(STORES)) {
+        captures[platform] = {};
+        for (const shot of Object.keys(CAPTURES)) {
+          captures[platform][shot] = await captureApp({ language, listing, paths, missing, platform, shot, tmpDir, report });
+        }
+      }
+      for (const { dir } of Object.values(STORES)) {
+        fs.rmSync(path.join(OUT_ROOT, dir, language), { recursive: true, force: true }); // no images of an older set of motifs
+        fs.mkdirSync(path.join(OUT_ROOT, dir, language), { recursive: true });
+      }
+      render(renderJobs({ language, listing, captures, importFolder: folderOf(language) }), tmpDir, report);
+      fs.writeFileSync(path.join(OUT_ROOT, STORES.microsoft.dir, language, 'listing.md'), listingMarkdown(language, listing, common));
     }
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -253,7 +286,7 @@ async function main() {
     const csv = toCsv(importRows({ listings, common, folder, imageLanguages }));
     fs.writeFileSync(path.join(IMPORT_DIR, folder, 'listings.csv'), csv);
   }
-  console.log(`\nSaved to ${OUT_DIR}`);
+  console.log(`\nSaved to ${Object.values(STORES).map(({ dir }) => path.join(OUT_ROOT, dir)).join(' and ')}`);
   console.log(`Import folders for Partner Center: ${IMPORT_DIR} (${batches.map((b) => `${b.folder}: ${b.languages.join(', ')}`).join('; ')})`);
   if (report.length) {
     console.error(`\nProblems (${report.length}):\n${report.map((line) => `  ${line}`).join('\n')}`);

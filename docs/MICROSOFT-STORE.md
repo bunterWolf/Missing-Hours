@@ -82,17 +82,24 @@ unvirtualisierte Dateien). Einen eigenen Speicherort kann man in den Einstellung
   > (title and executable) through Win32 APIs, to read the system idle time and to start with Windows. All
   > data stays on the device.
 - **Store-Einträge:** einen pro Sprache des Pakets (12, siehe `build.appx.languages` in `package.json`), Texte
-  aus `store/listing/` (unten). Screenshots und Titelbild erzeugt `npm run store-screenshots` in 3840 × 2160
-  nach `store-screenshots/microsoft/<sprache>/` (`00-hero.png` als 16:9-Super-Hero-Art, `01`–`05` als
-  Screenshots in dieser Reihenfolge), ins Partner Center kommen sie per Import (unten). Das Skript braucht die Programme des Beispieltags auf dem Rechner (Office,
-  Edge, Chrome, Figma), sonst erscheinen sie ohne Icon. Die Datenschutz-URL ist für alle Sprachen dieselbe
+  aus `store/listing/` (unten). Die Screenshots erzeugt `npm run store-screenshots` in 3840 × 2160
+  nach `store-screenshots/microsoft/<sprache>/` (`01`–`05` in dieser Reihenfolge), ins Partner Center kommen
+  sie per Import (unten). Ein Super-Hero-Bild (16:9-Titelbild) gibt es seit 2026-12-07 nicht mehr
+  (Entscheidung Sebastian). Das Skript braucht die Programme des Beispieltags auf dem Rechner (Office und
+  Edge), sonst erscheinen sie ohne Icon. Die Datenschutz-URL ist für alle Sprachen dieselbe
   (Deutsch und Englisch). Eine neue Sprache in der App braucht auch `store/listing/<sprache>.json`.
 
 ### Store-Texte
 
 Abgeleitet aus [MARKETING-STRATEGIE.md](MARKETING-STRATEGIE.md) (Abschnitt 8). Die Screenshots in dieser
-Reihenfolge: 1. Tagesansicht hell, 2. Pause mit Schraffur, 3. Tagesansicht dunkel, 4. Zoom-Auswahl offen
-(5 Minuten), 5. Einstellungen (Motive in `store/motifs.js`).
+Reihenfolge (Motive in `store/motifs.js`, Gestaltung im Claude-Design-Canvas „Missing Hours Store-Bilder“,
+Vorlage `store/template/`): 1. Start „Automatische Zeiterfassung“ mit dem App-Fenster am Vormittag, 2. „So
+funktioniert’s“ (Abschnitt der Website), 3. Kosten „5.400 € im Jahr“ (ohne App), 4. „Zähl deine Stunden
+zusammen“ mit drei ausgewählten Blöcken und Summe, 5. „Nichts verlässt deinen PC“ (Abschnitt der Website).
+
+Bild 2, 3 und 5 übernehmen die Texte der Website (Branch `gh-pages`, `_design/src/locales/<sprache>.json`,
+Schlüssel `how`, `cost`, `privacy`; die Styles als Kopie `store/template/site.css`). Ändern sich dort die
+Texte oder Beträge, hier mitziehen.
 
 Die Texte pro Sprache stehen in `store/listing/<sprache>.json`, die sprachunabhängigen Angaben
 (Kategorie, Website, Support, Datenschutz-URL, Copyright, Entwickler) in `store/listing/common.json`.
@@ -107,8 +114,8 @@ als `listings.csv` in die Import-Ordner (nächster Abschnitt).
 | `features` | Produktfeatures |
 | `searchTerms` | Suchbegriffe |
 | `screenshots.<motiv>.caption` | Bildunterschrift des Screenshots |
-| `screenshots.<motiv>.headline` / `.subline` | Text auf dem Bild (nicht im Partner Center) |
-| `demoDay.titles` | Fenstertitel im Beispieltag der Screenshots (nicht im Partner Center) |
+| `screenshots.<motiv>.*` (außer `caption`) | Text auf dem Bild (nicht im Partner Center); ein Feld `<name>Mac` ersetzt `<name>` in den Mac-Bildern („Mac“ statt „PC“) |
+| `demoDay.titles` | Fenstertitel im Beispieltag der Screenshots (nicht im Partner Center); `mail` nur in den Mac-Bildern (Outlook statt Explorer) |
 
 Suchbegriffe: Partner Center erlaubt bis zu 7 Begriffe (je höchstens 30 Zeichen, zusammen höchstens 21 Wörter;
 beim Eintragen prüfen). Die Begriffe und alle Texte außer Deutsch und Englisch sind noch nicht von
@@ -134,7 +141,7 @@ eintippt, speichert Partner Center nicht. So lief es zuerst am 2026-11-20.
 5. **Prüfen** (Agent, im eingebauten Browser angemeldet, nur lesend):
    `GET /en-us/dashboard/product/api/nonjaguarlistings/products/9P2JR2B30DG4/submissions/<Einreichung>/listings?languageId=<id>`
    zeigt pro Sprache `listingModels[0].windowsScreenshots` (Bilder mit `description` = Bildunterschrift),
-   `squareHeroArt` (das 16:9-Titelbild), `listing.description`/`features` und `validationItems` (leer = keine
+   `squareHeroArt` (das 16:9-Titelbild, soll leer sein, siehe unten), `listing.description`/`features` und `validationItems` (leer = keine
    Fehler). Die `languageId` steht in den Links der Seite „Manage Store listing languages“ (z. B. de-de 14,
    en-us 4). Die Suchbegriffe fehlen in dieser Antwort; sie stehen auf der Seite des Eintrags unter
    **Keywords** (erscheinen ein paar Sekunden nach dem Laden). Am Ende steht in der Übersicht bei
@@ -144,7 +151,7 @@ eintippt, speichert Partner Center nicht. So lief es zuerst am 2026-11-20.
 **Was Partner Center beim Import verlangt** (Microsoft Learn „Import and export Store listings“ und
 ausprobiert):
 
-- **Bildpfade beginnen mit dem Namen des hochgeladenen Ordners:** `missing-hours-store-1/de/01-timeline.png`.
+- **Bildpfade beginnen mit dem Namen des hochgeladenen Ordners:** `missing-hours-store-1/de/01-start.png`.
   Ohne den Ordnernamen schlägt der ganze Import fehl, und die Fehlerseite zeigt eine leere Liste.
 - **Kleine Ordner:** Ein Ordner mit allen 72 Bildern in 4K (109 MB) lief länger, als die Anmeldung im Partner
   Center hält. Mit 1920 × 1080 und vier Sprachen pro Ordner (etwa 17 MB) geht es.
@@ -159,6 +166,11 @@ ausprobiert):
   Kleinbuchstaben (`de-de`, `zh-tw`). Genau eine `.csv` pro Ordner, UTF-8.
 - **Nicht ausprobiert:** Fällt ein Motiv weg, bleibt sein altes Bild stehen, weil das Skript nur so viele
   Bildzeilen schreibt, wie `store/motifs.js` Motive hat. Dann das Bild von Hand im Eintrag löschen.
+- **Altes Super-Hero-Bild entfernen (einmalig, nach dem ersten Import der Bilder vom 2026-12-07):** Die Zeile
+  `PromoImage1920x1080` (ID 606) bleibt in der CSV, aber leer, und ein leeres Bildfeld behält das vorhandene
+  Bild. Das alte `00-hero.png` darum von Hand löschen: in jedem der 12 Store-Einträge unter **Store logos /
+  Promotional images** beim 16:9-Super-Hero-Art-Bild auf **Remove**. Prüfen: `squareHeroArt` in der Antwort
+  von Schritt 5 ist leer.
 
 **Wenn ein Import scheitert:** In der Übersicht **Export listings** lädt den aktuellen Stand als CSV mit allen
 Zeilen herunter (`listingData-<Store-ID>-<Einreichung>.csv`). Ihr Aufbau ist der Maßstab für

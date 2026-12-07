@@ -236,6 +236,23 @@ macOS 26 arm64): Beide Varianten melden als aktives Programm „Calculator“, T
 `granted`, Autostart ein und aus geht. Die Sandbox-Variante meldet `mas: true` und läuft im Container
 `com.electron.workmory.sandboxtest`.
 
+## Screenshots für den Mac App Store
+
+`npm run store-screenshots` macht neben den Microsoft-Bildern 5 Mac-Bilder pro Sprache in
+`store-screenshots/mac/<sprache>/` (2880 × 1800, 16:10, PNG ohne Alphakanal; `store/template/render.js` prüft
+das). Gestaltung: Claude-Design-Canvas „Missing Hours Store-Bilder“, Artboards `mac-01-start` bis
+`mac-05-datenschutz`: das Microsoft-Bild auf 3/4 verkleinert mit je 45 px Rand oben und unten.
+
+- **App-Fenster:** die echte App, auf Windows aufgenommen, aber mit ihrer eigenen Mac-Titelleiste (das Skript
+  setzt im Fenster `process.platform` auf `darwin`, `WindowTitleBar.js` zeichnet dann die Ampel). Schriften und
+  Programm-Icons kommen von Windows (Office- und Edge-Icons sehen auf dem Mac gleich aus). Eine Aufnahme auf
+  einem echten Mac bräuchte für jeden Lauf einen Mac.
+- **Texte:** „Mac“ statt „PC“ (`<name>Mac`-Felder in `store/listing/<sprache>.json`), im Beispieltag Outlook
+  („Mail an Müller GmbH“) statt Explorer.
+- **Bilder 1 und 4** zeigen die App in Benutzung (App Review 2.3.3).
+- **Untertitel** (höchstens 30 Zeichen), Vorschlag: „Zeiterfassung, die mitschreibt“ (noch nicht freigegeben,
+  noch nicht übersetzt).
+
 ## Offen: was nur ein echter Mac zeigt
 
 Der CI-Mac hat die Freigaben schon erteilt. Ungetestet ist darum, und gehört in den Test mit Freunden

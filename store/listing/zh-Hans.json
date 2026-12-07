@@ -19,30 +19,51 @@
     "活动记录"
   ],
   "screenshots": {
-    "timeline": {
-      "headline": "你的一天，自动记录",
-      "subline": "Missing Hours 按程序自动记录你的工作日，无需秒表。",
-      "caption": "以时间轴查看你的一天：Missing Hours 记录你使用的程序，并显示其图标和颜色，还会自动识别休息。"
+    "start": {
+      "headline": "自动记录工作时间",
+      "subline": "Missing Hours 自动记录你的工作日，让你清楚知道哪些时间可以计费。",
+      "tagline": "免费 · 无需账户 · 数据只留在你的电脑上",
+      "taglineMac": "免费 · 无需账户 · 数据只留在你的 Mac 上",
+      "caption": "自动记录工作时间：Missing Hours 按程序自动记录你的工作日。免费，无需账户，所有数据都留在你的电脑上。"
     },
-    "breaks": {
-      "headline": "Missing Hours 自动识别休息",
-      "subline": "午餐和咖啡休息不会被算作工作时间。",
-      "caption": "Missing Hours 会识别你何时不在电脑前，并在时间轴上用斜线标出休息。"
+    "how": {
+      "title": "工作原理",
+      "sub": "无需启动计时器，也不用记着什么。",
+      "note1": "只保存这些",
+      "step1": "记下前台窗口",
+      "step1Text": "每 30 秒记下你正在使用的窗口标题，仅此而已。",
+      "step2": "构建你的一天",
+      "step2Text": "每 15 分钟，最常用的窗口会成为一个区块。不在电脑前的时间显示为空闲。",
+      "step2TextMac": "每 15 分钟，最常用的窗口会成为一个区块。不在 Mac 前的时间显示为空闲。",
+      "step3": "汇总你的工时",
+      "step3Text": "点击某个客户的区块，Missing Hours 会把它们加起来，直接用于你的工时表。",
+      "caption": "工作原理：Missing Hours 每 30 秒记录一次前台窗口，据此生成你的一天；点几下就能合计某个客户的工时。"
     },
-    "dark": {
-      "headline": "浅色或深色，与你的 Windows 一致",
-      "subline": "Missing Hours 跟随 Windows 主题，你也可以自己选择。",
-      "caption": "浅色和深色主题，跟随 Windows 或由你选择。"
+    "cost": {
+      "title": "每年 30,000 元。",
+      "sub": "按每小时 500 元计算，每天忘记 15 分钟就是这么多。",
+      "days": "240 个工作日",
+      "missing": "7.5 天丢失的时间",
+      "caption": "按每小时 500 元计算，每天忘记 15 分钟，一年就是 30,000 元。Missing Hours 帮你找回这些时间。"
     },
-    "zoom": {
-      "headline": "粗略或精细：15、10 或 5 分钟",
-      "subline": "连程序之间的短暂切换也能看到。",
-      "caption": "每个时间块可选 5、10 或 15 分钟，按你需要的精细程度查看一天。"
+    "sum": {
+      "headline": "把工作时间加起来。",
+      "subline": "点击某个客户的区块，Missing Hours 会把它们加起来，直接用于你的工时表。",
+      "caption": "点击某个客户的区块，Missing Hours 会把它们加起来，直接用于你的工时表或发票。"
     },
     "privacy": {
-      "headline": "无需账户，无需云端，打开就能用。",
-      "subline": "你的数据只留在你的电脑上。",
-      "caption": "隐私优先：所有数据都保存在本地，不会发送到任何地方。"
+      "title1": "什么都不会",
+      "title2": "离开你的电脑。",
+      "title2Mac": "离开你的 Mac。",
+      "local": "你的数据只留在你的电脑上。",
+      "localMac": "你的数据只留在你的 Mac 上。",
+      "localText": "所有内容都保存在你电脑上的一个文件里。没有账户，没有云端，没有分析统计。",
+      "localTextMac": "所有内容都保存在你 Mac 上的一个文件里。没有账户，没有云端，没有分析统计。",
+      "titles": "只读取窗口标题。",
+      "titlesText": "只记下前台的应用和窗口。没有截图，没有按键记录，也不读取窗口里的内容。",
+      "retention": "旧的记录会自动删除。",
+      "retentionText": "记录的日子会在 30 天后删除。你可以更改期限，也可以关闭。",
+      "caption": "什么都不会离开你的电脑：数据保存在一个本地文件里。没有账户，没有云端，没有分析统计，旧的日子会自动删除。"
     }
   },
   "demoDay": {
@@ -57,7 +78,8 @@
       "clientPortal": "客户门户 – 恒达工业",
       "kickoff": "启动会_恒达工业.pptx",
       "timesheet": "客户工时汇总.xlsx",
-      "minutes": "例会纪要.docx"
+      "minutes": "例会纪要.docx",
+      "mail": "发给华东贸易的邮件"
     }
   }
 }

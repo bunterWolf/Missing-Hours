@@ -19,30 +19,51 @@
     "Aktivitätsprotokoll"
   ],
   "screenshots": {
-    "timeline": {
-      "headline": "Dein Tag, automatisch aufgeschrieben",
-      "subline": "Missing Hours zeichnet deinen Arbeitstag automatisch auf – Programm für Programm, ohne Stoppuhr.",
-      "caption": "Dein Tag als Zeitleiste: Missing Hours erfasst, welche Programme du nutzt, mit ihren Symbolen und Farben, und erkennt Pausen von selbst."
+    "start": {
+      "headline": "Automatische Zeiterfassung",
+      "subline": "Missing Hours zeichnet deinen Arbeitstag von selbst auf. So siehst du genau, was du abrechnen kannst.",
+      "tagline": "Kostenlos · Ohne Konto · Bleibt auf deinem PC",
+      "taglineMac": "Kostenlos · Ohne Konto · Bleibt auf dem Mac",
+      "caption": "Automatische Zeiterfassung: Missing Hours zeichnet deinen Arbeitstag von selbst auf, Programm für Programm. Kostenlos, ohne Konto, alles bleibt auf deinem PC."
     },
-    "breaks": {
-      "headline": "Pausen erkennt Missing Hours selbst",
-      "subline": "Mittag und Kaffeepause landen nicht als Arbeitszeit in deinem Tag.",
-      "caption": "Missing Hours erkennt, wann du nicht am Rechner bist, und zeigt Pausen schraffiert in der Zeitleiste."
+    "how": {
+      "title": "So funktioniert’s",
+      "sub": "Kein Timer zum Starten, nichts, woran du denken musst.",
+      "note1": "Mehr wird nicht gespeichert",
+      "step1": "Es merkt sich das Fenster im Vordergrund",
+      "step1Text": "Alle 30 Sekunden notiert es den Titel des Fensters, in dem du arbeitest. Sonst nichts.",
+      "step2": "Es baut deinen Tag auf",
+      "step2Text": "Alle 15 Minuten wird das meistgenutzte Fenster zu einem Block. Zeit, in der du nicht am PC bist, erscheint als inaktiv.",
+      "step2TextMac": "Alle 15 Minuten wird das meistgenutzte Fenster zu einem Block. Zeit, in der du nicht am Mac bist, erscheint als inaktiv.",
+      "step3": "Du zählst deine Stunden zusammen",
+      "step3Text": "Klick die Blöcke eines Kunden an. Missing Hours zählt sie zusammen, fertig für deinen Stundenzettel.",
+      "caption": "So funktioniert’s: Missing Hours merkt sich alle 30 Sekunden das Fenster im Vordergrund, baut daraus deinen Tag, und du zählst die Stunden eines Kunden mit ein paar Klicks zusammen."
     },
-    "dark": {
-      "headline": "Hell oder dunkel, wie dein Windows",
-      "subline": "Missing Hours folgt dem Design von Windows, oder du legst es selbst fest.",
-      "caption": "Helles und dunkles Design, passend zu Windows oder nach deiner Wahl."
+    "cost": {
+      "title": "5.400 € im Jahr.",
+      "sub": "So viel kosten 15 vergessene Minuten am Tag bei 90 € pro Stunde.",
+      "days": "240 Arbeitstage",
+      "missing": "7,5 Tage Missing Hours",
+      "caption": "15 vergessene Minuten am Tag kosten bei 90 € pro Stunde 5.400 € im Jahr. Missing Hours findet sie wieder."
     },
-    "zoom": {
-      "headline": "Grob oder genau: 15, 10 oder 5 Minuten",
-      "subline": "Auch kurze Wechsel zwischen Programmen werden sichtbar.",
-      "caption": "Wähle 5, 10 oder 15 Minuten pro Block und sieh deinen Tag so genau, wie du ihn brauchst."
+    "sum": {
+      "headline": "Zähl deine Stunden zusammen.",
+      "subline": "Klick die Blöcke eines Kunden an. Missing Hours zählt sie zusammen, fertig für deinen Stundenzettel.",
+      "caption": "Klick die Blöcke eines Kunden an, und Missing Hours zählt sie zusammen, fertig für deinen Stundenzettel oder deine Rechnung."
     },
     "privacy": {
-      "headline": "Kein Konto. Keine Cloud. Läuft einfach mit.",
-      "subline": "Deine Daten bleiben auf deinem PC.",
-      "caption": "Datenschutz zuerst: Alles wird lokal gespeichert, nichts wird übertragen."
+      "title1": "Nichts verlässt",
+      "title2": "deinen PC.",
+      "title2Mac": "deinen Mac.",
+      "local": "Deine Daten bleiben auf deinem PC.",
+      "localMac": "Deine Daten bleiben auf deinem Mac.",
+      "localText": "Alles liegt in einer Datei auf deinem PC. Kein Konto, keine Cloud, keine Analytics.",
+      "localTextMac": "Alles liegt in einer Datei auf deinem Mac. Kein Konto, keine Cloud, keine Analytics.",
+      "titles": "Es liest Fenstertitel. Mehr nicht.",
+      "titlesText": "Es merkt sich, welche App und welches Fenster vorne sind. Keine Screenshots, keine Tastenanschläge, nichts aus dem Inneren eines Fensters.",
+      "retention": "Alte Tage löschen sich selbst.",
+      "retentionText": "Aufgezeichnete Tage werden nach 30 Tagen gelöscht. Du kannst den Zeitraum ändern oder es ausschalten.",
+      "caption": "Nichts verlässt deinen PC: Deine Daten liegen in einer lokalen Datei. Kein Konto, keine Cloud, keine Analytics, und alte Tage löschen sich selbst."
     }
   },
   "demoDay": {
@@ -57,7 +78,8 @@
       "clientPortal": "Kundenportal Weber AG",
       "kickoff": "Kickoff Weber AG.pptx",
       "timesheet": "Stunden je Kunde.xlsx",
-      "minutes": "Protokoll Jour fixe.docx"
+      "minutes": "Protokoll Jour fixe.docx",
+      "mail": "Mail an Müller GmbH"
     }
   }
 }

@@ -8,7 +8,7 @@
 // - Image paths start with the name of the uploaded folder: <folder>/<language>/<file>.png.
 // - Big folders outlast the sign-in session (109 MB of 4K images failed), hence 1920 x 1080 images and
 //   folders of BATCH_SIZE languages (about 17 MB each).
-const { MOTIFS, HERO } = require('./motifs');
+const { MOTIFS } = require('./motifs');
 
 // Partner Center column per UI language: the package language (src/i18n/languages.js APPX_LANGUAGES)
 // in lower case. CommonJS here because the Node scripts load this file.
@@ -46,7 +46,9 @@ function fieldRows() {
     ['CopyrightTrademarkInformation', '12', TEXT],
     ...numbered('DesktopScreenshot', 100, MOTIFS.length, FILE),
     ...numbered('DesktopScreenshotCaption', 150, MOTIFS.length, TEXT),
-    ['PromoImage1920x1080', '606', FILE], // the 16:9 Super hero art
+    // The 16:9 Super hero art: no longer made (store/motifs.js). The empty cell keeps what Partner Center
+    // has, so the old image is removed there by hand (docs/MICROSOFT-STORE.md).
+    ['PromoImage1920x1080', '606', FILE],
     ...numbered('Feature', 700, MAX_FEATURES, TEXT),
     ...numbered('SearchTerm', 900, MAX_SEARCH_TERMS, TEXT),
     ['TrailerToPlayAtTopOfListing', '999', FILE],
@@ -99,7 +101,6 @@ function importRows({ listings, common, folder, imageLanguages }) {
     if (!imageLanguages.includes(language)) return;
     const image = (file) => `${folder}/${language}/${file}.png`;
     MOTIFS.forEach((motif, n) => set(`DesktopScreenshot${n + 1}`, image(motif.file)));
-    set('PromoImage1920x1080', image(HERO.file));
   });
   return [['Field', 'ID', 'Type (Type)', 'default', ...languages.map((language) => LANGUAGE_CODES[language])], ...rows];
 }

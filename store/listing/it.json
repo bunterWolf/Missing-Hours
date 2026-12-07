@@ -19,30 +19,51 @@
     "registro attività"
   ],
   "screenshots": {
-    "timeline": {
-      "headline": "La tua giornata, annotata automaticamente",
-      "subline": "Missing Hours registra la tua giornata di lavoro in automatico, programma per programma, senza cronometro.",
-      "caption": "La tua giornata come timeline: Missing Hours registra i programmi che usi, con le loro icone e i loro colori, e riconosce le pause da solo."
+    "start": {
+      "headline": "Monitoraggio automatico del tempo",
+      "subline": "Missing Hours registra da solo la tua giornata di lavoro. Così vedi esattamente cosa puoi fatturare.",
+      "tagline": "Gratis · Senza account · Resta sul tuo PC",
+      "taglineMac": "Gratis · Senza account · Resta sul tuo Mac",
+      "caption": "Monitoraggio automatico del tempo: Missing Hours registra da solo la tua giornata, programma per programma. Gratis, senza account, tutto resta sul tuo PC."
     },
-    "breaks": {
-      "headline": "Missing Hours riconosce da solo le pause",
-      "subline": "Pranzo e pause caffè non finiscono nel tempo di lavoro.",
-      "caption": "Missing Hours riconosce quando non sei al computer e mostra le pause tratteggiate nella timeline."
+    "how": {
+      "title": "Come funziona",
+      "sub": "Nessun timer da avviare, niente da ricordare.",
+      "note1": "È tutto ciò che salva",
+      "step1": "Annota la finestra in primo piano",
+      "step1Text": "Ogni 30 secondi annota il titolo della finestra in cui lavori. Nient’altro.",
+      "step2": "Costruisce la tua giornata",
+      "step2Text": "Ogni 15 minuti la finestra più usata diventa un blocco. Il tempo lontano dal PC appare come inattivo.",
+      "step2TextMac": "Ogni 15 minuti la finestra più usata diventa un blocco. Il tempo lontano dal Mac appare come inattivo.",
+      "step3": "Sommi le tue ore",
+      "step3Text": "Fai clic sui blocchi di un cliente. Missing Hours li somma, pronti per il tuo foglio ore.",
+      "caption": "Come funziona: ogni 30 secondi Missing Hours annota la finestra in primo piano, ne ricava la tua giornata e tu sommi le ore di un cliente con pochi clic."
     },
-    "dark": {
-      "headline": "Chiaro o scuro, come il tuo Windows",
-      "subline": "Missing Hours segue il tema di Windows, oppure lo scegli tu.",
-      "caption": "Tema chiaro e scuro, come Windows o a tua scelta."
+    "cost": {
+      "title": "5.400 € all’anno.",
+      "sub": "Tanto costano 15 minuti dimenticati al giorno a 90 € l’ora.",
+      "days": "240 giorni lavorativi",
+      "missing": "7,5 giorni di ore perse",
+      "caption": "15 minuti dimenticati al giorno costano 5.400 € all’anno a 90 € l’ora. Missing Hours li ritrova."
     },
-    "zoom": {
-      "headline": "Generale o preciso: 15, 10 o 5 minuti",
-      "subline": "Anche i brevi passaggi da un programma all’altro diventano visibili.",
-      "caption": "Scegli 5, 10 o 15 minuti per blocco e guarda la tua giornata con il dettaglio che ti serve."
+    "sum": {
+      "headline": "Somma le tue ore.",
+      "subline": "Fai clic sui blocchi di un cliente. Missing Hours li somma, pronti per il tuo foglio ore.",
+      "caption": "Fai clic sui blocchi di un cliente e Missing Hours li somma, pronti per il tuo foglio ore o la tua fattura."
     },
     "privacy": {
-      "headline": "Niente account. Niente cloud. Funziona e basta.",
-      "subline": "I tuoi dati restano sul tuo PC.",
-      "caption": "Privacy prima di tutto: tutto resta salvato in locale, niente viene inviato."
+      "title1": "Niente lascia",
+      "title2": "il tuo PC.",
+      "title2Mac": "il tuo Mac.",
+      "local": "I tuoi dati restano sul tuo PC.",
+      "localMac": "I tuoi dati restano sul tuo Mac.",
+      "localText": "Tutto è salvato in un file sul tuo PC. Niente account, niente cloud, niente analytics.",
+      "localTextMac": "Tutto è salvato in un file sul tuo Mac. Niente account, niente cloud, niente analytics.",
+      "titles": "Legge i titoli delle finestre. Niente di più.",
+      "titlesText": "Annota quale app e quale finestra sono in primo piano. Niente screenshot, niente tasti premuti, niente dall’interno di una finestra.",
+      "retention": "I giorni vecchi si cancellano da soli.",
+      "retentionText": "I giorni registrati vengono eliminati dopo 30 giorni. Puoi cambiare il periodo o disattivarlo.",
+      "caption": "Niente lascia il tuo PC: i tuoi dati restano in un file locale. Niente account, niente cloud, niente analytics, e i giorni vecchi si cancellano da soli."
     }
   },
   "demoDay": {
@@ -57,7 +78,8 @@
       "clientPortal": "Portale clienti Bianchi SpA",
       "kickoff": "Kickoff Bianchi SpA.pptx",
       "timesheet": "Ore per cliente.xlsx",
-      "minutes": "Verbale riunione.docx"
+      "minutes": "Verbale riunione.docx",
+      "mail": "Email a Rossi Srl"
     }
   }
 }

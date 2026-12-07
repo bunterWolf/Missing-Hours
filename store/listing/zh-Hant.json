@@ -19,30 +19,51 @@
     "活動記錄"
   ],
   "screenshots": {
-    "timeline": {
-      "headline": "你的一天，自動記錄",
-      "subline": "Missing Hours 會依程式自動記錄你的工作日，不必使用碼錶。",
-      "caption": "以時間軸查看你的一天：Missing Hours 會記錄你使用的程式，並顯示其圖示和色彩，也會自動偵測休息。"
+    "start": {
+      "headline": "自動記錄工作時間",
+      "subline": "Missing Hours 會自動記錄你的工作日，讓你清楚知道哪些時間可以計費。",
+      "tagline": "免費 · 不需帳戶 · 資料只留在你的電腦上",
+      "taglineMac": "免費 · 不需帳戶 · 資料只留在你的 Mac 上",
+      "caption": "自動記錄工作時間：Missing Hours 會依程式自動記錄你的工作日。免費，不需帳戶，所有資料都留在你的電腦上。"
     },
-    "breaks": {
-      "headline": "Missing Hours 自動偵測休息",
-      "subline": "午餐和喝咖啡的休息不會被算成工作時間。",
-      "caption": "Missing Hours 會偵測你何時不在電腦前，並在時間軸上以斜線標示休息。"
+    "how": {
+      "title": "運作方式",
+      "sub": "不必啟動計時器，也不用記著什麼。",
+      "note1": "只儲存這些",
+      "step1": "記下前景視窗",
+      "step1Text": "每 30 秒記下你正在使用的視窗標題，僅此而已。",
+      "step2": "建構你的一天",
+      "step2Text": "每 15 分鐘，最常用的視窗會成為一個區塊。不在電腦前的時間顯示為閒置。",
+      "step2TextMac": "每 15 分鐘，最常用的視窗會成為一個區塊。不在 Mac 前的時間顯示為閒置。",
+      "step3": "加總你的工時",
+      "step3Text": "點選某個客戶的區塊，Missing Hours 會把它們加起來，直接用於你的工時表。",
+      "caption": "運作方式：Missing Hours 每 30 秒記錄一次前景視窗，據此建立你的一天；點幾下就能加總某個客戶的工時。"
     },
-    "dark": {
-      "headline": "淺色或深色，與你的 Windows 一致",
-      "subline": "Missing Hours 會跟隨 Windows 佈景主題，你也可以自行選擇。",
-      "caption": "淺色和深色佈景主題，跟隨 Windows 或由你選擇。"
+    "cost": {
+      "title": "每年 NT$90,000。",
+      "sub": "以每小時 NT$1,500 計算，每天忘記 15 分鐘就是這麼多。",
+      "days": "240 個工作天",
+      "missing": "7.5 天遺失的時間",
+      "caption": "以每小時 NT$1,500 計算，每天忘記 15 分鐘，一年就是 NT$90,000。Missing Hours 幫你找回這些時間。"
     },
-    "zoom": {
-      "headline": "粗略或精細：15、10 或 5 分鐘",
-      "subline": "連程式之間的短暫切換也看得到。",
-      "caption": "每個時間區塊可選 5、10 或 15 分鐘，依你需要的精細程度查看一天。"
+    "sum": {
+      "headline": "把工作時間加起來。",
+      "subline": "點選某個客戶的區塊，Missing Hours 會把它們加起來，直接用於你的工時表。",
+      "caption": "點選某個客戶的區塊，Missing Hours 會把它們加起來，直接用於你的工時表或發票。"
     },
     "privacy": {
-      "headline": "不需帳戶，不需雲端，開著就能用。",
-      "subline": "你的資料只留在你的電腦上。",
-      "caption": "隱私優先：所有資料都儲存在本機，不會傳送到任何地方。"
+      "title1": "什麼都不會",
+      "title2": "離開你的電腦。",
+      "title2Mac": "離開你的 Mac。",
+      "local": "你的資料只留在你的電腦上。",
+      "localMac": "你的資料只留在你的 Mac 上。",
+      "localText": "所有內容都儲存在你電腦上的一個檔案裡。沒有帳戶，沒有雲端，沒有分析統計。",
+      "localTextMac": "所有內容都儲存在你 Mac 上的一個檔案裡。沒有帳戶，沒有雲端，沒有分析統計。",
+      "titles": "只讀取視窗標題。",
+      "titlesText": "只記下前景的應用程式和視窗。沒有螢幕截圖，沒有按鍵記錄，也不讀取視窗裡的內容。",
+      "retention": "舊的記錄會自動刪除。",
+      "retentionText": "記錄的日子會在 30 天後刪除。你可以變更期限，也可以關閉。",
+      "caption": "什麼都不會離開你的電腦：資料儲存在一個本機檔案裡。沒有帳戶，沒有雲端，沒有分析統計，舊的日子會自動刪除。"
     }
   },
   "demoDay": {
@@ -57,7 +78,8 @@
       "clientPortal": "客戶入口網站 – 台光工業",
       "kickoff": "啟動會議_台光工業.pptx",
       "timesheet": "客戶工時彙整.xlsx",
-      "minutes": "週會紀錄.docx"
+      "minutes": "週會紀錄.docx",
+      "mail": "寄給宏遠貿易的郵件"
     }
   }
 }

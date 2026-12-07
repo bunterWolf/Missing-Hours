@@ -19,30 +19,51 @@
     "dziennik aktywności"
   ],
   "screenshots": {
-    "timeline": {
-      "headline": "Twój dzień zapisany automatycznie",
-      "subline": "Missing Hours automatycznie zapisuje Twój dzień pracy – program po programie, bez stopera.",
-      "caption": "Twój dzień jako oś czasu: Missing Hours zapisuje, z jakich programów korzystasz, z ich ikonami i kolorami, a przerwy wykrywa sam."
+    "start": {
+      "headline": "Czas pracy zapisuje się sam",
+      "subline": "Missing Hours sam zapisuje Twój dzień pracy. Widzisz dokładnie, za co możesz wystawić fakturę.",
+      "tagline": "Za darmo · Bez konta · Zostaje na komputerze",
+      "taglineMac": "Za darmo · Bez konta · Zostaje na Macu",
+      "caption": "Automatyczna rejestracja czasu: Missing Hours sam zapisuje Twój dzień pracy, program po programie. Za darmo, bez konta, wszystko zostaje na Twoim komputerze."
     },
-    "breaks": {
-      "headline": "Missing Hours sam wykrywa przerwy",
-      "subline": "Obiad i przerwy na kawę nie trafiają do czasu pracy.",
-      "caption": "Missing Hours wykrywa, kiedy nie ma Cię przy komputerze, i pokazuje przerwy na osi czasu jako kreskowane pola."
+    "how": {
+      "title": "Jak to działa",
+      "sub": "Bez stopera do włączania, bez pamiętania o czymkolwiek.",
+      "note1": "Nic więcej nie zapisuje",
+      "step1": "Zapamiętuje okno na pierwszym planie",
+      "step1Text": "Co 30 sekund zapisuje tytuł okna, w którym pracujesz. Nic poza tym.",
+      "step2": "Układa Twój dzień",
+      "step2Text": "Co 15 minut najczęściej używane okno staje się blokiem. Czas z dala od komputera pojawia się jako pauza.",
+      "step2TextMac": "Co 15 minut najczęściej używane okno staje się blokiem. Czas z dala od Maca pojawia się jako pauza.",
+      "step3": "Sumujesz swoje godziny",
+      "step3Text": "Kliknij bloki jednego klienta. Missing Hours je zsumuje, gotowe do karty czasu pracy.",
+      "caption": "Jak to działa: co 30 sekund Missing Hours zapisuje okno na pierwszym planie, układa z tego Twój dzień, a Ty sumujesz godziny klienta kilkoma kliknięciami."
     },
-    "dark": {
-      "headline": "Jasny lub ciemny, jak Twój Windows",
-      "subline": "Missing Hours stosuje motyw systemu Windows lub ten, który wybierzesz.",
-      "caption": "Jasny i ciemny motyw – zgodnie z systemem Windows lub według Twojego wyboru."
+    "cost": {
+      "title": "12 000 zł rocznie.",
+      "sub": "Tyle kosztuje 15 zapomnianych minut dziennie przy stawce 200 zł za godzinę.",
+      "days": "240 dni roboczych",
+      "missing": "7,5 dnia zgubionych godzin",
+      "caption": "15 zapomnianych minut dziennie to 12 000 zł rocznie przy stawce 200 zł za godzinę. Missing Hours je odnajduje."
     },
-    "zoom": {
-      "headline": "Ogólnie lub dokładnie: 15, 10 lub 5 minut",
-      "subline": "Widać nawet krótkie przełączenia między programami.",
-      "caption": "Wybierz 5, 10 lub 15 minut na blok i oglądaj swój dzień tak szczegółowo, jak potrzebujesz."
+    "sum": {
+      "headline": "Zsumuj swoje godziny.",
+      "subline": "Kliknij bloki jednego klienta. Missing Hours je zsumuje, gotowe do karty czasu pracy.",
+      "caption": "Kliknij bloki jednego klienta, a Missing Hours je zsumuje, gotowe do karty czasu pracy lub faktury."
     },
     "privacy": {
-      "headline": "Bez konta. Bez chmury. Po prostu działa.",
-      "subline": "Twoje dane zostają na Twoim komputerze.",
-      "caption": "Prywatność przede wszystkim: wszystko jest zapisywane lokalnie i nic nie jest wysyłane."
+      "title1": "Nic nie opuszcza",
+      "title2": "Twojego komputera.",
+      "title2Mac": "Twojego Maca.",
+      "local": "Twoje dane zostają na Twoim komputerze.",
+      "localMac": "Twoje dane zostają na Twoim Macu.",
+      "localText": "Wszystko jest w jednym pliku na Twoim komputerze. Bez konta, bez chmury, bez analityki.",
+      "localTextMac": "Wszystko jest w jednym pliku na Twoim Macu. Bez konta, bez chmury, bez analityki.",
+      "titles": "Czyta tytuły okien. Nic więcej.",
+      "titlesText": "Zapamiętuje, która aplikacja i które okno są na wierzchu. Bez zrzutów ekranu, bez naciśnięć klawiszy, nic z wnętrza okna.",
+      "retention": "Stare dni usuwają się same.",
+      "retentionText": "Zapisane dni są usuwane po 30 dniach. Możesz zmienić ten okres albo to wyłączyć.",
+      "caption": "Nic nie opuszcza Twojego komputera: dane są w jednym lokalnym pliku. Bez konta, bez chmury, bez analityki, a stare dni usuwają się same."
     }
   },
   "demoDay": {
@@ -57,7 +78,8 @@
       "clientPortal": "Portal klienta Wiśniewski",
       "kickoff": "Kick-off Wiśniewski.pptx",
       "timesheet": "Godziny wg klienta.xlsx",
-      "minutes": "Notatka ze spotkania.docx"
+      "minutes": "Notatka ze spotkania.docx",
+      "mail": "E-mail do firmy Kowalski"
     }
   }
 }

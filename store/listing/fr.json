@@ -19,30 +19,51 @@
     "suivi d’activité"
   ],
   "screenshots": {
-    "timeline": {
-      "headline": "Ta journée, notée automatiquement",
-      "subline": "Missing Hours enregistre ta journée de travail automatiquement, programme par programme, sans chronomètre.",
-      "caption": "Ta journée sous forme de frise : Missing Hours enregistre les programmes que tu utilises, avec leurs icônes et leurs couleurs, et détecte les pauses tout seul."
+    "start": {
+      "headline": "Suivi du temps automatique",
+      "subline": "Missing Hours enregistre ta journée de travail tout seul. Tu vois exactement ce que tu peux facturer.",
+      "tagline": "Gratuit · Sans compte · Reste sur ton PC",
+      "taglineMac": "Gratuit · Sans compte · Reste sur ton Mac",
+      "caption": "Suivi du temps automatique : Missing Hours enregistre ta journée de travail tout seul, programme par programme. Gratuit, sans compte, tout reste sur ton PC."
     },
-    "breaks": {
-      "headline": "Missing Hours détecte tout seul les pauses",
-      "subline": "Le déjeuner et les pauses café ne comptent pas comme temps de travail.",
-      "caption": "Missing Hours détecte quand tu n’es pas devant ton ordinateur et affiche les pauses hachurées dans la frise."
+    "how": {
+      "title": "Comment ça marche",
+      "sub": "Aucun chrono à lancer, rien à retenir.",
+      "note1": "C’est tout ce qu’il enregistre",
+      "step1": "Il note la fenêtre au premier plan",
+      "step1Text": "Toutes les 30 secondes, il note le titre de la fenêtre dans laquelle tu travailles. Rien d’autre.",
+      "step2": "Il construit ta journée",
+      "step2Text": "Toutes les 15 minutes, la fenêtre la plus utilisée devient un bloc. Le temps loin de ton PC apparaît comme inactif.",
+      "step2TextMac": "Toutes les 15 minutes, la fenêtre la plus utilisée devient un bloc. Le temps loin de ton Mac apparaît comme inactif.",
+      "step3": "Tu additionnes tes heures",
+      "step3Text": "Clique sur les blocs d’un client. Missing Hours les additionne, prêts pour ta feuille de temps.",
+      "caption": "Comment ça marche : toutes les 30 secondes, Missing Hours note la fenêtre au premier plan, construit ta journée, et tu additionnes les heures d’un client en quelques clics."
     },
-    "dark": {
-      "headline": "Clair ou sombre, comme ton Windows",
-      "subline": "Missing Hours suit le thème de Windows, ou tu le choisis toi-même.",
-      "caption": "Thème clair et sombre, selon Windows ou selon ton choix."
+    "cost": {
+      "title": "5 400 € par an.",
+      "sub": "C’est ce que coûtent 15 minutes oubliées par jour à 90 € de l’heure.",
+      "days": "240 jours ouvrés",
+      "missing": "7,5 jours d’heures perdues",
+      "caption": "15 minutes oubliées par jour coûtent 5 400 € par an à 90 € de l’heure. Missing Hours les retrouve."
     },
-    "zoom": {
-      "headline": "Large ou précis : 15, 10 ou 5 minutes",
-      "subline": "Même les courts passages d’un programme à l’autre deviennent visibles.",
-      "caption": "Choisis 5, 10 ou 15 minutes par bloc pour voir ta journée avec la précision dont tu as besoin."
+    "sum": {
+      "headline": "Additionne tes heures.",
+      "subline": "Clique sur les blocs d’un client. Missing Hours les additionne, prêts pour ta feuille de temps.",
+      "caption": "Clique sur les blocs d’un client et Missing Hours les additionne, prêts pour ta feuille de temps ou ta facture."
     },
     "privacy": {
-      "headline": "Pas de compte. Pas de cloud. Il tourne tout seul.",
-      "subline": "Tes données restent sur ton PC.",
-      "caption": "Confidentialité d’abord : tout est enregistré localement, rien n’est envoyé."
+      "title1": "Rien ne quitte",
+      "title2": "ton PC.",
+      "title2Mac": "ton Mac.",
+      "local": "Tes données restent sur ton PC.",
+      "localMac": "Tes données restent sur ton Mac.",
+      "localText": "Tout est enregistré dans un seul fichier sur ton PC. Pas de compte, pas de cloud, pas d’analytics.",
+      "localTextMac": "Tout est enregistré dans un seul fichier sur ton Mac. Pas de compte, pas de cloud, pas d’analytics.",
+      "titles": "Il lit les titres de fenêtres. Rien de plus.",
+      "titlesText": "Il note quelle app et quelle fenêtre sont au premier plan. Pas de captures d’écran, pas de frappes, rien de l’intérieur d’une fenêtre.",
+      "retention": "Les anciens jours s’effacent tout seuls.",
+      "retentionText": "Les jours enregistrés sont supprimés après 30 jours. Tu peux changer la durée ou désactiver la suppression.",
+      "caption": "Rien ne quitte ton PC : tes données restent dans un fichier local. Pas de compte, pas de cloud, pas d’analytics, et les anciens jours s’effacent seuls."
     }
   },
   "demoDay": {
@@ -57,7 +78,8 @@
       "clientPortal": "Portail client Leroy SA",
       "kickoff": "Lancement Leroy SA.pptx",
       "timesheet": "Heures par client.xlsx",
-      "minutes": "Compte rendu réunion.docx"
+      "minutes": "Compte rendu réunion.docx",
+      "mail": "E-mail à Dupont SARL"
     }
   }
 }

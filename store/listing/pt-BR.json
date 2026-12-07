@@ -19,30 +19,51 @@
     "registro de atividades"
   ],
   "screenshots": {
-    "timeline": {
-      "headline": "Seu dia, registrado automaticamente",
-      "subline": "O Missing Hours registra seu dia de trabalho automaticamente, programa por programa, sem cronômetro.",
-      "caption": "Seu dia como linha do tempo: o Missing Hours registra os programas que você usa, com seus ícones e cores, e detecta as pausas sozinho."
+    "start": {
+      "headline": "Controle de horas automático",
+      "subline": "O Missing Hours registra seu dia de trabalho sozinho. Assim você vê exatamente o que pode cobrar.",
+      "tagline": "Grátis · Sem conta · Fica no seu PC",
+      "taglineMac": "Grátis · Sem conta · Fica no seu Mac",
+      "caption": "Controle de horas automático: o Missing Hours registra seu dia de trabalho sozinho, programa por programa. Grátis, sem conta, tudo fica no seu PC."
     },
-    "breaks": {
-      "headline": "O Missing Hours detecta as pausas sozinho",
-      "subline": "Almoço e pausas para o café não entram como tempo de trabalho.",
-      "caption": "O Missing Hours detecta quando você não está no computador e mostra as pausas hachuradas na linha do tempo."
+    "how": {
+      "title": "Como funciona",
+      "sub": "Nenhum cronômetro para iniciar, nada para lembrar.",
+      "note1": "É só isso que ele guarda",
+      "step1": "Ele anota a janela em primeiro plano",
+      "step1Text": "A cada 30 segundos, ele anota o título da janela em que você trabalha. Nada mais.",
+      "step2": "Ele monta o seu dia",
+      "step2Text": "A cada 15 minutos, a janela mais usada vira um bloco. O tempo longe do PC aparece como inativo.",
+      "step2TextMac": "A cada 15 minutos, a janela mais usada vira um bloco. O tempo longe do Mac aparece como inativo.",
+      "step3": "Você soma suas horas",
+      "step3Text": "Clique nos blocos de um cliente. O Missing Hours soma tudo, pronto para sua planilha de horas.",
+      "caption": "Como funciona: a cada 30 segundos o Missing Hours anota a janela em primeiro plano, monta seu dia com ela e você soma as horas de um cliente com poucos cliques."
     },
-    "dark": {
-      "headline": "Claro ou escuro, como o seu Windows",
-      "subline": "O Missing Hours segue o tema do Windows, ou você escolhe.",
-      "caption": "Tema claro e escuro, seguindo o Windows ou como você preferir."
+    "cost": {
+      "title": "R$ 12.000 por ano.",
+      "sub": "É quanto custam 15 minutos esquecidos por dia a R$ 200 a hora.",
+      "days": "240 dias úteis",
+      "missing": "7,5 dias de horas perdidas",
+      "caption": "15 minutos esquecidos por dia custam R$ 12.000 por ano a R$ 200 a hora. O Missing Hours os encontra de novo."
     },
-    "zoom": {
-      "headline": "Geral ou detalhado: 15, 10 ou 5 minutos",
-      "subline": "Até as trocas rápidas entre programas ficam visíveis.",
-      "caption": "Escolha 5, 10 ou 15 minutos por bloco e veja seu dia com o detalhe de que você precisa."
+    "sum": {
+      "headline": "Some suas horas.",
+      "subline": "Clique nos blocos de um cliente. O Missing Hours soma tudo, pronto para sua planilha de horas.",
+      "caption": "Clique nos blocos de um cliente e o Missing Hours soma tudo, pronto para sua planilha de horas ou sua fatura."
     },
     "privacy": {
-      "headline": "Sem conta. Sem nuvem. Simplesmente funciona.",
-      "subline": "Seus dados ficam no seu PC.",
-      "caption": "Privacidade em primeiro lugar: tudo fica salvo localmente e nada é enviado."
+      "title1": "Nada sai",
+      "title2": "do seu PC.",
+      "title2Mac": "do seu Mac.",
+      "local": "Seus dados ficam no seu PC.",
+      "localMac": "Seus dados ficam no seu Mac.",
+      "localText": "Tudo fica em um arquivo no seu PC. Sem conta, sem nuvem, sem analytics.",
+      "localTextMac": "Tudo fica em um arquivo no seu Mac. Sem conta, sem nuvem, sem analytics.",
+      "titles": "Ele lê títulos de janelas. Nada mais.",
+      "titlesText": "Ele anota qual app e qual janela estão na frente. Sem capturas de tela, sem teclas digitadas, nada de dentro de uma janela.",
+      "retention": "Dias antigos se apagam sozinhos.",
+      "retentionText": "Os dias registrados são excluídos após 30 dias. Você pode mudar o prazo ou desativar.",
+      "caption": "Nada sai do seu PC: seus dados ficam em um arquivo local. Sem conta, sem nuvem, sem analytics, e os dias antigos se apagam sozinhos."
     }
   },
   "demoDay": {
@@ -57,7 +78,8 @@
       "clientPortal": "Portal do cliente Costa SA",
       "kickoff": "Kickoff Costa SA.pptx",
       "timesheet": "Horas por cliente.xlsx",
-      "minutes": "Ata de reunião.docx"
+      "minutes": "Ata de reunião.docx",
+      "mail": "E-mail para Silva Ltda"
     }
   }
 }
