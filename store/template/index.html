@@ -214,7 +214,7 @@ function renderPrivacy(frame, { text }) {
 
 // What must hold in every language: nothing outside the image, the text clear of the app window, no word
 // wider than its column, headlines on few lines (they must stay readable as a small preview).
-const TAGLINE_GAP = 16; // px at least between the tagline and the window (the canvas has 17 for German)
+const TAGLINE_GAP = 24; // px at least between the tagline and the window
 function findProblems(job) {
   const problems = [];
   const frame = document.querySelector('.frame').getBoundingClientRect();
