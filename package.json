@@ -26,8 +26,7 @@
     "store-screenshots": "tsc && webpack --config webpack.config.js && node scripts/store-screenshots.js",
     "screenshots": "npm run generate:mock && tsc && webpack --config webpack.config.js && node scripts/screenshots.js",
     "release": "node scripts/release.js",
-    "release:beta": "node scripts/release-beta.js",
-    "beta:create": "node scripts/create-beta-branch.js"
+    "release:beta": "node scripts/release-beta.js"
   },
   "standard-version": {
     "types": [

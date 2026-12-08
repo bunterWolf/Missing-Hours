@@ -2,7 +2,7 @@
 
 Diese Datei ordnet jedes Element der Figma-Datei der Datei, Klasse oder dem Token im Code zu und
 enthält die Checkliste für spätere Figma-Änderungen. Hintergrund und Entscheidungen:
-`docs/superpowers/specs/2026-11-01-figma-redesign-design.md`.
+[2026-11-01-figma-redesign-design.md (archiviert)](https://github.com/bunterWolf/Missing-Hours/blob/5dfd690/docs/superpowers/specs/2026-11-01-figma-redesign-design.md).
 
 ## 1. Quelle und Zugang
 
@@ -217,7 +217,7 @@ Kontrast mindestens 4,5:1 beträgt. Prüfwerte:
 Das Onboarding kommt von der Claude-Design-Leinwand (`docs/design/onboarding/`, README dort), nicht aus
 Figma. Es nutzt die Tokens, Textstile und Komponenten der App; was fehlte, steht unten als neu und muss in
 Figma nachgezogen werden. Die Kommentare im CSS nennen statt Figma-Node-IDs den Leinwand-Screen
-(`canvas O2`, `canvas .w2 .bd`). Ablauf: Spec `docs/superpowers/specs/2026-11-29-mac-app-store-onboarding-design.md` §5.4–5.7.
+(`canvas O2`, `canvas .w2 .bd`). Ablauf: Spec [2026-11-29-mac-app-store-onboarding-design.md (archiviert)](https://github.com/bunterWolf/Missing-Hours/blob/5dfd690/docs/superpowers/specs/2026-11-29-mac-app-store-onboarding-design.md) §5.4–5.7.
 
 | Screen | Datei (`src/components/onboarding/`) | Klassen |
 |---|---|---|
