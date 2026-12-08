@@ -199,7 +199,7 @@
     "active-win": "^9.0.0",
     "auto-launch": "^5.0.6",
     "electron-updater": "^6.1.7",
-    "i18next": "^24.2.3",
+    "i18next": "^27.2.11",
     "i18next-scanner": "^4.6.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
