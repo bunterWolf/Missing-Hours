@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest an idea or an improvement.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. Missing Hours stays local-only and private: features that send data to a server
+        or to other people are out of scope.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem do you want to solve?
+      description: Describe the situation, for example "On Friday I need to fill in my timesheet and …".
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: How could Missing Hours help?
+      description: Your idea for a solution, if you have one.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today instead?

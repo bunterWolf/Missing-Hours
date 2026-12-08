@@ -16,6 +16,8 @@ Free, automatic time tracking for your PC. No account, no cloud, no telemetry.</
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/macOS-experimental-lightgrey" alt="macOS: experimental">
   <img src="https://img.shields.io/badge/languages-12-555" alt="12 languages">
+  <a href="https://github.com/bunterWolf/Missing-Hours/actions/workflows/ci.yml"><img src="https://github.com/bunterWolf/Missing-Hours/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/bunterWolf/Missing-Hours" alt="License: GPL-3.0"></a>
 </p>
 
 <p align="center">
@@ -114,11 +116,12 @@ Recording" since macOS 15): macOS only shows window titles of other programs to 
 Hours records no image, and nothing is recorded until you have granted it. A Mac App Store version is being
 prepared (details: [docs/MAC-APP-STORE.md](docs/MAC-APP-STORE.md)).
 
-## Feedback
+## Feedback and contributing
 
-Found a bug or missing something? [Open an issue](https://github.com/bunterWolf/Missing-Hours/issues). What
-changed in each version is in the [releases](https://github.com/bunterWolf/Missing-Hours/releases) and the
-[changelog](CHANGELOG.md).
+Found a bug or missing something? [Open an issue](https://github.com/bunterWolf/Missing-Hours/issues/new/choose).
+Pull requests and translation fixes are welcome: please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+Security problems are reported privately, see [SECURITY.md](SECURITY.md). What changed in each version is in
+the [releases](https://github.com/bunterWolf/Missing-Hours/releases) and the [changelog](CHANGELOG.md).
 
 Missing Hours is made by Sebastian Wolf, a UX designer.
 
@@ -134,6 +137,7 @@ npm run dev
 ```
 
 Mock data, tests, builds, icons, Store images and the release process: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+How to contribute: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
