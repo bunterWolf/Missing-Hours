@@ -3,7 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 import { SUPPORTED_LANGUAGES, APPX_LANGUAGES } from '../src/i18n/languages';
-import { MOTIFS, HERO } from './motifs';
+import { MOTIFS } from './motifs';
 import common from './listing/common.json';
 import {
   LANGUAGE_CODES, BATCH_SIZE, importBatches, importRows, toCsv,
@@ -67,7 +67,8 @@ it('refers to the images by the folder name, only for the languages in the folde
     MOTIFS.forEach((motif, i) => {
       expect(cell(rows, `DesktopScreenshot${i + 1}`, language)).toBe(`missing-hours-store-1/${language}/${motif.file}.png`);
     });
-    expect(cell(rows, 'PromoImage1920x1080', language)).toBe(`missing-hours-store-1/${language}/${HERO.file}.png`);
+    // No Super hero art any more: the empty cell keeps the old image, which is removed by hand.
+    expect(cell(rows, 'PromoImage1920x1080', language)).toBe('');
   });
   // An empty image cell keeps the image Partner Center already has.
   expect(cell(rows, 'DesktopScreenshot1', 'en')).toBe('');

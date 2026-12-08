@@ -361,14 +361,20 @@ lassen.
 
 ### Screenshots (Reihenfolge = Wichtigkeit)
 
-Aus `npm run store-screenshots` (echte App mit dem Beispieltag aus `store/demo-day.js`, je Sprache), im Store-Format
-mit kurzer Überschrift und Unterzeile neben dem Fenster:
+Aus `npm run store-screenshots` (je Sprache, für den Microsoft Store und den Mac App Store), nach dem
+Claude-Design-Canvas „Missing Hours Store-Bilder“ (von Sebastian freigegeben am 2026-12-07). Die Bilder
+müssen schon als kleines Vorschaubild lesbar sein: große Überschriften, wenig Text, nicht auf jedem Bild die
+App. Bild 1 ist das wichtigste. Kein Super-Hero-Bild.
 
-1. Tagesansicht hell, voller Arbeitstag — „Dein Tag, automatisch aufgeschrieben“
-2. Pause/Mittag mit Schraffur sichtbar — „Pausen erkennt Missing Hours selbst“
-3. Tagesansicht dunkel — „Hell oder dunkel, wie dein Windows“
-4. Zoom-Auswahl offen (5 Minuten) — „Grob oder genau: 15, 10 oder 5 Minuten“
-5. Einstellungen — „Kein Konto. Keine Cloud. Läuft einfach mit.“
+1. Start, hell, mit dem App-Fenster am Vormittag — „Automatische Zeiterfassung“, Zeile „Kostenlos · Ohne Konto ·
+   Bleibt auf deinem PC“
+2. „So funktioniert’s“ — der Abschnitt der Website
+3. Kosten, dunkel, ohne App — „5.400 € im Jahr.“ (Beträge je Sprache wie auf der Website)
+4. Summe, hell, mit drei ausgewählten Blöcken — „Zähl deine Stunden zusammen.“
+5. Datenschutz, dunkel — „Nichts verlässt deinen PC.“, der Abschnitt der Website
+
+Die Mac-Bilder sind dieselben mit der Mac-Titelleiste der App, „Mac“ statt „PC“ und Outlook statt Explorer
+im Beispieltag.
 
 Mock-Daten mit glaubwürdigen, harmlosen Fenstertiteln (Angebot, Präsentation, E-Mail an einen erfundenen
 Kunden), keine echten Namen oder Firmen.

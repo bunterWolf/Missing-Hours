@@ -19,30 +19,51 @@
     "activity tracker"
   ],
   "screenshots": {
-    "timeline": {
-      "headline": "Your day, written down automatically",
-      "subline": "Missing Hours records your workday automatically – app by app, no stopwatch.",
-      "caption": "Your day as a timeline: Missing Hours records the programs you use, with their icons and colors, and detects breaks on its own."
+    "start": {
+      "headline": "Automatic time tracking",
+      "subline": "Missing Hours records your workday on its own. So you see exactly what you can bill.",
+      "tagline": "Free · No account · Stays on your PC",
+      "taglineMac": "Free · No account · Stays on your Mac",
+      "caption": "Automatic time tracking: Missing Hours records your workday on its own, program by program. Free, no account, everything stays on your PC."
     },
-    "breaks": {
-      "headline": "Missing Hours detects breaks on its own",
-      "subline": "Lunch and coffee breaks don’t end up as working time.",
-      "caption": "Missing Hours detects when you are away from your computer and shows breaks hatched in the timeline."
+    "how": {
+      "title": "How it works",
+      "sub": "No timer to start, nothing to remember.",
+      "note1": "This is all it saves",
+      "step1": "It notes the window in front",
+      "step1Text": "Every 30 seconds it notes the title of the window you’re working in. Nothing else.",
+      "step2": "It builds your day",
+      "step2Text": "Every 15 minutes, the window you used most becomes a block. Time away from your PC shows up as inactive.",
+      "step2TextMac": "Every 15 minutes, the window you used most becomes a block. Time away from your Mac shows up as inactive.",
+      "step3": "You add up your hours",
+      "step3Text": "Click the blocks for a client. Missing Hours adds them up, ready for your timesheet.",
+      "caption": "How it works: every 30 seconds Missing Hours notes the window in front, builds your day from it, and you add up a client’s hours with a few clicks."
     },
-    "dark": {
-      "headline": "Light or dark, just like your Windows",
-      "subline": "Missing Hours follows your Windows theme, or you pick one yourself.",
-      "caption": "Light and dark theme, following Windows or set by you."
+    "cost": {
+      "title": "$5,400 a year.",
+      "sub": "That’s what 15 forgotten minutes a day cost at $90 an hour.",
+      "days": "240 working days",
+      "missing": "7½ days of missing hours",
+      "caption": "15 forgotten minutes a day cost $5,400 a year at $90 an hour. Missing Hours finds them again."
     },
-    "zoom": {
-      "headline": "Rough or precise: 15, 10 or 5 minutes",
-      "subline": "Even short switches between programs become visible.",
-      "caption": "Choose 5, 10 or 15 minutes per block to see your day in as much detail as you need."
+    "sum": {
+      "headline": "Add up your hours.",
+      "subline": "Click the blocks for a client. Missing Hours adds them up, ready for your timesheet.",
+      "caption": "Click the blocks for a client and Missing Hours adds them up, ready for your timesheet or invoice."
     },
     "privacy": {
-      "headline": "No account. No cloud. It just runs along.",
-      "subline": "Your data stays on your PC.",
-      "caption": "Privacy first: everything is stored locally and nothing is sent anywhere."
+      "title1": "Nothing leaves",
+      "title2": "your PC.",
+      "title2Mac": "your Mac.",
+      "local": "Your data stays on your PC.",
+      "localMac": "Your data stays on your Mac.",
+      "localText": "Everything is saved in one file on your PC. No account, no cloud, no analytics.",
+      "localTextMac": "Everything is saved in one file on your Mac. No account, no cloud, no analytics.",
+      "titles": "It reads window titles. Nothing more.",
+      "titlesText": "It notes which app and window are in front. No screenshots, no keystrokes, nothing from inside a window.",
+      "retention": "Old days delete themselves.",
+      "retentionText": "Recorded days are deleted after 30 days. You can change the period or switch it off.",
+      "caption": "Nothing leaves your PC: your data stays in one local file. No account, no cloud, no analytics, and old days delete themselves."
     }
   },
   "demoDay": {
@@ -57,7 +78,8 @@
       "clientPortal": "Client portal – Baker Ltd",
       "kickoff": "Kickoff Baker Ltd.pptx",
       "timesheet": "Hours by client.xlsx",
-      "minutes": "Meeting notes Baker Ltd.docx"
+      "minutes": "Meeting notes Baker Ltd.docx",
+      "mail": "Email to Miller & Co"
     }
   }
 }

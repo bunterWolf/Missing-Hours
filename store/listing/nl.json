@@ -19,30 +19,51 @@
     "activiteitenlogboek"
   ],
   "screenshots": {
-    "timeline": {
-      "headline": "Je dag, automatisch bijgehouden",
-      "subline": "Missing Hours legt je werkdag automatisch vast, programma voor programma, zonder stopwatch.",
-      "caption": "Je dag als tijdlijn: Missing Hours registreert welke programma’s je gebruikt, met hun pictogrammen en kleuren, en herkent pauzes vanzelf."
+    "start": {
+      "headline": "Automatisch je uren bijhouden",
+      "subline": "Missing Hours legt je werkdag vanzelf vast. Zo zie je precies wat je kunt factureren.",
+      "tagline": "Gratis · Geen account · Blijft op je pc",
+      "taglineMac": "Gratis · Geen account · Blijft op je Mac",
+      "caption": "Automatische tijdregistratie: Missing Hours legt je werkdag vanzelf vast, programma voor programma. Gratis, zonder account, alles blijft op je pc."
     },
-    "breaks": {
-      "headline": "Missing Hours herkent pauzes zelf",
-      "subline": "Lunch en koffiepauzes tellen niet mee als werktijd.",
-      "caption": "Missing Hours herkent wanneer je niet achter je computer zit en toont pauzes gearceerd in de tijdlijn."
+    "how": {
+      "title": "Hoe het werkt",
+      "sub": "Geen timer om te starten, niets om aan te denken.",
+      "note1": "Meer slaat het niet op",
+      "step1": "Het onthoudt het venster op de voorgrond",
+      "step1Text": "Elke 30 seconden noteert het de titel van het venster waarin je werkt. Verder niets.",
+      "step2": "Het bouwt je dag op",
+      "step2Text": "Elke 15 minuten wordt het meest gebruikte venster een blok. Tijd dat je niet achter je pc zit, verschijnt als pauze.",
+      "step2TextMac": "Elke 15 minuten wordt het meest gebruikte venster een blok. Tijd dat je niet achter je Mac zit, verschijnt als pauze.",
+      "step3": "Jij telt je uren op",
+      "step3Text": "Klik de blokken van een klant aan. Missing Hours telt ze op, klaar voor je urenstaat.",
+      "caption": "Zo werkt het: elke 30 seconden noteert Missing Hours het venster op de voorgrond, bouwt daar je dag van op en jij telt de uren van een klant met een paar klikken op."
     },
-    "dark": {
-      "headline": "Licht of donker, net als je Windows",
-      "subline": "Missing Hours volgt het thema van Windows, of je kiest zelf.",
-      "caption": "Licht en donker thema, volgens Windows of naar keuze."
+    "cost": {
+      "title": "€ 5.400 per jaar.",
+      "sub": "Zoveel kosten 15 vergeten minuten per dag bij € 90 per uur.",
+      "days": "240 werkdagen",
+      "missing": "7,5 dagen verloren uren",
+      "caption": "15 vergeten minuten per dag kosten € 5.400 per jaar bij € 90 per uur. Missing Hours vindt ze terug."
     },
-    "zoom": {
-      "headline": "Grof of precies: 15, 10 of 5 minuten",
-      "subline": "Ook korte wissels tussen programma’s worden zichtbaar.",
-      "caption": "Kies 5, 10 of 15 minuten per blok en bekijk je dag zo gedetailleerd als je nodig hebt."
+    "sum": {
+      "headline": "Tel je uren op.",
+      "subline": "Klik de blokken van een klant aan. Missing Hours telt ze op, klaar voor je urenstaat.",
+      "caption": "Klik de blokken van een klant aan en Missing Hours telt ze op, klaar voor je urenstaat of je factuur."
     },
     "privacy": {
-      "headline": "Geen account. Geen cloud. Het draait gewoon mee.",
-      "subline": "Je gegevens blijven op je pc.",
-      "caption": "Privacy voorop: alles wordt lokaal opgeslagen en er wordt niets verzonden."
+      "title1": "Niets verlaat",
+      "title2": "je pc.",
+      "title2Mac": "je Mac.",
+      "local": "Je gegevens blijven op je pc.",
+      "localMac": "Je gegevens blijven op je Mac.",
+      "localText": "Alles staat in één bestand op je pc. Geen account, geen cloud, geen analytics.",
+      "localTextMac": "Alles staat in één bestand op je Mac. Geen account, geen cloud, geen analytics.",
+      "titles": "Het leest venstertitels. Meer niet.",
+      "titlesText": "Het onthoudt welke app en welk venster vooraan staan. Geen screenshots, geen toetsaanslagen, niets uit het venster zelf.",
+      "retention": "Oude dagen wissen zichzelf.",
+      "retentionText": "Geregistreerde dagen worden na 30 dagen verwijderd. Je kunt de termijn aanpassen of het uitzetten.",
+      "caption": "Niets verlaat je pc: je gegevens staan in één lokaal bestand. Geen account, geen cloud, geen analytics, en oude dagen verwijderen zichzelf."
     }
   },
   "demoDay": {
@@ -57,7 +78,8 @@
       "clientPortal": "Klantportaal Bakker NV",
       "kickoff": "Kick-off Bakker NV.pptx",
       "timesheet": "Uren per klant.xlsx",
-      "minutes": "Notulen overleg.docx"
+      "minutes": "Notulen overleg.docx",
+      "mail": "Mail aan Jansen BV"
     }
   }
 }

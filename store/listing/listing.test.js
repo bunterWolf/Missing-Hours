@@ -3,6 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 import { SUPPORTED_LANGUAGES } from '../../src/i18n/languages';
+import { MOTIFS } from '../motifs';
 
 // Microsoft Learn, "Add and edit Store listing info" and "Screenshots and images" (MSIX), checked
 // 2026-11-19. The docs name no limit for search terms; 7 x 30 is an assumption until Partner Center
@@ -32,6 +33,17 @@ function flatten(object, prefix = '') {
 }
 
 const reference = flatten(read('en'));
+
+// The texts of the Store images: one entry per motif, each with a caption; a field <name>Mac (the Mac
+// images) replaces an existing <name>.
+it('has the texts of every Store image motif', () => {
+  const { screenshots } = read('en');
+  expect(Object.keys(screenshots).sort()).toEqual(MOTIFS.map((m) => m.key).sort());
+  Object.values(screenshots).forEach((texts) => {
+    expect(texts.caption).toBeDefined();
+    Object.keys(texts).filter((name) => name.endsWith('Mac')).forEach((name) => expect(texts[name.slice(0, -3)]).toBeDefined());
+  });
+});
 
 it('every supported language has a listing file and nothing else', () => {
   const files = fs.readdirSync(LISTING_DIR)

@@ -1,4 +1,4 @@
-// The demo day of the Store screenshots: a consultant's workday from 8:45 to 17:15 with a lunch break,
+// The demo day of the Store images: a consultant's workday from 8:45 to 17:15 with a lunch break,
 // as the app records it, i.e. as heartbeats every 30 seconds. The app aggregates them like real data
 // (loaded via --mock-data --mock-data-file=<file>), and reads icon and brand color from each program's
 // executable, so the programs should be installed on the machine that makes the screenshots.
@@ -11,13 +11,12 @@ const APPS = {
   excel: { name: 'Excel', windowsPath: '%ProgramFiles%\\Microsoft Office\\root\\Office16\\EXCEL.EXE' },
   powerpoint: { name: 'PowerPoint', windowsPath: '%ProgramFiles%\\Microsoft Office\\root\\Office16\\POWERPNT.EXE' },
   edge: { name: 'Microsoft Edge', windowsPath: '%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe' },
-  chrome: { name: 'Google Chrome', windowsPath: '%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe' },
-  figma: { name: 'Figma', windowsPath: '%LOCALAPPDATA%\\Figma\\Figma.exe' },
   explorer: { name: 'Explorer', windowsPath: '%WINDIR%\\explorer.exe' },
 };
 
 // Start inclusive, end exclusive, local time. app null = away from the computer. The totals are round
 // on purpose (7h 45m active, 45m inactive, 8h 30m tracked); store/demo-day.test.js pins them.
+// mac: what the Mac images show instead (a Mac has no Explorer).
 const SCHEDULE = [
   { start: '08:45', end: '09:15', app: 'outlook', title: 'inbox' },
   { start: '09:15', end: '09:50', app: 'word', title: 'proposal' },
@@ -25,12 +24,12 @@ const SCHEDULE = [
   { start: '09:55', end: '10:30', app: 'word', title: 'proposal' },
   { start: '10:30', end: '10:45', app: 'edge', title: 'research' },
   { start: '10:45', end: '11:30', app: 'excel', title: 'calculation' },
-  { start: '11:30', end: '11:45', app: 'explorer', title: 'projectFolder' },
+  { start: '11:30', end: '11:45', app: 'explorer', title: 'projectFolder', mac: { app: 'outlook', title: 'mail' } },
   { start: '11:45', end: '12:30', app: 'powerpoint', title: 'workshop' },
   { start: '12:30', end: '13:15', app: null, title: null },
   { start: '13:15', end: '13:30', app: 'outlook', title: 'inbox' },
-  { start: '13:30', end: '14:45', app: 'figma', title: 'processMap' },
-  { start: '14:45', end: '15:15', app: 'chrome', title: 'clientPortal' },
+  { start: '13:30', end: '14:45', app: 'edge', title: 'processMap' },
+  { start: '14:45', end: '15:15', app: 'edge', title: 'clientPortal' },
   { start: '15:15', end: '16:15', app: 'powerpoint', title: 'kickoff' },
   { start: '16:15', end: '16:45', app: 'excel', title: 'timesheet' },
   { start: '16:45', end: '17:15', app: 'word', title: 'minutes' },
@@ -38,18 +37,19 @@ const SCHEDULE = [
 
 const HEARTBEAT_SECONDS = [15, 45]; // as HeartbeatManager: every minute at :15 and :45
 
-// The images show the demo day as "Today", with the app's clock fixed at SHOT_TIME: after the last block,
-// so the whole day is aggregated and the running block follows it (the app shows today up to "now").
-const SHOT_TIME = '17:20';
+// The images show the demo day as "Today", with the app's clock fixed at a shot time. The app aggregates
+// today only up to "now" (intervals that end later are left out) and shows the running block there.
+// morning: up to the lunch break (image 1), afternoon: after the last block, the whole day (image 4).
+const SHOT_TIMES = { morning: '12:35', afternoon: '17:20' };
 
 // Today at local midnight.
 function demoDate(now) {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate());
 }
 
-// SHOT_TIME on the demo day: the time the app's clock shows while the images are made.
-function shotTime(date) {
-  const [h, m] = SHOT_TIME.split(':').map(Number);
+// The shot time ('morning' or 'afternoon') on the demo day: the time the app's clock shows.
+function shotTime(date, shot) {
+  const [h, m] = SHOT_TIMES[shot].split(':').map(Number);
   return new Date(date.getFullYear(), date.getMonth(), date.getDate(), h, m);
 }
 
@@ -74,14 +74,16 @@ function resolveAppPaths(env = process.env, exists = fs.existsSync) {
 
 const pad = (n) => String(n).padStart(2, '0');
 
-function buildDemoStoreData({ date, titles, paths }) {
+// platform 'mac' uses the mac entries of SCHEDULE.
+function buildDemoStoreData({ date, titles, paths, platform = 'windows' }) {
   const at = (time, seconds) => {
     const [hours, minutes] = time.split(':').map(Number);
     return new Date(date.getFullYear(), date.getMonth(), date.getDate(), hours, minutes, seconds).getTime();
   };
   const heartbeats = [];
   let lastWindow = null;
-  for (const { start, end, app, title } of SCHEDULE) {
+  for (const entry of SCHEDULE) {
+    const { start, end, app, title } = platform === 'mac' && entry.mac ? { ...entry, ...entry.mac } : entry;
     if (app) lastWindow = { app: APPS[app].name, title: titles[title], path: paths[app] };
     const endMs = at(end, 0);
     for (let minute = at(start, 0); minute < endMs; minute += 60 * 1000) {
@@ -103,4 +105,4 @@ function buildDemoStoreData({ date, titles, paths }) {
   };
 }
 
-module.exports = { APPS, SCHEDULE, SHOT_TIME, demoDate, shotTime, expandWindowsPath, resolveAppPaths, buildDemoStoreData };
+module.exports = { APPS, SCHEDULE, SHOT_TIMES, demoDate, shotTime, expandWindowsPath, resolveAppPaths, buildDemoStoreData };

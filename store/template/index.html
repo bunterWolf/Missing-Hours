@@ -1,75 +1,260 @@
 <!doctype html>
-<html>
+<html class="th-light">
 <head>
 <meta charset="utf-8">
+<link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <script>
-// Called by store/template/render.js for each image. job: { layout: 'screenshot' | 'hero',
-// theme: 'light' | 'dark', lang, headline?, subline?, windows: [{ src (file URL), theme }] }.
+// Called by store/template/render.js for each image; scripts/store-screenshots.js builds the jobs.
+// job: { layout: 'app' | 'how' | 'cost' | 'privacy', store: 'microsoft' | 'mac', theme, lang, text (the
+// texts of screenshots.<key>, Mac variants already applied), window?: { src, x, y }, how?: see renderHow }.
 // Resolves to the layout problems once fonts and images are ready.
 window.renderJob = async function renderJob(job) {
   document.documentElement.lang = job.lang;
-  document.body.className = `layout-${job.layout} ${job.theme}`;
+  document.body.className = `store-${job.store} ${job.theme}`;
   document.body.replaceChildren();
-  const add = (parent, tag, className, text) => {
-    const el = document.createElement(tag);
-    if (className) el.className = className;
-    if (text !== undefined) el.textContent = text;
-    parent.appendChild(el);
-    return el;
-  };
-  if (job.layout === 'screenshot') {
-    const copy = add(document.body, 'div', 'copy');
-    // The product name never breaks across lines.
-    const keepName = (text) => text.replaceAll('Missing Hours', 'Missing Hours');
-    add(copy, 'h1', 'headline', keepName(job.headline));
-    add(copy, 'p', 'subline', keepName(job.subline));
-    const brand = add(document.body, 'div', 'brand');
-    add(brand, 'img').src = '../../resources/icon.png';
-    brand.appendChild(document.createTextNode('Missing Hours')); // product name, not translated
-  }
-  for (const { src, theme } of job.windows) {
-    const frame = add(document.body, 'div', `window is-${theme}`);
-    add(frame, 'img').src = src;
-  }
+  const frame = el(document.body, 'div', 'frame');
+  LAYOUTS[job.layout](frame, job);
   await Promise.all([...document.images].map((img) => img.decode()));
-  // Place each capture pixel for pixel: 437 CSS px at 250 % is 1092.5 px, the capture has 1093.
+  // The app is captured at 3 times its size (scripts/store-screenshots.js CAPTURE_SCALE) and shown at
+  // 1.5 times: 2 image pixels per CSS px, 1:1 at the export scale of 2.
   for (const img of document.querySelectorAll('.window img')) {
-    img.parentElement.style.width = `${img.naturalWidth / devicePixelRatio}px`;
-    img.parentElement.style.height = `${img.naturalHeight / devicePixelRatio}px`;
+    img.parentElement.style.width = `${img.naturalWidth / 2}px`;
+    img.parentElement.style.height = `${img.naturalHeight / 2}px`;
   }
   await document.fonts.ready;
-  return findProblems();
+  fitCostTitle();
+  return findProblems(job);
 };
 
-// Headline and subline at most 3 lines each (three short sentences stack well); nothing outside the canvas; the text stays clear of
-// the window and the product name.
-function findProblems() {
-  const problems = [];
-  const lines = (el) => {
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    return new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size;
+function el(parent, tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  parent.appendChild(node);
+  return node;
+}
+
+// The product name never breaks across lines.
+const keepName = (text) => text.replaceAll('Missing Hours', 'Missing Hours');
+
+const LAYOUTS = {
+  // Images 1 and 4: headline, text, (tagline), and the app window at 1.5 times its size.
+  app(frame, { text, window }) {
+    const copy = el(frame, 'div', `copy${text.tagline ? ' has-tagline' : ''}`);
+    el(copy, 'h1', 'headline', keepName(text.headline));
+    el(copy, 'p', 'subline', keepName(text.subline));
+    if (text.tagline) el(copy, 'p', 'tagline', text.tagline);
+    const box = el(frame, 'div', 'window');
+    box.style.left = `${window.x}px`;
+    box.style.top = `${window.y}px`;
+    el(box, 'img').src = window.src;
+  },
+
+  // Image 3: what 15 forgotten minutes a day cost, and a year of 240 working days, the last 7.5 red.
+  cost(frame, { text }) {
+    const cost = el(frame, 'div', 'cost');
+    el(cost, 'h1', 'cost-title', text.title);
+    el(cost, 'p', 'cost-sub', text.sub);
+    const grid = el(frame, 'div', 'cost-grid');
+    for (let day = 0; day < 240; day++) el(grid, 'i', day >= 233 ? 'r' : day === 232 ? 'h' : '');
+    const legend = el(frame, 'div', 'cost-legend');
+    el(legend, 'span', '', text.days);
+    el(legend, 'span', '', text.missing);
+  },
+
+  how: renderHow,
+  privacy: renderPrivacy,
+};
+
+// The amount stays on one line: a longer amount (local currencies, store/listing cost.title) gets a
+// smaller size, down to COST_TITLE_MIN px; findProblems reports it if it still does not fit.
+const COST_TITLE_MIN = 150;
+function fitCostTitle() {
+  const title = document.querySelector('.cost-title');
+  if (!title) return;
+  let size = parseFloat(getComputedStyle(title).fontSize);
+  while (title.scrollWidth > title.clientWidth && size > COST_TITLE_MIN) {
+    size -= 2;
+    title.style.fontSize = `${size}px`;
+    title.style.lineHeight = `${size * 1.02}px`;
+  }
+}
+
+// Image 2: the website's section "So funktioniert's" (markup of <section id="how"> on missing-hours.app).
+// how: { formatLocale, labels: { inactive, tracking, selectionCount }, duration: { hoursMinutes, minutes },
+// step1: { icon, title }, step2: [event], step3: [event] } with event = { icon?, title, minutes, kind:
+// 'app' | 'inactive' | 'tracking', background?, color?, selected? }: the program icons and colors as the
+// app shows them.
+function renderHow(frame, { text, how }) {
+  const page = el(el(frame, 'div', 'site site-how'), 'div', 'page');
+  const section = el(page, 'section', 'sec');
+  section.style.padding = '0';
+  const w = el(section, 'div', 'w');
+  const head = el(w, 'div', 'sec-head');
+  el(head, 'h2', 'h2', text.title);
+  el(head, 'p', 'lead', text.sub);
+  const steps = el(w, 'ol', 'steps');
+
+  const step = (n, title, body) => {
+    const li = el(steps, 'li', 'step');
+    const il = el(li, 'div', n === 1 ? 'il il--1' : 'il il--crop');
+    const h3 = el(li, 'h3', 'h3');
+    el(h3, 'span', 'step-n', String(n));
+    h3.appendChild(document.createTextNode(title));
+    el(li, 'p', 'step-p', keepName(body));
+    return il;
   };
-  const headline = document.querySelector('.headline');
-  const subline = document.querySelector('.subline');
-  if (headline && lines(headline) > 3) problems.push(`headline wraps to ${lines(headline)} lines`);
-  if (subline && lines(subline) > 3) problems.push(`subline wraps to ${lines(subline)} lines`);
-  const box = (el) => el.getBoundingClientRect();
-  for (const el of document.querySelectorAll('.copy, .brand, .window')) {
-    const r = box(el);
-    if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) problems.push(`${el.className} is outside the image`);
+
+  const il1 = el(step(1, text.step1, text.step1Text), 'div', 'il1');
+  el(il1, 'span', 'note note--d', text.note1);
+  const fw = el(il1, 'div', 'fw');
+  const bar = el(fw, 'div', 'fw-tb');
+  icon(bar, how.step1.icon);
+  el(bar, 'span', 'fw-t ring', how.step1.title);
+  el(fw, 'div', 'fw-grid');
+
+  crop(step(2, text.step2, text.step2Text), how, how.step2, { hours: [11, 12, 13], padding: '30px 0' });
+  const third = crop(step(3, text.step3, text.step3Text), how, how.step3, { hours: [15, 16, 17], padding: '24px 0 68px' });
+  const selected = how.step3.filter((e) => e.selected);
+  const sum = el(third, 'div', 'mh-sum');
+  el(sum, 'span', 'mh-sum-l tm', how.labels.selectionCount.replace('{{count}}', selected.length));
+  el(sum, 'span', 'mh-sum-t tm tnum', duration(how, selected.reduce((total, e) => total + e.minutes, 0)));
+  el(sum, 'span', 'mh-sum-sep');
+  el(sum, 'span', 'mh-sum-x').innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+}
+
+function icon(parent, src) {
+  if (!src) return;
+  const img = el(parent, 'img', parent.className === 'fw-tb' ? '' : 'mh-ev-ic');
+  img.src = src;
+  img.width = 16;
+  img.height = 16;
+}
+
+// Durations as the app writes them (src/i18n/duration.js with timeFormats.duration* of the language).
+function duration(how, minutes) {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h > 0
+    ? how.duration.hoursMinutes.replace('{{hours}}', h).replace('{{minutes}}', m)
+    : how.duration.minutes.replace('{{minutes}}', m);
+}
+
+// Hour labels as the app's timeline gutter (hourLabelOptions in src/i18n/languages.js): 12-hour regions
+// "11 AM", otherwise "11:00".
+function hourLabel(locale, hour) {
+  const { hourCycle } = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions();
+  const options = hourCycle === 'h11' || hourCycle === 'h12' ? { hour: 'numeric' } : { hour: '2-digit', minute: '2-digit' };
+  return new Intl.DateTimeFormat(locale, options).format(new Date(2026, 0, 1, hour));
+}
+
+// A cut-out of the timeline, two hours from hours[0], 48 px per hour at 15 minutes (as on the website).
+function crop(il, how, events, { hours, padding }) {
+  const mh = el(il, 'div', 'mh mh--crop');
+  const tl = el(mh, 'div', 'mh-tl');
+  tl.style.padding = padding;
+  const cnt = el(tl, 'div', 'mh-cnt');
+  cnt.style.height = '240px';
+  hours.forEach((hour, i) => {
+    const row = el(cnt, 'div', 'mh-hr');
+    row.style.top = `${i * 96}px`;
+    el(row, 'div', 'mh-hl tm', hourLabel(how.formatLocale, hour));
+    if (i < hours.length - 1) el(cnt, 'div', 'mh-half').style.top = `${i * 96 + 48}px`;
+  });
+  const lane = el(cnt, 'div', 'mh-lane');
+  let top = 1;
+  for (const event of events) {
+    const height = event.minutes * 1.6;
+    const ev = el(lane, 'div', `mh-ev${event.kind === 'inactive' ? ' mh-ev--ina' : ''}${event.kind === 'tracking' ? ' mh-ev--trk' : ''}${event.selected ? ' is-sel' : ''}`);
+    ev.style.top = `${top}px`;
+    ev.style.height = `${height}px`;
+    if (event.background) ev.style.setProperty('--eb', event.background);
+    if (event.color) ev.style.setProperty('--ef', event.color);
+    const tg = el(el(el(ev, 'span', 'mh-in'), 'span', 'mh-hd'), 'span', 'mh-tg');
+    if (event.kind === 'tracking') {
+      const dot = el(tg, 'span', 'tdot');
+      el(dot, 'i');
+      el(dot, 'i');
+      el(tg, 'span', 'mh-t tm', how.labels.tracking);
+    } else {
+      icon(tg, event.icon);
+      el(tg, 'span', 'mh-t tm', event.kind === 'inactive' ? how.labels.inactive : event.title);
+      el(tg.parentElement, 'span', 'mh-d tm tnum', duration(how, event.minutes));
+    }
+    top += height;
+  }
+  return mh;
+}
+
+// Image 5: the website's section "Nichts verlässt deinen PC" (markup of <section id="privacy">).
+const PRIVACY_ICONS = [
+  '<rect x="2.5" y="3.5" width="17" height="11.5" rx="1.6"/><path d="M8 18.5h6M11 15v3.5"/>',
+  '<rect x="2.5" y="3.5" width="17" height="15" rx="1.6"/><path d="M2.5 7.5h17"/>',
+  '<rect x="3" y="4.5" width="16" height="14" rx="1.8"/><path d="M3 8.5h16M7.5 2.5v3.5M14.5 2.5v3.5"/>',
+];
+function renderPrivacy(frame, { text }) {
+  const page = el(el(frame, 'div', 'site site-privacy'), 'div', 'page');
+  const w = el(el(page, 'section', 'pvk'), 'div', 'w pvk-in');
+  const h2 = el(w, 'h2', 'pvk-h');
+  el(h2, 'span', 'pvk-1', text.title1);
+  h2.appendChild(document.createTextNode(' '));
+  el(h2, 'span', 'pvk-box', text.title2);
+  el(w, 'span', 'pvk-stand');
+  const list = el(w, 'ul', 'pvk-c');
+  [['local', 'localText'], ['titles', 'titlesText'], ['retention', 'retentionText']].forEach(([title, body], i) => {
+    const li = el(list, 'li');
+    li.innerHTML = `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${PRIVACY_ICONS[i]}</svg>`;
+    el(li, 'b', '', text[title]);
+    el(li, 'span', '', text[body]);
+  });
+}
+
+// What must hold in every language: nothing outside the image, the text clear of the app window, no word
+// wider than its column, headlines on few lines (they must stay readable as a small preview).
+const TAGLINE_GAP = 24; // px at least between the tagline and the window
+function findProblems(job) {
+  const problems = [];
+  const frame = document.querySelector('.frame').getBoundingClientRect();
+  const box = (node) => node.getBoundingClientRect();
+  // Lines of text: tops of the line boxes, those closer than half the font size count as one line (a
+  // step number sits a few px off the heading's baseline).
+  const lines = (node) => {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const tops = [...range.getClientRects()].filter((r) => r.width > 0).map((r) => r.top).sort((a, b) => a - b);
+    const near = parseFloat(getComputedStyle(node).fontSize) / 2;
+    return tops.filter((top, i) => i === 0 || top - tops[i - 1] > near).length;
+  };
+  const textRight = (node) => {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    return Math.max(...[...range.getClientRects()].map((r) => r.right));
+  };
+  const maxLines = { '.headline': 3, '.subline': 4, '.tagline': 1, '.cost-title': 1, '.cost-sub': 2, '.cost-legend span': 1, '.h2': 1, '.lead': 2, '.h3': 2, '.pvk-1': 1, '.pvk-box': 2, '.pvk-c b': 2 };
+  for (const [selector, max] of Object.entries(maxLines)) {
+    for (const node of document.querySelectorAll(selector)) {
+      const n = lines(node);
+      if (n > max) problems.push(`${selector} wraps to ${n} lines (at most ${max}): "${node.textContent}"`);
+    }
+  }
+  for (const node of document.querySelectorAll('.copy, .window, .cost, .cost-grid, .cost-legend, .site')) {
+    const r = box(node);
+    if (r.left < frame.left || r.top < frame.top || r.right > frame.right + 0.5 || r.bottom > frame.bottom + 0.5) problems.push(`${node.className} is outside the image`);
   }
   const copy = document.querySelector('.copy');
-  const brand = document.querySelector('.brand');
   const win = document.querySelector('.window');
   if (copy && win && box(copy).right > box(win).left) problems.push('text runs into the window');
-  if (copy && brand && box(copy).bottom > box(brand).top) problems.push('text runs into the product name');
-  for (const el of document.querySelectorAll('.headline, .subline')) {
-    if (el.scrollWidth > el.clientWidth + 1) problems.push(`${el.className} has a word wider than the column`);
+  // The tagline may be wider than the column (canvas: 720 px), but keeps clear of the window.
+  const tagline = document.querySelector('.tagline');
+  if (tagline && win && textRight(tagline) > box(win).left - TAGLINE_GAP) problems.push(`the tagline runs into the window (${Math.round(box(win).left - textRight(tagline))} px apart): "${tagline.textContent}"`);
+  for (const node of document.querySelectorAll('.headline, .subline, .tagline, .cost-title, .cost-sub, .h2, .h3, .lead, .step-p, .pvk-c b, .pvk-c span, .mh-t')) {
+    if (node.scrollWidth > node.clientWidth + 1) problems.push(`"${node.textContent}" is wider than its column`);
   }
+  const legend = document.querySelectorAll('.cost-legend span');
+  if (legend.length === 2 && box(legend[0]).right > box(legend[1]).left) problems.push('the two legend texts overlap');
   return problems;
 }
 </script>

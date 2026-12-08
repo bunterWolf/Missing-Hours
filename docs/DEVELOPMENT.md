@@ -100,16 +100,23 @@ and commit the generated files: `resources/icon.ico` (Windows, 16–256 px), `re
 
 ### Store Images
 
-`npm run store-screenshots` makes the Microsoft Store images (3840 × 2160) in every language from the real
-app with a demo workday, plus the listing texts to copy (`store-screenshots/microsoft/<language>/`). The texts
-live in `store/listing/`; details in [MICROSOFT-STORE.md](MICROSOFT-STORE.md).
+`npm run store-screenshots` makes the 5 Store images in every language: for the Microsoft Store (3840 × 2160,
+`store-screenshots/microsoft/<language>/`, with the listing texts to copy as `listing.md`, plus the Partner
+Center import folders) and for the Mac App Store (2880 × 1800, `store-screenshots/mac/<language>/`). Images 1
+and 4 show the real app with a demo workday; the Mac images show the app's own Mac title bar. The design is
+the Claude Design canvas "Missing Hours Store-Bilder" (motifs in `store/motifs.js`, layout in
+`store/template/`). The texts live in `store/listing/`; details in [MICROSOFT-STORE.md](MICROSOFT-STORE.md).
+Make the images on Windows with the demo day's programs installed (Office and Edge), so the timeline shows
+the real icons and brand colors.
 
 ### README Images
 
-The images in `docs/images/` come from the English Store images (`store-screenshots/microsoft/en/`):
-`readme-hero.png` is `00-hero.png` cropped to the two windows (x 760–3040, y 80–2160) and scaled to
-1200 px wide; `readme-breaks.png`, `readme-zoom.png` and `readme-privacy.png` are `02-breaks.png`,
-`04-zoom.png` and `05-privacy.png` scaled to 1280 × 720. Keep them as full-color PNGs (a 256-color
+The images in `docs/images/` come from the English Store images of the set before 2026-12-07
+(`store-screenshots/microsoft/en/`): `readme-hero.png` is `00-hero.png` cropped to the two windows
+(x 760–3040, y 80–2160) and scaled to 1200 px wide; `readme-breaks.png`, `readme-zoom.png` and
+`readme-privacy.png` are `02-breaks.png`, `04-zoom.png` and `05-privacy.png` scaled to 1280 × 720. The
+current set has none of these motifs any more (`store/motifs.js`); new README images would come from
+`01-start.png`, `04-sum.png` and the others, scaled to 1280 × 720. Keep them as full-color PNGs (a 256-color
 palette loses the tracking dot and the program icons). Make them on Windows with the demo day's programs
 installed, so the timeline shows the real icons and brand colors.
 

@@ -1,13 +1,13 @@
 // Electron main script: renders Store images from store/template/index.html.
 //   electron store/template/render.js <jobs.json>
-// jobs.json: [{ out, importOut?, layout: 'screenshot' | 'hero', theme, lang, headline?, subline?, windows: [{ src, theme }] }]
-// with absolute file paths for out, importOut and src. Writes each out (PNG, 3840 x 2160), importOut
-// (the same image at 1920 x 1080, for the Partner Center import, store/partner-center.js) and
-// <jobs.json>.result.json = { problems: [...] }. Exit code 0 also with problems (the caller reports
-// them), 1 on a crash.
+// jobs.json: [{ out, importOut?, store: 'microsoft' | 'mac', layout, ... }] (the job of renderJob in
+// index.html) with absolute file paths for out, importOut and window.src. Writes each out (PNG without
+// transparency, which Apple refuses; Microsoft 3840 x 2160, Mac 2880 x 1800), importOut (the Microsoft image at
+// 1920 x 1080, for the Partner Center import, store/partner-center.js) and <jobs.json>.result.json =
+// { problems: [...] }. Exit code 0 also with problems (the caller reports them), 1 on a crash.
 //
-// Runs in its own process because the app is captured with --force-device-scale-factor=2.5, while this
-// page needs scale 1 plus an emulated device scale of 2.5. Found while trying it out (2026-11-19):
+// Runs in its own process because the app is captured with --force-device-scale-factor=3, while this
+// page needs scale 1 plus an emulated device scale of 2. Found while trying it out (2026-11-19):
 // capturePage only returns screen size, offscreen windows crashed with the emulation, hidden windows do
 // not paint, and Chromium keeps the zoom of file:// pages between runs (hence a fresh partition).
 const fs = require('fs');
@@ -15,9 +15,16 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const { app, BrowserWindow } = require('electron');
 
-const CANVAS = { width: 1536, height: 864 };
-const SCALE = 2.5; // 1536 x 864 -> 3840 x 2160
-const IMPORT_SCALE = 0.5; // of the capture: 3840 x 2160 -> 1920 x 1080
+// The page is 1920 x 1200 CSS px (the Mac frame, index.html style.css), emulated at device scale 2.
+const CANVAS = { width: 1920, height: 1200 };
+const SCALE = 2;
+// Part of the page and capture scale per image: Microsoft 1920 x 1080 -> 3840 x 2160 (import 1920 x 1080),
+// Mac 1920 x 1200 at 3/4 -> 2880 x 1800.
+const CLIPS = {
+  microsoft: { clip: { x: 0, y: 0, width: 1920, height: 1080 }, scale: 1, importScale: 0.5 },
+  mac: { clip: { x: 0, y: 0, width: 1920, height: 1200 }, scale: 0.75 },
+};
+const PNG_COLOR_TYPE_RGB = 2; // IHDR byte 25: 2 = RGB, 6 = RGB with alpha
 const JOB_TIMEOUT_MS = 30000;
 
 const jobsFile = path.resolve(process.argv[process.argv.length - 1]);
@@ -56,22 +63,25 @@ app.whenReady().then(async () => {
 
   const problems = [];
   for (const job of jobs) {
-    const pageJob = { ...job, windows: job.windows.map((w) => ({ ...w, src: pathToFileURL(w.src).href })) };
+    const pageJob = job.window ? { ...job, window: { ...job.window, src: pathToFileURL(job.window.src).href } } : job;
     const found = await withTimeout(
       win.webContents.executeJavaScript(`window.renderJob(${JSON.stringify(pageJob)})`),
       `render ${job.out}`,
     );
     found.forEach((problem) => problems.push(`${job.lang} ${path.basename(job.out)}: ${problem}`));
-    const capture = async (file, scale) => {
+    const { clip, scale, importScale } = CLIPS[job.store];
+    const capture = async (file, captureScale) => {
       const shot = await withTimeout(
-        cdp.sendCommand('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, ...CANVAS, scale } }),
+        cdp.sendCommand('Page.captureScreenshot', { format: 'png', clip: { ...clip, scale: captureScale } }),
         `capture ${file}`,
       );
+      const png = Buffer.from(shot.data, 'base64');
+      if (png[25] !== PNG_COLOR_TYPE_RGB) problems.push(`${job.lang} ${path.basename(file)}: the PNG has an alpha channel (color type ${png[25]})`);
       fs.mkdirSync(path.dirname(file), { recursive: true });
-      fs.writeFileSync(file, Buffer.from(shot.data, 'base64'));
+      fs.writeFileSync(file, png);
     };
-    await capture(job.out, 1);
-    if (job.importOut) await capture(job.importOut, IMPORT_SCALE);
+    await capture(job.out, scale);
+    if (job.importOut) await capture(job.importOut, importScale);
   }
   fs.writeFileSync(`${jobsFile}.result.json`, JSON.stringify({ problems }, null, 2));
   win.destroy();
