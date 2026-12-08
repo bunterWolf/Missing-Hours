@@ -59,9 +59,18 @@ These rules come from what Missing Hours is for. A pull request that breaks one 
 - Leave the version in `package.json`, `CHANGELOG.md` and tags alone; they change only with a release.
 - For UI changes, add screenshots (light and dark) to the pull request.
 
-## License
+## License and contributor agreement
 
-Missing Hours is licensed under the [GPL-3.0-only](LICENSE). By sending a contribution, you agree that it is
-published under the same license. There is no contributor license agreement.
+Missing Hours is licensed under the [GPL-3.0-only](LICENSE). By sending a contribution (code, translations,
+images or documentation), you agree that:
+
+1. it is your own work, or you have the right to contribute it;
+2. it is published under the GPL-3.0-only, like the rest of the project; and
+3. you grant Sebastian Wolf, the maintainer, a perpetual, worldwide, non-exclusive, royalty-free and
+   irrevocable license to use, change and publish your contribution, also under other license terms. This
+   keeps it possible to ship Missing Hours where the GPL does not fit, such as the Mac App Store.
+
+You keep the copyright to your contribution. Pull requests confirm this agreement with a checkbox in the
+pull request template.
 
 Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
