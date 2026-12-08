@@ -46,7 +46,6 @@ one before making related changes, and **keep it in sync** when behavior changes
 | Onboarding design (Claude Design canvas, not Figma): screens O1-O4, M1-M3, M1b, prototype, tokens | `docs/design/onboarding/` |
 | Privacy policy (linked from the Store listing; keep in sync with what is recorded) | `PRIVACY.md` |
 | Marketing: positioning, target groups, messaging, what may and may not be claimed (basis for website, Store texts, README) | `docs/MARKETING-STRATEGIE.md` |
-| Coding pattern preferences (original) | `.cursor/rules/coding-pattern-preferences.mdc` |
 | UI: Figma node/variable → file/class/token mapping, Figma update checklist | `docs/design/figma-map.md` |
 | UI texts, languages, date/time/duration formats (see "Multilingual" below) | `docs/Engineering Design Dokument.md` §2.5.3 |
 
@@ -88,8 +87,8 @@ Main process / renderer process architecture connected via Electron IPC.
 
 **Aggregation rules are subtle** (fixed time boundaries, "at least half the interval must have
 heartbeats", type priority `inactive > appWindow`, merging of consecutive identical blocks). The
-full spec is in `docs/Engineering Design Dokument.md` §2.2 — note the doc still describes Teams
-meeting tracking, which is no longer a pursued feature. Do not reinvent the rules from the code.
+full spec is in `docs/Engineering Design Dokument.md` §2.2 — Teams meeting tracking is no longer a
+pursued feature; its remnants are listed in §2.4.3. Do not reinvent the rules from the code.
 
 ## Tech stack & project layout
 
@@ -153,7 +152,7 @@ Mock data exists **only** for development/testing via the `--mock-data` flag. Se
   `--mock-data` flag). Never inject fake data into code that affects real tracking.
 - Never overwrite a `.env` file without asking first.
 
-**Coding preferences** (condensed from `.cursor/rules/coding-pattern-preferences.mdc`):
+**Coding preferences:**
 - Prefer simple solutions; avoid duplication — check for existing similar code first.
 - Account for the three environments: dev, test, prod.
 - Only make changes that are requested or clearly understood and related to the request.
@@ -235,6 +234,8 @@ These are recommendations, not hard gates — scale them to the size of the chan
 - **Bigger or fuzzy features:** use the `brainstorming` skill to pin down the design before coding,
   especially anything touching tracking/aggregation/timeline (see the data-correctness section above).
 - **Multi-step work:** use `writing-plans` to lay out an implementation plan first.
+- **Specs and plans** from these skills (`docs/superpowers/`) are working files: they may live on the feature
+  branch while it is worked on, but remove them before it is merged and move lasting rules into the docs above.
 - **Before a release or when wrapping up a change:** use `verify` to actually run the app and
   confirm behavior, and `code-review` on the diff.
 - **Touching the aggregation pipeline:** write/adjust tests first, then change code, then confirm the

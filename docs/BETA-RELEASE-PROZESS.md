@@ -32,9 +32,6 @@ Wird der Beta-Branch von einem Stand übernommen, der den alten Beta-Inhalt erse
 Historie mit `git merge -s ours` erhalten. Dann müssen die Version aus dem alten Beta-Branch und alle
 Release-Korrekturen von Hand übernommen werden.
 
-> `npm run beta:create` ist veraltet: Das Skript geht von einem `develop`-Branch aus und schlägt bei
-> einer Beta-Version in `package.json` einen falschen Branchnamen vor.
-
 ### 2. Vorab prüfen
 
 ```bash

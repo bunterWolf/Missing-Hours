@@ -24,7 +24,7 @@ Missing Hours is an Electron-based desktop application designed to track and ana
 ├─────────────────┬─────────────────────┬─────────────────┤
 │                 │                     │                 │
 │  Main Process   │  IPC Communication  │ Renderer Process│
-│   (main.js)     │                     │   (index.html)  │
+│   (main.ts)     │                     │   (index.html)  │
 │                 │                     │                 │
 ├─────────────────┴─────────────────────┴─────────────────┤
 │                                                         │
@@ -44,11 +44,11 @@ Missing Hours is an Electron-based desktop application designed to track and ana
 3. **Renderer Process**: User interface and visualization.
 4. **Activity Store**: Core for storing, processing, and aggregating activity data.
 5. **Heartbeat-Manager**: Manages heartbeats and request information from watcher.
-6. **Watcher Modules**: Provide Information about user actions (active window, inactivity, meetings).
+6. **Watcher Modules**: Provide Information about user actions (active window, inactivity).
 
 ## 2. Component Design
 
-### 2.1 Main Process (main.js)
+### 2.1 Main Process (main.ts)
 
 #### 2.1.1 Responsibilities
 
@@ -84,10 +84,7 @@ Missing Hours is an Electron-based desktop application designed to track and ana
         {
           timestamp: number,
           data: {
-            teamsMeeting: false | {
-              title: string,
-              status: string
-            },
+            teamsMeeting: false | { title, status }, // legacy, never set (see 2.4.3)
             userActivity: "active" | "may_be_inactive" | "inactive",
             appWindow: {
               app: string,
@@ -101,14 +98,14 @@ Missing Hours is an Electron-based desktop application designed to track and ana
           activeTrackingDuration: number,
           totalActiveDuration: number,
           totalInactiveDuration: number,
-          totalMeetingDuration: number,
+          totalMeetingDuration: number, // legacy, always 0 (see 2.4.3)
           appUsage: { [appName: string]: number } // active duration per app, in ms
         },
         timelineOverview: [
           {
             timestamp: number,
             duration: number,
-            type: "appWindow" | "teamsMeeting" | "inactive",
+            type: "appWindow" | "inactive", // "teamsMeeting" is legacy (see 2.4.3)
             data: {
               ...
             }
@@ -138,10 +135,9 @@ Activity Aggregation
 - Contains all heartbeats within the activity's time window
 - Heartbeats must exist for at least half of the activity duration for an activity to be created. If not - there is not activity for this timeframe.
 - Reduces each heartbeat to a data type:
-  - Meeting: If there is an active TeamsMeeting
-  - Inactive: If userActivity is inactive and there is no active TeamsMeeting
-  - appWindow: If the user is not inactive and there is no active meeting
-- Sets the activity type to the type that occurs most frequently in the heartbeats: "appWindow" | "teamsMeeting" | "inactive"
+  - Inactive: If userActivity is inactive
+  - appWindow: If the user is not inactive
+- Sets the activity type to the type that occurs most frequently in the heartbeats: "appWindow" | "inactive"
   - First, "inactive" is weighed against "appWindow" (all windows together). "inactive" needs a strict majority; on a tie, "appWindow" applies.
   - Within "appWindow" the block shows the most frequent window (on a tie, the one occurring first).
 
@@ -189,9 +185,8 @@ After an activity change, the summary times are updated. These are not based on 
 - Return "inactive" if the system idle time is 600 s (10 minutes) or more
 
 
-#### 2.4.3 Teams-Meetings-Watcher
-- Return if the user is currently in a Teams meeting or call
-- Returns meeting metadata
+#### 2.4.3 Teams-Meetings-Watcher (disabled)
+Teams meetings are no longer a pursued feature. The watcher (`src/watchers/TeamsMeetingsWatcher.js`) is not wired into `HeartbeatManager`, so no heartbeat has `teamsMeeting` set. The aggregation never creates a `teamsMeeting` activity; only the merge check and the day summary in `TimelineGenerator` (`totalMeetingDuration`, always 0) and the title in `TimelineEvent.js` still know the type. Removing these remnants is a separate, test-driven change.
 
 ### 2.5 Renderer Process (React)
 
@@ -243,7 +238,7 @@ src/components/
    - Inaktive Zeiten: Standardisierte Beschreibung auf `--surface` mit CSS-Schraffur
    - Laufender Block (nur „Heute“, nur bei aktivem Tracking): Intervall-Block ab der aktuellen Intervallgrenze, pulsierender Punkt, Titel „App · Fenstertitel“ des letzten Heartbeats (siehe §3.3), wird jede Minute neu berechnet
    - Einheitliche Blockbreite unabhängig vom Inhalt, Dauer in benutzerfreundlichem Format
-   - Teams-Meeting-Events werden nicht mehr verfolgt (Abschnitt 2.4.3 beschreibt noch das alte Konzept)
+   - Teams-Meeting-Events werden nicht mehr verfolgt (Abschnitt 2.4.3)
 
 ##### C. Interaktives Verhalten
 

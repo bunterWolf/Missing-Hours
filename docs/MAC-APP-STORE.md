@@ -174,7 +174,7 @@ klare Begründung in den Prüfnotizen und eine App, die ohne die Freigabe nicht 
 
 ## Stand der Umsetzung (`feat/mac-app-store`)
 
-Spec: `docs/superpowers/specs/2026-11-29-mac-app-store-onboarding-design.md`. Alle Texte in allen 12 Sprachen.
+Spec: [2026-11-29-mac-app-store-onboarding-design.md (archiviert)](https://github.com/bunterWolf/Missing-Hours/blob/5dfd690/docs/superpowers/specs/2026-11-29-mac-app-store-onboarding-design.md). Alle Texte in allen 12 Sprachen.
 
 **Varianten** (`src/main/variant.ts`, aus `process.mas` und `process.windowsStore`):
 
